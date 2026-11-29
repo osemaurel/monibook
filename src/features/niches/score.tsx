@@ -1,0 +1,41 @@
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import type { Niche, ScoreReason } from "./api";
+
+const SOURCE_LABELS: Record<ScoreReason["source"], string> = {
+  ads: "Publicités du marché",
+  trends: "Tendances de recherche",
+};
+
+/** The score, or « À analyser » while a source is missing: never a guessed number. */
+export function ScoreBadge({ niche, className }: { niche: Pick<Niche, "score">; className?: string }) {
+  if (niche.score === null) return <Badge variant="outline" className={className}>À analyser</Badge>;
+  return <Badge className={cn("tabular-nums", className)}>Score {niche.score}/100</Badge>;
+}
+
+/** Every score comes with what each source measured. */
+export function ScoreReasons({ niche, compact = false }: { niche: Pick<Niche, "reasons">; compact?: boolean }) {
+  if (niche.reasons.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        À analyser : cette niche n'a pas encore été mesurée. Son score apparaîtra, avec ses raisons, après la
+        prochaine collecte.
+      </p>
+    );
+  }
+  return (
+    <ul className="flex flex-col gap-2">
+      {niche.reasons.map((reason) => (
+        <li key={reason.source} className="flex flex-col gap-0.5 text-sm">
+          <span className="flex items-baseline justify-between gap-2">
+            <span className="font-medium">{SOURCE_LABELS[reason.source]}</span>
+            <span className={cn("shrink-0 text-xs tabular-nums", reason.points === null && "text-muted-foreground")}>
+              {reason.points === null ? "à analyser" : `${reason.points}/50`}
+            </span>
+          </span>
+          <span className={cn("text-muted-foreground", compact && "line-clamp-2")}>{reason.text}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}

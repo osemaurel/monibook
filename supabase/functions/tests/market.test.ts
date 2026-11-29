@@ -101,7 +101,7 @@ Deno.test("score: always with its reasons; « à analyser » instead of a number
   assertEquals(full.missing, []);
   assertEquals(full.reasons.length, 2);
   assertStringIncludes(full.reasons[0].text, "5 annonceurs différents");
-  assertStringIncludes(full.reasons[0].text, "Côte d'Ivoire");
+  assertStringIncludes(full.reasons[0].text, "en Côte d'Ivoire");
   assertStringIncludes(full.reasons[0].text, "hypothèse");
   assertStringIncludes(full.reasons[1].text, "en hausse de 20 %");
 
@@ -109,7 +109,7 @@ Deno.test("score: always with its reasons; « à analyser » instead of a number
   assertEquals(noTrends.score, null);
   assertEquals(noTrends.missing, ["trends"]);
   assertStringIncludes(noTrends.reasons[1].text, "à analyser");
-  assertStringIncludes(noTrends.reasons[1].text, "Sénégal");
+  assertStringIncludes(noTrends.reasons[1].text, "au Sénégal");
 
   const notCollected = scoreNiche("CI", { ...ads, measured: false }, trendsSignalFixture());
   assertEquals(notCollected.score, null);

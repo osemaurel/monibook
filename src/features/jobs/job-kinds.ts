@@ -4,7 +4,7 @@ const LABELS: Record<string, string> = {
   ad_visuals: "Lot de visuels publicitaires",
   ad_videos: "Vidéos publicitaires",
   sales_copy: "Textes de vente",
-  competitor_analysis: "Analyse de la concurrence",
+  ad_analysis: "Analyse d'une publicité",
   ebook_titles: "Titres de l'ebook",
   ebook_summary: "Résumé de l'ebook",
   ebook_outline: "Plan de l'ebook",

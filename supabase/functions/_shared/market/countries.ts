@@ -25,3 +25,31 @@ export const MARKETS: Record<string, string> = {
 export function marketName(code: string): string {
   return MARKETS[code] ?? code;
 }
+
+/** « au Sénégal », « en Côte d'Ivoire », « à Madagascar »: the market inside a French sentence. */
+const IN_MARKET: Record<string, string> = {
+  CI: "en Côte d'Ivoire",
+  SN: "au Sénégal",
+  CM: "au Cameroun",
+  BJ: "au Bénin",
+  TG: "au Togo",
+  BF: "au Burkina Faso",
+  ML: "au Mali",
+  GN: "en Guinée",
+  NE: "au Niger",
+  GA: "au Gabon",
+  CG: "au Congo",
+  CD: "en RD Congo",
+  MG: "à Madagascar",
+  MA: "au Maroc",
+  TN: "en Tunisie",
+  DZ: "en Algérie",
+  FR: "en France",
+  BE: "en Belgique",
+  CH: "en Suisse",
+  CA: "au Canada",
+};
+
+export function inMarket(code: string): string {
+  return IN_MARKET[code] ?? `sur le marché ${code}`;
+}

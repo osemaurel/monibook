@@ -84,10 +84,28 @@ export const router = createBrowserRouter([
                 lazy: async () => ({ Component: (await import("@/features/copy/copy-page")).CopyPage }),
               },
               {
+                path: "concurrence",
+                lazy: async () => ({
+                  Component: (await import("@/features/competition/competition-page")).CompetitionPage,
+                }),
+              },
+              {
                 path: "generations/:jobId",
                 lazy: async () => ({ Component: (await import("@/features/jobs/job-page")).JobPage }),
               },
             ],
+          },
+          {
+            path: "niches",
+            lazy: async () => ({ Component: (await import("@/features/niches/niches-page")).NichesPage }),
+          },
+          {
+            path: "niches/:nicheId",
+            lazy: async () => ({ Component: (await import("@/features/niches/niche-page")).NichePage }),
+          },
+          {
+            path: "admin",
+            lazy: async () => ({ Component: (await import("@/features/admin/admin-page")).AdminPage }),
           },
           {
             path: "credits",

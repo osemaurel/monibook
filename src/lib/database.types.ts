@@ -14,6 +14,308 @@ export type Database = {
   }
   public: {
     Tables: {
+      ad_analyses: {
+        Row: {
+          ad_id: string | null
+          advertiser_name: string | null
+          created_at: string
+          creative_bucket: string | null
+          creative_path: string | null
+          duration_days: number | null
+          id: string
+          job_id: string
+          last_seen_active_at: string | null
+          last_shown_on: string | null
+          project_id: string
+          report: Json
+          source_kind: string
+          source_url: string | null
+          started_on: string | null
+          stopped: boolean | null
+          user_id: string
+        }
+        Insert: {
+          ad_id?: string | null
+          advertiser_name?: string | null
+          created_at?: string
+          creative_bucket?: string | null
+          creative_path?: string | null
+          duration_days?: number | null
+          id?: string
+          job_id: string
+          last_seen_active_at?: string | null
+          last_shown_on?: string | null
+          project_id: string
+          report: Json
+          source_kind: string
+          source_url?: string | null
+          started_on?: string | null
+          stopped?: boolean | null
+          user_id: string
+        }
+        Update: {
+          ad_id?: string | null
+          advertiser_name?: string | null
+          created_at?: string
+          creative_bucket?: string | null
+          creative_path?: string | null
+          duration_days?: number | null
+          id?: string
+          job_id?: string
+          last_seen_active_at?: string | null
+          last_shown_on?: string | null
+          project_id?: string
+          report?: Json
+          source_kind?: string
+          source_url?: string | null
+          started_on?: string | null
+          stopped?: boolean | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_analyses_ad_id_fkey"
+            columns: ["ad_id"]
+            isOneToOne: false
+            referencedRelation: "ad_overview"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_analyses_ad_id_fkey"
+            columns: ["ad_id"]
+            isOneToOne: false
+            referencedRelation: "ads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ad_analyses_job_id_project_id_fkey"
+            columns: ["job_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "ad_analyses_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "project_overview"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "ad_analyses_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      ad_collection_runs: {
+        Row: {
+          ads_new: number
+          ads_rechecked: number
+          ads_updated: number
+          creatives_copied: number
+          creatives_failed: number
+          error_message: string | null
+          finished_at: string | null
+          id: string
+          keywords_collected: number
+          niches_refreshed: number
+          source: string
+          started_at: string
+          status: string
+          trigger: string
+        }
+        Insert: {
+          ads_new?: number
+          ads_rechecked?: number
+          ads_updated?: number
+          creatives_copied?: number
+          creatives_failed?: number
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          keywords_collected?: number
+          niches_refreshed?: number
+          source: string
+          started_at?: string
+          status?: string
+          trigger: string
+        }
+        Update: {
+          ads_new?: number
+          ads_rechecked?: number
+          ads_updated?: number
+          creatives_copied?: number
+          creatives_failed?: number
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          keywords_collected?: number
+          niches_refreshed?: number
+          source?: string
+          started_at?: string
+          status?: string
+          trigger?: string
+        }
+        Relationships: []
+      }
+      ad_watch_keywords: {
+        Row: {
+          active: boolean
+          country: string
+          created_at: string
+          id: string
+          keyword: string
+          last_collected_at: string | null
+          last_error: string | null
+          last_result_count: number | null
+          last_source: string | null
+          niche_id: string | null
+        }
+        Insert: {
+          active?: boolean
+          country: string
+          created_at?: string
+          id?: string
+          keyword: string
+          last_collected_at?: string | null
+          last_error?: string | null
+          last_result_count?: number | null
+          last_source?: string | null
+          niche_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          country?: string
+          created_at?: string
+          id?: string
+          keyword?: string
+          last_collected_at?: string | null
+          last_error?: string | null
+          last_result_count?: number | null
+          last_source?: string | null
+          niche_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_watch_keywords_niche_id_fkey"
+            columns: ["niche_id"]
+            isOneToOne: false
+            referencedRelation: "niches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admins_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "credit_balances"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "admins_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ads: {
+        Row: {
+          advertiser_name: string
+          advertiser_ref: string | null
+          body: string | null
+          country: string | null
+          creatives: Json
+          creatives_status: string
+          cta_text: string | null
+          first_collected_at: string
+          id: string
+          keywords: string[]
+          landing_url: string | null
+          last_checked_at: string
+          last_seen_active_at: string | null
+          last_shown_on: string | null
+          media: Database["public"]["Enums"]["ad_media"]
+          platforms: string[]
+          source: string
+          source_ref: string
+          source_url: string | null
+          started_on: string | null
+          stopped: boolean
+          title: string | null
+          variants: number | null
+        }
+        Insert: {
+          advertiser_name: string
+          advertiser_ref?: string | null
+          body?: string | null
+          country?: string | null
+          creatives?: Json
+          creatives_status?: string
+          cta_text?: string | null
+          first_collected_at?: string
+          id?: string
+          keywords?: string[]
+          landing_url?: string | null
+          last_checked_at?: string
+          last_seen_active_at?: string | null
+          last_shown_on?: string | null
+          media?: Database["public"]["Enums"]["ad_media"]
+          platforms?: string[]
+          source: string
+          source_ref: string
+          source_url?: string | null
+          started_on?: string | null
+          stopped?: boolean
+          title?: string | null
+          variants?: number | null
+        }
+        Update: {
+          advertiser_name?: string
+          advertiser_ref?: string | null
+          body?: string | null
+          country?: string | null
+          creatives?: Json
+          creatives_status?: string
+          cta_text?: string | null
+          first_collected_at?: string
+          id?: string
+          keywords?: string[]
+          landing_url?: string | null
+          last_checked_at?: string
+          last_seen_active_at?: string | null
+          last_shown_on?: string | null
+          media?: Database["public"]["Enums"]["ad_media"]
+          platforms?: string[]
+          source?: string
+          source_ref?: string
+          source_url?: string | null
+          started_on?: string | null
+          stopped?: boolean
+          title?: string | null
+          variants?: number | null
+        }
+        Relationships: []
+      }
       assets: {
         Row: {
           content: Json | null
@@ -148,7 +450,29 @@ export type Database = {
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "copy_texts_job_id_project_id_fkey"
+            columns: ["job_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "copy_texts_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "project_overview"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "copy_texts_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
       }
       credit_transactions: {
         Row: {
@@ -217,17 +541,40 @@ export type Database = {
         Insert: {
           brief?: string | null
           content?: string | null
+          created_at?: string
           ebook_id: string
+          id?: string
           position: number
+          status?: Database["public"]["Enums"]["ebook_chapter_status"]
+          summary?: string | null
           title: string
+          updated_at?: string
+          user_id?: string
+          word_count?: number
         }
         Update: {
           brief?: string | null
           content?: string | null
+          created_at?: string
+          ebook_id?: string
+          id?: string
           position?: number
+          status?: Database["public"]["Enums"]["ebook_chapter_status"]
+          summary?: string | null
           title?: string
+          updated_at?: string
+          user_id?: string
+          word_count?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "ebook_chapters_ebook_id_user_id_fkey"
+            columns: ["ebook_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "ebooks"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
       }
       ebooks: {
         Row: {
@@ -254,26 +601,67 @@ export type Database = {
           written_at: string | null
         }
         Insert: {
-          project_id: string
-          step?: number
-          subject?: string | null
-          template?: Database["public"]["Enums"]["ebook_template"] | null
-        }
-        Update: {
           author_name?: string | null
+          bible?: Json | null
+          coherence_notes?: string | null
           cover_path?: string | null
+          created_at?: string
           export_template?: string
+          id?: string
           instructions?: string | null
           length?: Database["public"]["Enums"]["ebook_length"] | null
+          project_id: string
           step?: number
           subject?: string | null
           subtitle?: string | null
           summary?: string | null
           template?: Database["public"]["Enums"]["ebook_template"] | null
           title?: string | null
+          title_proposals?: Json
           tone?: string | null
+          updated_at?: string
+          user_id?: string
+          written_at?: string | null
         }
-        Relationships: []
+        Update: {
+          author_name?: string | null
+          bible?: Json | null
+          coherence_notes?: string | null
+          cover_path?: string | null
+          created_at?: string
+          export_template?: string
+          id?: string
+          instructions?: string | null
+          length?: Database["public"]["Enums"]["ebook_length"] | null
+          project_id?: string
+          step?: number
+          subject?: string | null
+          subtitle?: string | null
+          summary?: string | null
+          template?: Database["public"]["Enums"]["ebook_template"] | null
+          title?: string | null
+          title_proposals?: Json
+          tone?: string | null
+          updated_at?: string
+          user_id?: string
+          written_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ebooks_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "project_overview"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "ebooks_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
       }
       jobs: {
         Row: {
@@ -362,6 +750,129 @@ export type Database = {
           },
         ]
       }
+      market_watch_config: {
+        Row: {
+          collect_every_hours: number
+          current_source: string | null
+          enabled: boolean
+          id: boolean
+          lease_until: string | null
+          long_running_days: number
+          max_ads_per_keyword: number
+          max_pages_per_keyword: number
+          recheck_after_hours: number
+          recheck_batch: number
+          run_requested_at: string | null
+          trends_every_hours: number
+          updated_at: string
+          video_max_mb: number
+        }
+        Insert: {
+          collect_every_hours?: number
+          current_source?: string | null
+          enabled?: boolean
+          id?: boolean
+          lease_until?: string | null
+          long_running_days?: number
+          max_ads_per_keyword?: number
+          max_pages_per_keyword?: number
+          recheck_after_hours?: number
+          recheck_batch?: number
+          run_requested_at?: string | null
+          trends_every_hours?: number
+          updated_at?: string
+          video_max_mb?: number
+        }
+        Update: {
+          collect_every_hours?: number
+          current_source?: string | null
+          enabled?: boolean
+          id?: boolean
+          lease_until?: string | null
+          long_running_days?: number
+          max_ads_per_keyword?: number
+          max_pages_per_keyword?: number
+          recheck_after_hours?: number
+          recheck_batch?: number
+          run_requested_at?: string | null
+          trends_every_hours?: number
+          updated_at?: string
+          video_max_mb?: number
+        }
+        Relationships: []
+      }
+      niches: {
+        Row: {
+          ads_signal: Json | null
+          angle: string | null
+          audience: string | null
+          created_at: string
+          description: string | null
+          id: string
+          keywords: string[]
+          language: string
+          market: string
+          missing_sources: string[]
+          name: string
+          price_max_fcfa: number | null
+          price_min_fcfa: number | null
+          promise: string | null
+          published: boolean
+          score: number | null
+          score_reasons: Json
+          scored_at: string | null
+          trends_checked_at: string | null
+          trends_signal: Json | null
+          updated_at: string
+        }
+        Insert: {
+          ads_signal?: Json | null
+          angle?: string | null
+          audience?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          keywords: string[]
+          language?: string
+          market: string
+          missing_sources?: string[]
+          name: string
+          price_max_fcfa?: number | null
+          price_min_fcfa?: number | null
+          promise?: string | null
+          published?: boolean
+          score?: number | null
+          score_reasons?: Json
+          scored_at?: string | null
+          trends_checked_at?: string | null
+          trends_signal?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          ads_signal?: Json | null
+          angle?: string | null
+          audience?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          keywords?: string[]
+          language?: string
+          market?: string
+          missing_sources?: string[]
+          name?: string
+          price_max_fcfa?: number | null
+          price_min_fcfa?: number | null
+          promise?: string | null
+          published?: boolean
+          score?: number | null
+          score_reasons?: Json
+          scored_at?: string | null
+          trends_checked_at?: string | null
+          trends_signal?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -400,6 +911,7 @@ export type Database = {
           language: string
           name: string
           niche: string | null
+          niche_id: string | null
           planned_price_fcfa: number | null
           promise: string | null
           status: Database["public"]["Enums"]["project_status"]
@@ -419,6 +931,7 @@ export type Database = {
           language?: string
           name: string
           niche?: string | null
+          niche_id?: string | null
           planned_price_fcfa?: number | null
           promise?: string | null
           status?: Database["public"]["Enums"]["project_status"]
@@ -438,6 +951,7 @@ export type Database = {
           language?: string
           name?: string
           niche?: string | null
+          niche_id?: string | null
           planned_price_fcfa?: number | null
           promise?: string | null
           status?: Database["public"]["Enums"]["project_status"]
@@ -445,6 +959,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "projects_niche_id_fkey"
+            columns: ["niche_id"]
+            isOneToOne: false
+            referencedRelation: "niches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "projects_user_id_fkey"
             columns: ["user_id"]
@@ -484,6 +1005,87 @@ export type Database = {
       }
     }
     Views: {
+      ad_overview: {
+        Row: {
+          advertiser_name: string | null
+          advertiser_ref: string | null
+          body: string | null
+          country: string | null
+          creatives: Json | null
+          creatives_status: string | null
+          cta_text: string | null
+          duration_days: number | null
+          first_collected_at: string | null
+          id: string | null
+          keywords: string[] | null
+          landing_url: string | null
+          last_checked_at: string | null
+          last_seen_active_at: string | null
+          last_shown_on: string | null
+          media: Database["public"]["Enums"]["ad_media"] | null
+          platforms: string[] | null
+          source: string | null
+          source_ref: string | null
+          source_url: string | null
+          started_on: string | null
+          stopped: boolean | null
+          title: string | null
+          variants: number | null
+        }
+        Insert: {
+          advertiser_name?: string | null
+          advertiser_ref?: string | null
+          body?: string | null
+          country?: string | null
+          creatives?: Json | null
+          creatives_status?: string | null
+          cta_text?: string | null
+          duration_days?: never
+          first_collected_at?: string | null
+          id?: string | null
+          keywords?: string[] | null
+          landing_url?: string | null
+          last_checked_at?: string | null
+          last_seen_active_at?: string | null
+          last_shown_on?: string | null
+          media?: Database["public"]["Enums"]["ad_media"] | null
+          platforms?: string[] | null
+          source?: string | null
+          source_ref?: string | null
+          source_url?: string | null
+          started_on?: string | null
+          stopped?: boolean | null
+          title?: string | null
+          variants?: number | null
+        }
+        Update: {
+          advertiser_name?: string | null
+          advertiser_ref?: string | null
+          body?: string | null
+          country?: string | null
+          creatives?: Json | null
+          creatives_status?: string | null
+          cta_text?: string | null
+          duration_days?: never
+          first_collected_at?: string | null
+          id?: string | null
+          keywords?: string[] | null
+          landing_url?: string | null
+          last_checked_at?: string | null
+          last_seen_active_at?: string | null
+          last_shown_on?: string | null
+          media?: Database["public"]["Enums"]["ad_media"] | null
+          platforms?: string[] | null
+          source?: string | null
+          source_ref?: string | null
+          source_url?: string | null
+          started_on?: string | null
+          stopped?: boolean | null
+          title?: string | null
+          variants?: number | null
+        }
+        Relationships: []
+      }
       credit_balances: {
         Row: {
           available: number | null
@@ -571,8 +1173,37 @@ export type Database = {
     Functions: {
       claim_jobs: {
         Args: { p_limit: number }
-        Returns: Database["public"]["Tables"]["jobs"]["Row"][]
+        Returns: {
+          attempts: number
+          continuation: boolean
+          created_at: string
+          credits_reserved: number
+          error_code: string | null
+          error_message: string | null
+          finished_at: string | null
+          heartbeat_at: string | null
+          id: string
+          input: Json
+          kind: string
+          max_attempts: number
+          output: Json | null
+          progress: number
+          project_id: string
+          run_after: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["job_status"]
+          step: string | null
+          updated_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
+      claim_market_watch: { Args: { p_seconds: number }; Returns: boolean }
       complete_job: {
         Args: {
           p_assets?: Json
@@ -580,7 +1211,35 @@ export type Database = {
           p_job_id: string
           p_output: Json
         }
-        Returns: Database["public"]["Tables"]["jobs"]["Row"]
+        Returns: {
+          attempts: number
+          continuation: boolean
+          created_at: string
+          credits_reserved: number
+          error_code: string | null
+          error_message: string | null
+          finished_at: string | null
+          heartbeat_at: string | null
+          id: string
+          input: Json
+          kind: string
+          max_attempts: number
+          output: Json | null
+          progress: number
+          project_id: string
+          run_after: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["job_status"]
+          step: string | null
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "jobs"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       create_job: {
         Args: {
@@ -589,8 +1248,37 @@ export type Database = {
           p_project_id: string
           p_user_id: string
         }
-        Returns: Database["public"]["Tables"]["jobs"]["Row"]
+        Returns: {
+          attempts: number
+          continuation: boolean
+          created_at: string
+          credits_reserved: number
+          error_code: string | null
+          error_message: string | null
+          finished_at: string | null
+          heartbeat_at: string | null
+          id: string
+          input: Json
+          kind: string
+          max_attempts: number
+          output: Json | null
+          progress: number
+          project_id: string
+          run_after: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["job_status"]
+          step: string | null
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "jobs"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
+      current_ad_source: { Args: never; Returns: string }
       fail_job: {
         Args: {
           p_attempt: number
@@ -599,7 +1287,35 @@ export type Database = {
           p_job_id: string
           p_retryable: boolean
         }
-        Returns: Database["public"]["Tables"]["jobs"]["Row"]
+        Returns: {
+          attempts: number
+          continuation: boolean
+          created_at: string
+          credits_reserved: number
+          error_code: string | null
+          error_message: string | null
+          finished_at: string | null
+          heartbeat_at: string | null
+          id: string
+          input: Json
+          kind: string
+          max_attempts: number
+          output: Json | null
+          progress: number
+          project_id: string
+          run_after: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["job_status"]
+          step: string | null
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "jobs"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       grant_credits: {
         Args: {
@@ -611,15 +1327,22 @@ export type Database = {
         Returns: number
       }
       has_access: { Args: never; Returns: boolean }
+      is_admin: { Args: never; Returns: boolean }
       kick_job_runner: { Args: never; Returns: undefined }
-      reorder_ebook_chapters: {
-        Args: { p_chapter_ids: string[]; p_ebook_id: string }
-        Returns: undefined
-      }
+      kick_market_watch: { Args: never; Returns: undefined }
       recover_stale_jobs: {
         Args: { p_error_code: string; p_error_message: string }
         Returns: number
       }
+      release_market_watch: {
+        Args: { p_all_done: boolean }
+        Returns: undefined
+      }
+      reorder_ebook_chapters: {
+        Args: { p_chapter_ids: string[]; p_ebook_id: string }
+        Returns: undefined
+      }
+      request_market_watch: { Args: never; Returns: undefined }
       set_job_progress: {
         Args: {
           p_attempt: number
@@ -630,8 +1353,41 @@ export type Database = {
         Returns: undefined
       }
       verify_job_runner_secret: { Args: { p_secret: string }; Returns: boolean }
+      yield_job: {
+        Args: { p_attempt: number; p_job_id: string }
+        Returns: {
+          attempts: number
+          continuation: boolean
+          created_at: string
+          credits_reserved: number
+          error_code: string | null
+          error_message: string | null
+          finished_at: string | null
+          heartbeat_at: string | null
+          id: string
+          input: Json
+          kind: string
+          max_attempts: number
+          output: Json | null
+          progress: number
+          project_id: string
+          run_after: string
+          started_at: string | null
+          status: Database["public"]["Enums"]["job_status"]
+          step: string | null
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "jobs"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
+      ad_media: "image" | "video" | "carousel" | "text"
       asset_kind: "document" | "image" | "video" | "audio" | "text"
       copy_angle: "emotional" | "numbers" | "testimonial" | "urgency"
       copy_type:
@@ -646,7 +1402,12 @@ export type Database = {
       credit_transaction_kind: "grant" | "reservation" | "release" | "debit"
       ebook_chapter_status: "pending" | "writing" | "written"
       ebook_length: "short" | "standard" | "complete"
-      ebook_template: "method_guide" | "step_by_step" | "recipes" | "business_money" | "free"
+      ebook_template:
+        | "method_guide"
+        | "step_by_step"
+        | "recipes"
+        | "business_money"
+        | "free"
       job_status: "queued" | "running" | "done" | "failed"
       project_status: "draft" | "in_progress" | "launched" | "archived"
     }
@@ -656,13 +1417,151 @@ export type Database = {
   }
 }
 
-type PublicSchema = Database["public"]
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-export type Tables<T extends keyof (PublicSchema["Tables"] & PublicSchema["Views"])> =
-  (PublicSchema["Tables"] & PublicSchema["Views"])[T] extends { Row: infer R } ? R : never
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
-export type TablesInsert<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Insert"]
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
 
-export type TablesUpdate<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Update"]
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
 
-export type Enums<T extends keyof PublicSchema["Enums"]> = PublicSchema["Enums"][T]
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      ad_media: ["image", "video", "carousel", "text"],
+      asset_kind: ["document", "image", "video", "audio", "text"],
+      copy_angle: ["emotional", "numbers", "testimonial", "urgency"],
+      copy_type: [
+        "hooks",
+        "facebook_short",
+        "facebook_long",
+        "sales_page",
+        "email_sequence",
+        "product_description",
+        "social_captions",
+        "free",
+      ],
+      credit_transaction_kind: ["grant", "reservation", "release", "debit"],
+      ebook_chapter_status: ["pending", "writing", "written"],
+      ebook_length: ["short", "standard", "complete"],
+      ebook_template: [
+        "method_guide",
+        "step_by_step",
+        "recipes",
+        "business_money",
+        "free",
+      ],
+      job_status: ["queued", "running", "done", "failed"],
+      project_status: ["draft", "in_progress", "launched", "archived"],
+    },
+  },
+} as const

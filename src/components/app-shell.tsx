@@ -1,7 +1,8 @@
-import { Coins, FolderOpen, LayoutDashboard, LogOut } from "lucide-react";
+import { Coins, Compass, FolderOpen, LayoutDashboard, LogOut, ShieldCheck } from "lucide-react";
 import { Link, NavLink, Outlet } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
+import { useIsAdmin } from "@/features/admin/api";
 import { useBalance } from "@/features/credits/use-credits";
 import { useJobsFeed } from "@/features/jobs/use-jobs";
 import { formatCredits } from "@/lib/format";
@@ -9,14 +10,16 @@ import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { to: "/", label: "Tableau de bord", icon: LayoutDashboard, end: true },
+  { to: "/", label: "Tableau de bord", short: "Accueil", icon: LayoutDashboard, end: true },
   { to: "/projets", label: "Projets", icon: FolderOpen, end: false },
+  { to: "/niches", label: "Niches", icon: Compass, end: false },
   { to: "/credits", label: "Crédits", icon: Coins, end: false },
 ];
 
 export function AppShell() {
   useJobsFeed();
   const balance = useBalance();
+  const isAdmin = useIsAdmin();
 
   return (
     <div className="min-h-dvh bg-background">
@@ -39,6 +42,11 @@ export function AppShell() {
           <Link to="/credits" className="ml-auto rounded-full border px-3 py-1 text-sm tabular-nums">
             {balance.data ? formatCredits(balance.data.available) : "…"}
           </Link>
+          {isAdmin.data && (
+            <Button variant="ghost" size="icon" aria-label="Administration" asChild>
+              <Link to="/admin"><ShieldCheck /></Link>
+            </Button>
+          )}
           <Button variant="ghost" size="icon" aria-label="Se déconnecter" onClick={() => supabase.auth.signOut()}>
             <LogOut />
           </Button>
@@ -50,10 +58,10 @@ export function AppShell() {
       </main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-4 border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="Navigation principale"
       >
-        {NAV.map(({ to, label, icon: Icon, end }) => (
+        {NAV.map(({ to, label, short, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
@@ -62,7 +70,7 @@ export function AppShell() {
               cn("flex flex-col items-center gap-0.5 py-2 text-xs", isActive ? "font-medium text-foreground" : "text-muted-foreground")}
           >
             <Icon className="size-5" aria-hidden />
-            {label}
+            {short ?? label}
           </NavLink>
         ))}
       </nav>

@@ -604,4 +604,22 @@ select test.check(public.current_ad_source() = 'simulation', 'members know which
 select test.expect_error($$update public.market_watch_config set current_source = 'x'$$, 'permission denied');
 reset role;
 
+-- A niche whose keywords change is measured again, never shown with the old score
+reset role;
+update public.niches set score = 70, score_reasons = '[{"source":"ads","points":35,"text":"x"}]', missing_sources = '{}',
+  trends_checked_at = now() where id = :'N1';
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+update public.niches set audience = 'Familles' where id = :'N1';
+select test.check((select score = 70 from public.niches where id = :'N1'), 'editing the audience keeps the measures');
+update public.niches set keywords = array['repas express'] where id = :'N1';
+select test.check(
+  (select score is null and score_reasons = '[]'::jsonb and trends_checked_at is null and missing_sources = array['ads', 'trends']
+   from public.niches where id = :'N1'),
+  'new keywords clear the score until they are measured');
+select test.check(
+  (select count(*) from public.ad_watch_keywords where lower(keyword) = 'repas express' and country = 'CI') = 1,
+  'the new keyword is watched in the niche market');
+reset role;
+
 \echo ALL TESTS PASSED

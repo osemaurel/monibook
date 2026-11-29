@@ -1,5 +1,5 @@
 import type { TrendsResult } from "../services/ads/index.ts";
-import { marketName } from "./countries.ts";
+import { inMarket } from "./countries.ts";
 import type { AdsSignal, ScoreReason, TrendsSignal } from "./types.ts";
 
 // A niche's score is the sum of two measured signals, each out of 50, always with its reasons.
@@ -58,7 +58,7 @@ export function scoreNiche(
   ads: AdsSignal | null,
   trends: TrendsSignal | null,
 ): { score: number | null; reasons: ScoreReason[]; missing: string[] } {
-  const country = marketName(market);
+  const where = inMarket(market);
   const reasons: ScoreReason[] = [];
   const missing: string[] = [];
 
@@ -67,22 +67,21 @@ export function scoreNiche(
     reasons.push({
       source: "ads",
       points: null,
-      text:
-        `Publicités du marché : à analyser (aucune collecte encore faite pour ces mots-clés en ${country}).`,
+      text: `Publicités du marché : à analyser (aucune collecte encore faite pour ces mots-clés ${where}).`,
     });
   } else if (ads.total_ads === 0) {
     reasons.push({
       source: "ads",
       points: 0,
       text:
-        `Aucune publicité trouvée en ${country} sur ces mots-clés : marché peu exploité, ou mots-clés à revoir.`,
+        `Aucune publicité trouvée ${where} sur ces mots-clés : marché peu exploité, ou mots-clés à revoir.`,
     });
   } else if (ads.long_running_advertisers === 0) {
     reasons.push({
       source: "ads",
       points: 0,
       text:
-        `Aucune des ${ads.total_ads} publicités collectées en ${country} n'a duré ${ads.long_running_days} jours ou plus : la demande n'est pas encore prouvée.`,
+        `Aucune des ${ads.total_ads} publicités collectées ${where} n'a duré ${ads.long_running_days} jours ou plus : la demande n'est pas encore prouvée.`,
     });
   } else {
     reasons.push({
@@ -90,7 +89,7 @@ export function scoreNiche(
       points: adsPoints(ads.long_running_advertisers),
       text: `${
         plural(ads.long_running_advertisers, "annonceur a", "annonceurs différents ont")
-      } diffusé une publicité pendant au moins ${ads.long_running_days} jours en ${country} (${
+      } diffusé une publicité pendant au moins ${ads.long_running_days} jours ${where} (${
         plural(ads.long_running_ads, "publicité durable", "publicités durables")
       } sur ${ads.total_ads} collectées). Une diffusion longue laisse supposer qu'elle est rentable : c'est une hypothèse, pas une mesure.`,
     });
@@ -101,7 +100,7 @@ export function scoreNiche(
     reasons.push({
       source: "trends",
       points: null,
-      text: `Tendances de recherche : à analyser (pas encore mesurées en ${country}).`,
+      text: `Tendances de recherche : à analyser (pas encore mesurées ${where}).`,
     });
   } else if (trends.status === "insufficient") {
     missing.push("trends");
@@ -109,7 +108,7 @@ export function scoreNiche(
       source: "trends",
       points: null,
       text:
-        `Tendances de recherche : à analyser (trop peu de recherches mesurées en ${country} pour ces mots-clés).`,
+        `Tendances de recherche : à analyser (trop peu de recherches mesurées ${where} pour ces mots-clés).`,
     });
   } else {
     const change = trends.change_pct!;
@@ -122,7 +121,7 @@ export function scoreNiche(
       source: "trends",
       points: Math.round((trends.average! / 100) * 25) + growthPoints(change),
       text:
-        `Intérêt de recherche ${direction} sur 12 mois en ${country}, niveau moyen ${trends.average}/100 (indice relatif : 100 = pic de la période).`,
+        `Intérêt de recherche ${direction} sur 12 mois ${where}, niveau moyen ${trends.average}/100 (indice relatif : 100 = pic de la période).`,
     });
   }
 

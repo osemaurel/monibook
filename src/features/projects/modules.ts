@@ -1,4 +1,6 @@
 import type { ComponentType } from "react";
+import { CompetitionTab } from "@/features/competition/competition-tab";
+import { ANALYSIS_JOB_KIND } from "@/features/competition/config";
 import { COPY_JOB_KINDS, COPY_TYPES } from "@/features/copy/config";
 import { CopyTab } from "@/features/copy/copy-tab";
 import { useCreditCosts } from "@/features/credits/use-credits";
@@ -60,8 +62,10 @@ export const PROJECT_MODULES: ProjectModule[] = [
   {
     id: "competition",
     tabLabel: "Concurrence",
-    jobKind: "competitor_analysis",
-    produces: "Une analyse des offres concurrentes sur votre niche : positionnement, prix et angles utilisés.",
+    jobKind: ANALYSIS_JOB_KIND,
+    produces:
+      "L'analyse de publicités concurrentes, créative comprise : produit et audience, angle, promesse, déclencheur, forces et faiblesses, comment vous positionner et les angles qu'elles n'exploitent pas.",
+    Tab: CompetitionTab,
   },
   {
     id: "engine-test",
