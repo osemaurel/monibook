@@ -108,6 +108,11 @@ export function NichePage() {
 
       <section className="flex flex-col gap-3 rounded-xl border p-4">
         <h2 className="font-medium">Pourquoi ce score</h2>
+        {n.demo && n.score !== null && (
+          <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+            Démonstration : ce score est calculé sur des données d'exemple, pas sur un vrai marché.
+          </p>
+        )}
         <ScoreReasons niche={n} />
       </section>
 

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type Ad, AD_COLUMNS, toAd } from "@/features/market/ads";
+import { type Ad, AD_COLUMNS, isDemoSource, toAd } from "@/features/market/ads";
 import type { Tables, TablesInsert } from "@/lib/database.types";
 import { queryKeys } from "@/lib/query-client";
 import { supabase } from "@/lib/supabase";
@@ -29,10 +29,12 @@ export interface Niche {
   reasons: ScoreReason[];
   missing: string[];
   scoredAt: string | null;
+  /** Measured on demonstration data: the score is labelled as such, never shown as a real one. */
+  demo: boolean;
 }
 
 export const NICHE_COLUMNS =
-  "id, name, description, market, language, keywords, audience, angle, promise, price_min_fcfa, price_max_fcfa, published, score, score_reasons, missing_sources, scored_at";
+  "id, name, description, market, language, keywords, audience, angle, promise, price_min_fcfa, price_max_fcfa, published, score, score_reasons, missing_sources, scored_at, measured_source:trends_signal->>source";
 
 type NicheRow = Pick<
   Tables<"niches">,
@@ -52,7 +54,7 @@ type NicheRow = Pick<
   | "score_reasons"
   | "missing_sources"
   | "scored_at"
->;
+> & { measured_source?: string | null };
 
 export function toNiche(row: NicheRow): Niche {
   const reasons = Array.isArray(row.score_reasons) ? (row.score_reasons as unknown as ScoreReason[]) : [];
@@ -74,6 +76,7 @@ export function toNiche(row: NicheRow): Niche {
     reasons,
     missing: row.missing_sources,
     scoredAt: row.scored_at,
+    demo: isDemoSource(row.measured_source),
   };
 }
 

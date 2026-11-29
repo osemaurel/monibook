@@ -24,6 +24,7 @@ const niche: Niche = {
   reasons: [{ source: "ads", points: 35, text: "x" }],
   missing: [],
   scoredAt: null,
+  demo: false,
 };
 
 describe("delivery, as we know it", () => {
@@ -85,6 +86,29 @@ describe("niches", () => {
       scored_at: null,
     };
     expect(toNiche(row).score).toBeNull();
+  });
+
+  it("labels a score measured on demonstration data", () => {
+    const row = {
+      id: "n1",
+      name: "x",
+      description: null,
+      market: "CI",
+      language: "fr",
+      keywords: ["ab"],
+      audience: null,
+      angle: null,
+      promise: null,
+      price_min_fcfa: null,
+      price_max_fcfa: null,
+      published: true,
+      score: 49,
+      score_reasons: [{ source: "ads", points: 35, text: "x" }],
+      missing_sources: [],
+      scored_at: null,
+    };
+    expect(toNiche({ ...row, measured_source: "simulation" }).demo).toBe(true);
+    expect(toNiche({ ...row, measured_source: "ad_library" }).demo).toBe(false);
   });
 
   it("starts a real project with everything the niche already says", () => {

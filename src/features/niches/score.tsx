@@ -8,9 +8,14 @@ const SOURCE_LABELS: Record<ScoreReason["source"], string> = {
 };
 
 /** The score, or « À analyser » while a source is missing: never a guessed number. */
-export function ScoreBadge({ niche, className }: { niche: Pick<Niche, "score">; className?: string }) {
+export function ScoreBadge({ niche, className }: { niche: Pick<Niche, "score" | "demo">; className?: string }) {
   if (niche.score === null) return <Badge variant="outline" className={className}>À analyser</Badge>;
-  return <Badge className={cn("tabular-nums", className)}>Score {niche.score}/100</Badge>;
+  return (
+    <span className={cn("flex flex-col items-end gap-1", className)}>
+      <Badge className="tabular-nums">Score {niche.score}/100</Badge>
+      {niche.demo && <Badge variant="secondary">Démonstration</Badge>}
+    </span>
+  );
 }
 
 /** Every score comes with what each source measured. */
