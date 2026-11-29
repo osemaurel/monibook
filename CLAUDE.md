@@ -119,6 +119,33 @@ Ces règles ne se négocient pas. Un code qui en viole une est un bug.
   déclarés à la fin, avec le débit. Textes : un type de job `copy_*` par
   type de texte ; les variations restent dans la sortie du job, le texte
   choisi est enregistré dans `copy_texts`.
+- Veille concurrentielle : le service `ads` couvre la bibliothèque
+  publicitaire et les tendances de recherche ; le code métier ne voit que
+  le modèle de `_shared/services/ads/model.ts`. La collecte passe par
+  l'Edge Function `market-watch` (cron `market-watch-dispatch` toutes les
+  15 min, un seul worker grâce à un bail, bornes dans
+  `market_watch_config` pilotées depuis `/admin`). Déduplication par
+  (`source`, `source_ref`), créatives copiées dans le bucket
+  `ad-creatives`. Le statut n'est jamais supposé : `last_seen_active_at`
+  (« vue active le … ») ou `stopped`. Durée = première à dernière
+  diffusion (`ad_overview.duration_days`), jamais jusqu'à aujourd'hui.
+- Sources : publicités, mots-clés et tendances portent leur source
+  (`simulation`, `ad_library`) ; les données d'une source ne comptent
+  jamais pour une autre, et les écrans ne listent que la source en cours
+  (`current_ad_source()`). Les données de démonstration sont signalées.
+- Niches : catalogue curé (`niches`, admins seulement), score calculé par
+  `_shared/market/scoring.ts`, toujours avec `score_reasons` ; score
+  `null` (« à analyser ») quand une source manque. Les tendances sont
+  toujours demandées pour `niches.market`. Changer les mots-clés ou le
+  marché d'une niche efface sa mesure jusqu'à la collecte suivante.
+- Analyse d'une publicité : job `ad_analysis` (lien, capture sous
+  `{user}/{projet}/competition/uploads/`, ou publicité de la base). La
+  créative est envoyée au service `text` (`images`), le rapport est
+  enregistré dans `ad_analyses`. Dépenses, ROAS et taux de conversion
+  inventés sont refusés ; une rentabilité n'est écrite qu'en
+  « Hypothèse : ».
+- Admins : table `admins` et `is_admin()` ; les écrans `/admin`
+  n'apparaissent qu'aux admins.
 - Tests : `npm test` et `npx tsc -b` (client),
   `deno task test` dans `supabase/functions`,
   `supabase/tests/db/run.sh no-defaults` (base, Postgres local).
