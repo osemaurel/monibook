@@ -1,5 +1,7 @@
 import { z } from "../deps.ts";
 import type { EbookStore, FileStore } from "../ebook/types.ts";
+import type { CreativeFetcher } from "../market/ads.ts";
+import type { MarketStore } from "../market/types.ts";
 import type { ProjectStore } from "../projects/types.ts";
 import type { Services } from "../services/index.ts";
 
@@ -33,6 +35,10 @@ export interface DataAccess {
   ebooks: EbookStore;
   files: FileStore;
   projects: ProjectStore;
+  /** Collected ads, niches and analyses. */
+  market: MarketStore;
+  /** Downloads a creative from a source's link (they expire: copied right away). */
+  fetchCreative: CreativeFetcher;
 }
 
 export interface JobContext {

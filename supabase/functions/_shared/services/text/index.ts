@@ -10,6 +10,14 @@ export const TextRequest = z.object({
   jsonSchema: z.record(z.string(), z.unknown()).optional(),
   maxOutputTokens: z.number().int().min(1).max(32_000).optional(),
   temperature: z.number().min(0).max(2).optional(),
+  /** Images the model must look at (an ad creative, a screenshot), in addition to the prompt. */
+  images: z
+    .array(z.object({
+      data: z.custom<Uint8Array>((value) => value instanceof Uint8Array, "bytes expected"),
+      mimeType: z.string().regex(/^image\/(png|jpeg|webp|gif)$/),
+    }))
+    .max(6)
+    .default([]),
 });
 export type TextRequest = z.input<typeof TextRequest>;
 export type ValidTextRequest = z.output<typeof TextRequest>;

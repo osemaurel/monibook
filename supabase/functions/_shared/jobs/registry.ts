@@ -4,6 +4,7 @@ import { ebookWrite } from "./kinds/ebook/write.ts";
 import { engineTest } from "./kinds/engine-test.ts";
 import { COPY_JOB_KINDS } from "./kinds/copy.ts";
 import { adVisuals } from "./kinds/visuals.ts";
+import { adAnalysis } from "./kinds/ad-analysis.ts";
 import type { JobKindDefinition } from "./types.ts";
 
 // A kind can only be launched if it is listed here AND priced in settings.credit_costs.
@@ -19,5 +20,6 @@ export const JOB_KINDS: Record<string, JobKindDefinition<any>> = {
   ebook_cover: ebookCover,
   ebook_chapter_rewrite: ebookChapterRewrite,
   ad_visuals: adVisuals,
+  ad_analysis: adAnalysis,
   ...COPY_JOB_KINDS,
 };

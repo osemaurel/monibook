@@ -494,4 +494,114 @@ select test.check(
    from public.settings where key = 'credit_costs'),
   'visuals and copy generations are priced');
 
+-- ===== Market watch (phase 5): admin-only settings and catalogue, ads read by members, server writes
+reset role;
+set role service_role;
+insert into public.admins (user_id) values (:'B');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
+select test.check(not public.is_admin(), 'a member is not an admin');
+select test.check((select count(*) from public.market_watch_config) = 0, 'members do not see the market watch settings');
+select test.expect_error($$select public.request_market_watch()$$, 'admin_only');
+select test.expect_error($$insert into public.ad_watch_keywords (keyword, country) values ('ebook', 'CI')$$, 'row-level security');
+select test.expect_error($$insert into public.niches (name, market, keywords) values ('x', 'CI', array['ab'])$$, 'row-level security');
+
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+select test.check(public.is_admin(), 'an admin is recognised');
+update public.market_watch_config set long_running_days = 45, max_ads_per_keyword = 80;
+select test.check((select long_running_days = 45 and max_ads_per_keyword = 80 from public.market_watch_config), 'the admin pilots the collection bounds');
+select test.expect_error($$update public.market_watch_config set lease_until = now()$$, 'permission denied');
+select test.expect_error($$update public.market_watch_config set max_ads_per_keyword = 5$$, 'market_watch_config_max_ads_per_keyword_check');
+insert into public.niches (name, market, keywords, audience, published)
+values ('Cuisine express', 'CI', array['recettes rapides', 'cuisine facile'], 'Étudiants', true);
+insert into public.niches (name, market, keywords) values ('Brouillon', 'SN', array['brouillon']);
+select id as "N1" from public.niches where name = 'Cuisine express' \gset
+select test.check(
+  (select count(*) from public.ad_watch_keywords where niche_id = :'N1' and country = 'CI') = 2,
+  'the keywords of a niche are watched in its market');
+insert into public.ad_watch_keywords (keyword, country) values ('Recettes Rapides ', 'CI') on conflict do nothing;
+select test.check(
+  (select count(*) from public.ad_watch_keywords where lower(btrim(keyword)) = 'recettes rapides') = 1,
+  'a keyword is watched once per market');
+select test.expect_error($$insert into public.niches (name, market, keywords) values ('x', 'France', array['ab'])$$, 'niches_market_check');
+select test.expect_error($$insert into public.niches (name, market, keywords) values ('x', 'CI', array['ab','bc','cd','de','ef','fg'])$$, 'niches_keywords_check');
+select test.expect_error(format($$update public.niches set score = 90 where id = %L$$, :'N1'), 'permission denied');
+
+select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
+select test.check((select count(*) from public.niches) = 1, 'members see published niches only');
+insert into public.projects (name, niche, audience, niche_id) values ('Depuis une niche', 'Cuisine express', 'Étudiants', :'N1');
+select test.check((select niche_id = :'N1' from public.projects where name = 'Depuis une niche'), 'a project can be created from a niche');
+select test.expect_error($$insert into public.ads (source, source_ref, advertiser_name) values ('simulation', '1', 'x')$$, 'permission denied');
+
+reset role;
+set role service_role;
+insert into public.ads (source, source_ref, advertiser_name, started_on, last_shown_on, last_seen_active_at, country, keywords)
+values ('simulation', 'ref-1', 'Annonceur', '2026-10-01', '2026-10-30', now(), 'CI', array['recettes rapides']);
+select test.expect_error($$insert into public.ads (source, source_ref, advertiser_name) values ('simulation', 'ref-1', 'Doublon')$$, 'duplicate key');
+select test.expect_error($$insert into public.ads (source, source_ref, advertiser_name, started_on, last_shown_on) values ('simulation', 'ref-2', 'x', '2026-10-30', '2026-10-01')$$, 'ads_check');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
+select test.check(
+  (select duration_days = 30 from public.ad_overview where source_ref = 'ref-1'),
+  'duration counted from the first to the last day of delivery');
+select test.expect_error(
+  format($$insert into public.ad_analyses (user_id, project_id, job_id, source_kind, report) values (%L, %L, gen_random_uuid(), 'upload', '{}')$$, :'A', :'P'),
+  'permission denied');
+insert into storage.objects (bucket_id, name) values ('assets', :'A' || '/' || :'P' || '/competition/uploads/c1.jpg');
+select test.check((select count(*) from storage.objects where name like '%/competition/uploads/c1.jpg') = 1, 'owner uploads a screenshot to analyse');
+select test.expect_error(format($$insert into storage.objects (bucket_id, name) values ('assets', '%s/%s/competition/uploads/c.jpg')$$, :'A', :'PB'), 'row-level security');
+select test.expect_error(format($$insert into storage.objects (bucket_id, name) values ('ad-creatives', '%s/1.jpg')$$, :'A'), 'row-level security');
+
+-- Scheduling: one worker at a time, only when something is due
+reset role;
+select count(*) as mw0 from net.calls \gset
+select private.dispatch_market_watch();
+select test.check(
+  (select count(*) from net.calls) = :mw0 + 1
+    and (select url from net.calls order by id desc limit 1) = 'https://example.invalid/functions/v1/market-watch',
+  'due keywords -> one call to market-watch, next to job-run');
+set role service_role;
+select public.claim_market_watch(600) as claimed \gset
+select test.check(:'claimed'::boolean, 'a worker takes the lease');
+select test.check((select public.claim_market_watch(600)) is null, 'a second worker is refused while the lease runs');
+reset role;
+select count(*) as mw1 from net.calls \gset
+select private.dispatch_market_watch();
+select test.check((select count(*) from net.calls) = :mw1, 'no call while a worker holds the lease');
+set role service_role;
+select public.release_market_watch(true);
+reset role;
+update public.market_watch_config set enabled = false;
+select private.dispatch_market_watch();
+select test.check((select count(*) from net.calls) = :mw1, 'a disabled market watch makes no call');
+update public.market_watch_config set enabled = true;
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+select public.request_market_watch();
+reset role;
+select test.check((select run_requested_at is not null from public.market_watch_config), 'an admin request is recorded');
+select test.check((select count(*) from net.calls) = :mw1 + 1, 'an admin request dispatches at once');
+select test.check((select count(*) from cron.job where jobname = 'market-watch-dispatch') = 1, 'market watch scheduled');
+select test.check((select (value ->> 'ad_analysis')::int = 3 from public.settings where key = 'credit_costs'), 'analysis priced');
+
+-- Sources never mix: demonstration data never wakes or feeds the real source
+reset role;
+update public.market_watch_config set run_requested_at = null, current_source = 'ad_library';
+update public.ad_watch_keywords set last_collected_at = now(), last_source = 'ad_library';
+update public.niches set trends_checked_at = now();
+update public.ads set last_checked_at = now() - interval '30 days', stopped = false where source = 'simulation';
+select count(*) as mw2 from net.calls \gset
+select private.dispatch_market_watch();
+select test.check((select count(*) from net.calls) = :mw2, 'stale ads of another source do not wake the worker');
+update public.market_watch_config set current_source = 'simulation';
+select private.dispatch_market_watch();
+select test.check((select count(*) from net.calls) = :mw2 + 1, 'stale ads of the source in use are looked up again');
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
+select test.check(public.current_ad_source() = 'simulation', 'members know which source the listed ads come from');
+select test.expect_error($$update public.market_watch_config set current_source = 'x'$$, 'permission denied');
+reset role;
+
 \echo ALL TESTS PASSED

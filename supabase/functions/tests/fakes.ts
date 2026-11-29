@@ -4,6 +4,9 @@ import type { AssetDraft, DataAccess } from "../_shared/jobs/types.ts";
 import type { JobError } from "../_shared/jobs/errors.ts";
 import type { JobStore } from "../_shared/jobs/runner.ts";
 import type { BinaryFile } from "../_shared/services/types.ts";
+import type { CreativeFetcher } from "../_shared/market/ads.ts";
+import type { MarketStore } from "../_shared/market/types.ts";
+import { memoryMarket, recordingFetcher } from "./market-fakes.ts";
 
 export const USER = "00000000-0000-4000-8000-00000000000a";
 export const PROJECT = "00000000-0000-4000-8000-0000000000b1";
@@ -168,8 +171,10 @@ export function dataAccess(
   ebooks: EbookStore = memoryEbookStore(sampleEbook()),
   files = memoryFiles(),
   projects: ProjectStore = memoryProjects(sampleProject()),
+  market: MarketStore = memoryMarket(),
+  fetchCreative: CreativeFetcher = recordingFetcher(),
 ): DataAccess {
-  return { ebooks, files, projects };
+  return { ebooks, files, projects, market, fetchCreative };
 }
 
 export interface RecordedJob {

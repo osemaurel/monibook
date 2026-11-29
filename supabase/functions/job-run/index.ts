@@ -2,13 +2,10 @@ import { JOB_KINDS } from "../_shared/jobs/registry.ts";
 import { runJob } from "../_shared/jobs/runner.ts";
 import { createSupabaseEbookStore, createSupabaseFileStore } from "../_shared/ebook/store.ts";
 import { createSupabaseProjectStore } from "../_shared/projects/store.ts";
-import {
-  claimJobs,
-  createSupabaseJobStore,
-  kickRunner,
-  recoverStaleJobs,
-  verifyRunnerSecret,
-} from "../_shared/jobs/store.ts";
+import { fetchCreative } from "../_shared/market/ads.ts";
+import { createSupabaseMarketStore } from "../_shared/market/store.ts";
+import { claimJobs, createSupabaseJobStore, kickRunner, recoverStaleJobs } from "../_shared/jobs/store.ts";
+import { verifyRunnerSecret } from "../_shared/runner-secret.ts";
 import { createServices } from "../_shared/services/index.ts";
 import { readProviderSettings } from "../_shared/settings.ts";
 import { createAdminClient } from "../_shared/supabase.ts";
@@ -22,6 +19,8 @@ const data = {
   ebooks: createSupabaseEbookStore(admin),
   files: createSupabaseFileStore(admin),
   projects: createSupabaseProjectStore(admin),
+  market: createSupabaseMarketStore(admin),
+  fetchCreative,
 };
 
 Deno.serve(createJobRunHandler({

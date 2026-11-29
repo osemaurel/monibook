@@ -35,6 +35,25 @@ export const AdVisualsInput = z.strictObject({
     .optional(),
 });
 
+/** An ad to analyse: a pasted link, a screenshot uploaded to the project, or an ad of our base. */
+export const AdAnalysisInput = z.discriminatedUnion("source", [
+  z.strictObject({
+    source: z.literal("link"),
+    url: z.string().trim().min(6).max(2000),
+    note: trimmed(500).optional(),
+  }),
+  z.strictObject({
+    source: z.literal("upload"),
+    path: z
+      .string()
+      .regex(
+        /^[0-9a-f-]{36}\/[0-9a-f-]{36}\/competition\/uploads\/[A-Za-z0-9_-]{1,80}\.(webp|jpg|jpeg|png)$/,
+      ),
+    note: trimmed(500).optional(),
+  }),
+  z.strictObject({ source: z.literal("stored"), ad_id: z.uuid(), note: trimmed(500).optional() }),
+]);
+
 export const CopyInput = z.strictObject({ instructions: trimmed(1000).optional() });
 export const CopyFreeInput = z.strictObject({ request: z.string().trim().min(10).max(2000) });
 
@@ -57,4 +76,5 @@ export const JOB_INPUTS: Record<string, z.ZodType> = {
   copy_product_description: CopyInput,
   copy_social_captions: CopyInput,
   copy_free: CopyFreeInput,
+  ad_analysis: AdAnalysisInput,
 };

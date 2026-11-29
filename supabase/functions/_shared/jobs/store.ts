@@ -63,7 +63,3 @@ export async function recoverStaleJobs(admin: SupabaseClient): Promise<number> {
   });
   return Number(count ?? 0);
 }
-
-export async function verifyRunnerSecret(admin: SupabaseClient, secret: string): Promise<boolean> {
-  return (await call(admin, "verify_job_runner_secret", { p_secret: secret })) === true;
-}

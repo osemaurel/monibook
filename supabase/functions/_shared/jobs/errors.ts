@@ -9,6 +9,8 @@ export const JOB_ERROR_MESSAGES = {
   content_rejected: "Ce contenu n'a pas pu être généré. Veuillez reformuler votre demande.",
   job_timeout: "La génération a pris trop de temps et a été interrompue.",
   simulated_failure: "Échec simulé pour le test du moteur.",
+  ad_not_found:
+    "Cette publicité est introuvable dans la bibliothèque publicitaire. Vérifiez le lien, ou déposez une capture d'écran.",
 } as const;
 
 export type JobErrorCode = keyof typeof JOB_ERROR_MESSAGES;
