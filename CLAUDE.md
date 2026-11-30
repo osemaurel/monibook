@@ -182,6 +182,11 @@ Ces règles ne se négocient pas. Un code qui en viole une est un bug.
   légales), `settings.channels` (privé : `payment`, `email`, séparé de
   `providers` que `job-run` lit avec une liste fermée). Le back-office
   n'écrit que par `admin_update_setting`.
+- Texte et images : adaptateur `openai` des services `text` et `image`
+  (clé `OPENAI_API_KEY`, modèles réglables par `OPENAI_TEXT_MODEL`,
+  `OPENAI_TEXT_EFFORT`, `OPENAI_IMAGE_MODEL`, `OPENAI_IMAGE_QUALITY`).
+  `generateJson` rappelle les limites du schéma et fait un tour de
+  correction avant d'échouer ; une ligne `usage` par appel dans les logs.
 - Paiement : service `payment` (adaptateur SasPay). L'Edge Function
   `payments` donne la disponibilité et ouvre un paiement avec une
   `idempotency_key` ; `start_payment` relit le prix dans `settings.offers`.

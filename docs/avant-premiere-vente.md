@@ -8,18 +8,33 @@ Légende : 🔴 bloquant pour vendre · 🟠 à faire avant d'ouvrir au public �
 
 ---
 
-## 1. Générations réelles 🔴
+## 1. Générations réelles
 
-Aujourd'hui, la **rédaction**, les **images**, la **voix** et la **vidéo avec présentateur**
-tournent sur le prestataire « Simulation » : les résultats sont marqués « Démonstration ».
-Seuls le motion design (notre moteur de rendu) et la veille publicitaire utilisent des services réels.
+**Rédaction et images : branchées (OpenAI), testées en production le 30/11/2026.** Titres d'ebook,
+accroches (4 angles), lot de 4 visuels 9:16, réécriture d'un chapitre et 3 propositions de couverture
+ont abouti du premier coup, sans badge « Démonstration ».
 
-- [ ] Choisir les prestataires réels pour `text`, `image`, `voice`, `video`, puis écrire et
-      déclarer leurs adaptateurs (`supabase/functions/_shared/services/<service>/`).
-- [ ] Enregistrer leurs clés en secrets d'Edge Function (jamais dans le code ni dans le navigateur).
-- [ ] Les activer dans **Administration › Services › Prestataires actifs**.
-- [ ] Refaire un ebook complet, un lot de visuels, une vidéo avatar et des textes avec les vrais services,
-      et vérifier qu'aucun badge « Démonstration » n'apparaît.
+- [ ] 🟠 Fixer un plafond de dépenses mensuel sur la clé OpenAI et suivre la consommation chaque semaine.
+- [ ] 🟢 Modèles réglables sans redéploiement, par secrets d'Edge Function (valeurs par défaut entre
+      parenthèses) : `OPENAI_TEXT_MODEL` (`gpt-6.2-sol`), `OPENAI_TEXT_EFFORT` (`low`),
+      `OPENAI_IMAGE_MODEL` (`gpt-image-2.6-sunburst`), `OPENAI_IMAGE_QUALITY` (`medium`).
+- [ ] 🔴 **Voix** (voix off du motion design, clonage) et **vidéo avec présentateur** : encore en
+      simulation. Choisir leurs prestataires, écrire les adaptateurs (`_shared/services/voice/`,
+      `_shared/services/video/`), ou masquer ces options en attendant.
+
+Coût mesuré par génération (tokens relevés dans les journaux, tarifs publics d'OpenAI, 1 $ ≈ 600 FCFA ;
+à recouper avec le tableau de bord OpenAI) :
+
+| Génération | Prix actuel | Coût estimé |
+|---|---|---|
+| Titres d'ebook | 1 crédit | ≈ 1 FCFA |
+| Accroches (4 angles, avec corrections) | 2 crédits | ≈ 20 FCFA |
+| Réécriture d'un chapitre (≈ 950 mots) | 3 crédits | ≈ 15 FCFA |
+| Couvertures (3 images portrait) | 4 crédits | ≈ 60 FCFA |
+| Lot de 4 visuels 9:16 | 6 crédits | ≈ 85 FCFA |
+| Ebook standard complet (estimation, 11 chapitres) | 30 crédits | ≈ 250 FCFA |
+
+Saisir ces coûts dans le **simulateur de marge** avant de fixer les prix des packs.
 
 ## 2. Paiement SasPay 🔴
 
