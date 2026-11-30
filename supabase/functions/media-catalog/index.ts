@@ -1,4 +1,5 @@
-import { createServices } from "../_shared/services/index.ts";
+import { createVideoService } from "../_shared/services/video/index.ts";
+import { createVoiceService } from "../_shared/services/voice/index.ts";
 import { readProviderSettings } from "../_shared/settings.ts";
 import { authenticatedUserId, createAdminClient } from "../_shared/supabase.ts";
 import { catalogPart, createMediaCatalogHandler } from "./handler.ts";
@@ -13,10 +14,12 @@ Deno.serve(createMediaCatalogHandler({
     return data?.has_access === true;
   },
   async catalog() {
-    const services = createServices(await readProviderSettings(admin));
+    const providers = await readProviderSettings(admin);
+    const voice = createVoiceService(providers.voice);
+    const video = createVideoService(providers.video);
     const [voices, avatars] = await Promise.all([
-      catalogPart(services.voice.simulated, () => services.voice.voices()),
-      catalogPart(services.video.avatarSimulated, () => services.video.avatars()),
+      catalogPart(voice.simulated, () => voice.voices()),
+      catalogPart(video.avatarSimulated, () => video.avatars()),
     ]);
     return { voices, avatars };
   },

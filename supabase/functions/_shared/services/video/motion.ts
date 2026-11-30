@@ -13,7 +13,7 @@ export type MotionSubmission =
     /** True for the demonstration video made when no renderer is configured. */
     simulated: boolean;
     video: BinaryFile;
-    poster: BinaryFile;
+    poster?: BinaryFile;
     durationMs: number;
     width: number;
     height: number;

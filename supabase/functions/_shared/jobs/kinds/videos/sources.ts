@@ -1,6 +1,6 @@
 import { loadOwnedProject } from "../../../projects/context.ts";
 import { JobError } from "../../errors.ts";
-import { AvatarCreateInput, VoiceCloneInput } from "../../inputs.ts";
+import { AvatarCreateInput, VoiceCloneInput } from "../../inputs-videos.ts";
 import { defineJobKind } from "../../types.ts";
 import { assertOwnSource } from "./shared.ts";
 

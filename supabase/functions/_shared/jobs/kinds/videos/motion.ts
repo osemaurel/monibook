@@ -12,7 +12,7 @@ import {
 import { MAX_VIDEO_MS, type MotionFormat, type MotionSpec } from "../../../videos/motion-spec.ts";
 import type { ProjectImage } from "../../../videos/types.ts";
 import { JobError } from "../../errors.ts";
-import { VideoMotionInput } from "../../inputs.ts";
+import { VideoMotionInput } from "../../inputs-videos.ts";
 import { defineJobKind, type JobContext, type JobResult, type PendingAsset } from "../../types.ts";
 import { audioExtension, resolveVoice } from "./shared.ts";
 
@@ -154,7 +154,7 @@ function finished(
   input: Input,
   asset: PendingAsset,
   folder: string,
-  file: { bytes: number; durationMs: number; width: number; height: number },
+  file: { bytes: number; durationMs: number; width: number; height: number; poster: boolean },
   simulated: { video: boolean; voice: boolean },
 ): JobResult {
   return {
@@ -173,7 +173,7 @@ function finished(
       mime_type: "video/mp4",
       size_bytes: file.bytes,
       content: {
-        poster_path: `${folder}/poster.jpg`,
+        poster_path: file.poster ? `${folder}/poster.jpg` : null,
         duration_ms: file.durationMs,
         width: file.width,
         height: file.height,
@@ -213,7 +213,7 @@ async function awaitRender(
     );
   }
   await ctx.progress(98, "Enregistrement de la vidéo");
-  return finished(input, asset, folder, status, {
+  return finished(input, asset, folder, { ...status, poster: true }, {
     video: false,
     voice: input.voice !== null && ctx.services.voice.simulated,
   });
@@ -259,9 +259,9 @@ export const videoMotion = defineJobKind({
 
     if (submission.state === "done") {
       await ctx.progress(95, "Enregistrement de la vidéo");
-      await ctx.data.files.upload(`${folder}/poster.jpg`, submission.poster);
+      if (submission.poster) await ctx.data.files.upload(`${folder}/poster.jpg`, submission.poster);
       const bytes = await ctx.data.files.upload(`${folder}/video.mp4`, submission.video);
-      return finished(input, asset, folder, { ...submission, bytes }, {
+      return finished(input, asset, folder, { ...submission, bytes, poster: !!submission.poster }, {
         video: submission.simulated,
         voice: input.voice !== null && ctx.services.voice.simulated,
       });

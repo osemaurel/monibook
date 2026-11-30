@@ -65,8 +65,13 @@ export async function kickRunner(admin: SupabaseClient): Promise<void> {
   await call(admin, "kick_job_runner", {});
 }
 
-export async function claimJobs(admin: SupabaseClient, limit: number): Promise<ClaimedJob[]> {
-  const rows = await call(admin, "claim_jobs", { p_limit: limit });
+/** Jobs due for this worker: each kind is routed to one worker (private.job_worker). */
+export async function claimJobs(
+  admin: SupabaseClient,
+  limit: number,
+  worker: "job-run" | "media-run" = "job-run",
+): Promise<ClaimedJob[]> {
+  const rows = await call(admin, "claim_jobs", { p_limit: limit, p_worker: worker });
   return ClaimedJob.array().parse(rows ?? []);
 }
 

@@ -49,10 +49,8 @@ export function createSimulatedAvatarAdapter(): AvatarAdapter {
       const [, orientation, submittedAt] = taskId.split("-");
       const elapsed = Date.now() - Number(submittedAt);
       if (elapsed < makingMs) return Promise.resolve({ state: "pending", progress: elapsed / makingMs });
-      const { video, poster, durationMs, width, height } = placeholderVideo(
-        orientation === "v" ? "9:16" : "16:9",
-      );
-      return Promise.resolve({ state: "done", video, poster, durationMs, width, height });
+      const { video, durationMs, width, height } = placeholderVideo(orientation === "v" ? "9:16" : "16:9");
+      return Promise.resolve({ state: "done", video, durationMs, width, height });
     },
   };
 }

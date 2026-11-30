@@ -627,7 +627,7 @@ reset role;
 select public.grant_credits(:'A', 200, 'test vidéos') is not null as gv \gset
 select (public.create_job(:'A', :'P', 'video_avatar', '{}')).id as "V1" \gset
 update public.jobs set run_after = now() - interval '1 second' where id = :'V1';
-select count(*) as cv from public.claim_jobs(20) \gset
+select count(*) as cv from public.claim_jobs(20, 'media-run') \gset
 set role service_role;
 select (public.begin_job_asset(:'V1', 1, 'video', 'Vidéo avatar', :'A' || '/' || :'P' || '/videos/' || :'V1' || '/video.mp4', '{"mode":"avatar"}')).id as "VA" \gset
 select test.check((select public.begin_job_asset(:'V1', 1, 'video', 'x', null, '{}')).id = :'VA', 'the pending asset is created once per job');
@@ -639,7 +639,7 @@ select (public.yield_job(:'V1', 1, 30)).run_after > now() + interval '25 seconds
 select test.check(:'delayed'::boolean, 'a job waiting for a render comes back later');
 reset role;
 update public.jobs set run_after = now() - interval '1 second' where id = :'V1';
-select count(*) as cv2 from public.claim_jobs(20) \gset
+select count(*) as cv2 from public.claim_jobs(20, 'media-run') \gset
 set role service_role;
 select test.check((select attempts = 1 from public.jobs where id = :'V1'), 'waiting for a render is not a new attempt');
 select test.expect_error(format($$select public.complete_job(%L, 1, '{}', '[{"id":"00000000-0000-0000-0000-000000000000","mime_type":"video/mp4"}]')$$, :'V1'), 'asset_not_pending');
@@ -649,7 +649,7 @@ select test.check((select coalesce(sum(amount), 0) = -40 from public.credit_tran
 reset role;
 select (public.create_job(:'A', :'P', 'video_motion', '{}')).id as "V2" \gset
 update public.jobs set run_after = now() - interval '1 second', max_attempts = 1 where id = :'V2';
-select count(*) as cv3 from public.claim_jobs(20) \gset
+select count(*) as cv3 from public.claim_jobs(20, 'media-run') \gset
 set role service_role;
 select (public.begin_job_asset(:'V2', 1, 'video', 'Vidéo', null, '{"mode":"motion"}')).id as "VB" \gset
 select public.fail_job(:'V2', 1, 'generation_failed', 'La génération n''a pas abouti.', true) is not null as fv \gset
@@ -705,5 +705,24 @@ select test.check(
 set role authenticated;
 select test.expect_error('select * from public.motion_renderer()', 'permission denied');
 reset role;
+
+-- ===== Workers: the video module runs on media-run, everything else on job-run
+reset role;
+select test.check(private.job_worker('video_motion') = 'media-run' and private.job_worker('voice_clone') = 'media-run'
+  and private.job_worker('ebook_titles') = 'job-run' and private.job_worker('ad_visuals') = 'job-run', 'each kind has its worker');
+update public.jobs set run_after = now() + interval '1 day' where status = 'queued';
+update public.jobs set heartbeat_at = now() where status = 'running';
+select (public.create_job(:'A', :'P', 'video_script', '{}')).id as "W1" \gset
+select (public.create_job(:'A', :'P', 'engine_test', '{}')).id as "W2" \gset
+update public.jobs set run_after = now() - interval '1 second' where id in (:'W1', :'W2');
+delete from net.calls;
+select private.dispatch_job_runner();
+select test.check((select count(*) = 2 and bool_or(url like '%/functions/v1/media-run') and bool_or(url like '%/functions/v1/job-run') from net.calls),
+  'the dispatcher wakes each worker that has work');
+select test.check((select array_agg(id) = array[:'W2'::uuid] from public.claim_jobs(20)), 'job-run never takes a video job');
+select test.check((select array_agg(id) = array[:'W1'::uuid] from public.claim_jobs(20, 'media-run')), 'media-run takes the video job');
+delete from net.calls;
+select private.dispatch_job_runner();
+select test.check((select count(*) from net.calls) = 0, 'nothing due -> no call');
 
 \echo ALL TESTS PASSED

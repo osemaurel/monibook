@@ -4,7 +4,7 @@ import type { AvatarChoice } from "../../../services/video/index.ts";
 import { VIDEO_FORMAT_LABELS, videoFolder } from "../../../videos/config.ts";
 import { MAX_VIDEO_MS } from "../../../videos/motion-spec.ts";
 import { JobError } from "../../errors.ts";
-import { VideoAvatarInput } from "../../inputs.ts";
+import { VideoAvatarInput } from "../../inputs-videos.ts";
 import { defineJobKind, type JobContext } from "../../types.ts";
 import { audioExtension, resolveVoice } from "./shared.ts";
 

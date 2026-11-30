@@ -7,9 +7,10 @@ import {
   assertStringIncludes,
 } from "@std/assert";
 import { linksStayOn, RenderSpec } from "../../../render/spec.ts";
-import { JOB_INPUTS, VideoScript } from "../_shared/jobs/inputs.ts";
+import { JOB_INPUTS } from "../_shared/jobs/inputs.ts";
+import { VideoScript } from "../_shared/jobs/inputs-videos.ts";
 import { imageForScene, pickImages } from "../_shared/jobs/kinds/videos/motion.ts";
-import { JOB_KINDS } from "../_shared/jobs/registry.ts";
+import { MEDIA_JOB_KINDS } from "../_shared/jobs/kinds/videos/index.ts";
 import { runJob } from "../_shared/jobs/runner.ts";
 import type { ClaimedJob } from "../_shared/jobs/types.ts";
 import { createServices, ServiceError, type Services } from "../_shared/services/index.ts";
@@ -146,7 +147,7 @@ function harness(
         store,
         services: options.services ?? createServices(PROVIDERS),
         data,
-        kinds: JOB_KINDS,
+        kinds: MEDIA_JOB_KINDS,
         sleep: () => Promise.resolve(),
         now: () => clock,
         log: () => {},
@@ -371,7 +372,11 @@ Deno.test("motion video: without a renderer configured, a demonstration video co
   assertEquals((asset.content as Record<string, unknown>).simulated_voice, true);
   const video = h.files.files.get(`${folder}/video.mp4`)!;
   assertEquals(new TextDecoder().decode(video.data.slice(4, 8)), "ftyp");
-  assert(h.files.files.has(`${folder}/poster.jpg`));
+  assertEquals(
+    (asset.content as Record<string, unknown>).poster_path,
+    null,
+    "the demonstration has no poster",
+  );
 });
 
 Deno.test("motion video: a voice too long for the video is refused, without cost", async () => {
@@ -495,7 +500,7 @@ Deno.test("avatar video: with the development adapter, the whole flow runs and i
   assertEquals(await h.run(claimed), "completed");
   const content = h.store.recorded.completed!.assets[0].content as Record<string, unknown>;
   assertEquals(content.simulated_video, true);
-  assertEquals(content.width, 480);
+  assertEquals(content.width, 180);
 });
 
 Deno.test("avatar video: a photo avatar must belong to the creator", async () => {

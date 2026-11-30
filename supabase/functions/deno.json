@@ -7,7 +7,7 @@
     "lineWidth": 110
   },
   "tasks": {
-    "check": "deno check job-create/index.ts job-run/index.ts market-watch/index.ts media-catalog/index.ts tests/",
+    "check": "deno check job-create/index.ts job-run/index.ts market-watch/index.ts media-catalog/index.ts media-run/index.ts tests/",
     "test": "SIMULATION_LATENCY_MS=0 deno test --allow-env tests/"
   }
 }

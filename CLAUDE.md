@@ -152,6 +152,12 @@ Ces règles ne se négocient pas. Un code qui en viole une est un bug.
   références (`ctx.updateAsset`) et la complète avec le débit
   (`complete_job`, élément `id`) ; un échec final la passe `failed`.
   Une attente de rendu rend la main avec `retryAfterSeconds`.
+- Workers : chaque type de job est routé vers un worker par
+  `private.job_worker` (SQL) ; le module vidéo tourne sur l'Edge Function
+  `media-run` (registre `MEDIA_JOB_KINDS`, entrées dans
+  `jobs/inputs-videos.ts`), tout le reste sur `job-run`. Le répartiteur
+  cron réveille chaque worker qui a du travail. Les fonctions sont
+  déployées en un seul fichier groupé (esbuild, `npm:` externes).
 - Motion design (standard) : notre moteur `render/` (gabarits, musique
   composée, ffmpeg), servi par la fonction Vercel `api/render-motion`.
   `job-run` l'appelle avec le secret partagé du coffre

@@ -3,7 +3,7 @@ import { loadOwnedProject } from "../../../projects/context.ts";
 import { MAX_VOICEOVER_CHARS, SCRIPT_LENGTHS, voiceoverLength } from "../../../videos/config.ts";
 import { scriptPrompt } from "../../../videos/prompts.ts";
 import { JobError } from "../../errors.ts";
-import { VideoScriptInput } from "../../inputs.ts";
+import { VideoScriptInput } from "../../inputs-videos.ts";
 import { defineJobKind } from "../../types.ts";
 
 function scriptSchema(scenes: number) {
