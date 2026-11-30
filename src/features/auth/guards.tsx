@@ -1,11 +1,18 @@
 import { Loader2 } from "lucide-react";
-import { Navigate, Outlet, useLocation } from "react-router";
+import { lazy, Suspense } from "react";
+import { Link, Navigate, Outlet, useLocation } from "react-router";
 import { Button } from "@/components/ui/button";
+import { usePaymentAvailability } from "@/features/payments/api";
+import { AccessOfferCard } from "@/features/payments/offers";
+import { useLegal, useOffers } from "@/features/settings/public-settings";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "./auth-provider";
 import { useProfile } from "./use-profile";
 
-function FullScreenLoader() {
+// Visitors who are not signed in see the public home page at "/".
+const LandingPage = lazy(async () => ({ default: (await import("@/features/public/landing-page")).LandingPage }));
+
+export function FullScreenLoader() {
   return (
     <div className="flex min-h-dvh items-center justify-center" aria-label="Chargement">
       <Loader2 className="size-6 animate-spin text-muted-foreground" />
@@ -17,8 +24,74 @@ export function RequireAuth() {
   const { session, loading } = useAuth();
   const location = useLocation();
   if (loading) return <FullScreenLoader />;
-  if (!session) return <Navigate to="/connexion" replace state={{ from: location.pathname }} />;
+  if (!session) {
+    if (location.pathname === "/") {
+      return (
+        <Suspense fallback={<FullScreenLoader />}>
+          <LandingPage />
+        </Suspense>
+      );
+    }
+    return <Navigate to="/connexion" replace state={{ from: location.pathname + location.search }} />;
+  }
   return <Outlet />;
+}
+
+function GateLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 py-8 text-center">
+      <p className="text-lg font-semibold tracking-tight">Monibook</p>
+      {children}
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
+        <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()}>Se déconnecter</Button>
+      </div>
+    </div>
+  );
+}
+
+/** A blocked account: no access to anything, whatever has_access says. */
+function BlockedAccount() {
+  const legal = useLegal();
+  return (
+    <GateLayout>
+      <p className="max-w-sm">Votre compte est suspendu.</p>
+      {legal.data?.email && (
+        <p className="max-w-sm text-sm text-muted-foreground">
+          Pour toute question, écrivez-nous à{" "}
+          <a href={`mailto:${legal.data.email}`} className="underline underline-offset-4">{legal.data.email}</a>.
+        </p>
+      )}
+    </GateLayout>
+  );
+}
+
+/** Signed in without access: the access offer, when it can be paid online right now. */
+function AccessGate({ email }: { email: string | undefined }) {
+  const offers = useOffers();
+  const payment = usePaymentAvailability();
+  if (offers.isPending || payment.isPending) return <FullScreenLoader />;
+  const sellable = offers.data && payment.data === true;
+
+  return (
+    <GateLayout>
+      <p className="max-w-sm">
+        Votre compte <strong className="[overflow-wrap:anywhere]">{email}</strong> est bien créé
+        {sellable ? ". Activez votre accès pour commencer." : ", mais votre accès à Monibook n'est pas encore actif."}
+      </p>
+      {sellable && (
+        <div className="flex w-full max-w-sm flex-col gap-2">
+          <AccessOfferCard offers={offers.data!} />
+          <p className="text-xs text-muted-foreground">
+            En payant, vous acceptez nos{" "}
+            <Link to="/cgv" className="underline underline-offset-4">conditions générales de vente</Link>.
+          </p>
+        </div>
+      )}
+      <p className="text-sm text-muted-foreground">
+        Une question ? <Link to="/support" className="underline underline-offset-4">Contactez le support</Link>.
+      </p>
+    </GateLayout>
+  );
 }
 
 /** Access is binary: has_access true or false. There is no plan level to check. */
@@ -34,16 +107,7 @@ export function RequireAccess() {
       </div>
     );
   }
-  if (!profile.data.has_access) {
-    return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-4 text-center">
-        <p className="max-w-sm">
-          Votre compte <strong className="[overflow-wrap:anywhere]">{session?.user.email}</strong> est bien créé, mais votre accès à
-          Monibook n'est pas encore actif.
-        </p>
-        <Button variant="outline" onClick={() => supabase.auth.signOut()}>Se déconnecter</Button>
-      </div>
-    );
-  }
+  if (profile.data.blocked_at) return <BlockedAccount />;
+  if (!profile.data.has_access) return <AccessGate email={session?.user.email} />;
   return <Outlet />;
 }

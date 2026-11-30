@@ -858,6 +858,7 @@ select test.check((select count(*) from public.payments) = 0, 'payments are priv
 select set_config('request.jwt.claims', json_build_object('sub', :'D')::text, false);
 select test.check((select count(*) from public.payments) = 3, 'the buyer sees their payments');
 select test.expect_error($$select provider_session from public.payments$$, 'permission denied');
+select test.check((select bool_and(payment_label is not null) from public.credit_history where kind = 'purchase'), 'the history names what was bought');
 reset role;
 
 -- Support: the author is always the signed-in user

@@ -4,6 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { jobKindLabel } from "@/features/jobs/job-kinds";
+import { usePaymentAvailability } from "@/features/payments/api";
+import { PackOffers } from "@/features/payments/offers";
+import { useOffers } from "@/features/settings/public-settings";
 import type { Enums } from "@/lib/database.types";
 import { formatCredits, formatDateTime } from "@/lib/format";
 import { queryKeys } from "@/lib/query-client";
@@ -18,7 +21,33 @@ const OPERATION_LABELS: Record<Enums<"credit_transaction_kind">, string> = {
   reservation: "Réservation",
   debit: "Débit",
   release: "Remboursement",
+  purchase: "Achat",
+  adjustment: "Ajustement par l'équipe",
 };
+
+function operationTitle(row: { kind: Enums<"credit_transaction_kind">; job_kind: string | null; payment_label: string | null }) {
+  if (row.job_kind) return jobKindLabel(row.job_kind);
+  if (row.kind === "purchase") return row.payment_label ?? "Achat de crédits";
+  if (row.kind === "adjustment") return "Ajustement du solde";
+  return OPERATION_LABELS.grant;
+}
+
+/** Credit packs, shown only when they can really be paid online right now. */
+function Recharge() {
+  const offers = useOffers();
+  const payment = usePaymentAvailability();
+  if (!offers.data || offers.data.packs.length === 0 || payment.data !== true) return null;
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="font-medium">Recharger votre solde</h2>
+      <PackOffers offers={offers.data} />
+      <p className="text-xs text-muted-foreground">
+        Les crédits sont ajoutés dès que l'opérateur confirme le paiement, même si vous fermez la page. En payant, vous
+        acceptez nos <Link to="/cgv" className="underline underline-offset-4">conditions générales de vente</Link>.
+      </p>
+    </section>
+  );
+}
 
 function amountLabel(kind: Enums<"credit_transaction_kind">, amount: number): string {
   if (kind === "debit") return `${formatCredits(Math.abs(amount))} débités`;
@@ -33,7 +62,7 @@ export function CreditHistoryPage() {
     queryFn: async ({ pageParam }) => {
       const { data, error } = await supabase
         .from("credit_history")
-        .select("id, created_at, kind, amount, balance_after, job_id, job_kind, project_id, project_name")
+        .select("id, created_at, kind, amount, balance_after, job_id, job_kind, project_id, project_name, payment_label")
         .order("id", { ascending: false })
         .range(pageParam, pageParam + PAGE_SIZE - 1);
       if (error) throw error;
@@ -47,7 +76,7 @@ export function CreditHistoryPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Historique des crédits</h1>
+      <h1 className="text-xl font-semibold">Crédits</h1>
 
       <Card>
         <CardHeader>
@@ -62,6 +91,9 @@ export function CreditHistoryPage() {
         </CardHeader>
       </Card>
 
+      <Recharge />
+
+      <h2 className="font-medium">Historique</h2>
       {history.isPending && <Skeleton className="h-40 w-full" />}
       {history.isError && <p className="text-sm text-destructive">L'historique n'a pas pu être chargé.</p>}
       {history.isSuccess && rows.length === 0 && (
@@ -79,7 +111,7 @@ export function CreditHistoryPage() {
                   <li key={row.id} className="flex items-start justify-between gap-3 px-4 py-3">
                     <div className="min-w-0">
                       <p className="font-medium">
-                        {row.job_kind ? jobKindLabel(row.job_kind) : OPERATION_LABELS.grant}
+                        {operationTitle({ kind, job_kind: row.job_kind, payment_label: row.payment_label })}
                       </p>
                       <p className="text-sm text-muted-foreground">
                         {OPERATION_LABELS[kind]}

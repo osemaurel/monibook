@@ -30,3 +30,31 @@ const LABELS: Record<string, string> = {
 export function jobKindLabel(kind: string): string {
   return LABELS[kind] ?? "Génération";
 }
+
+/** Every kind a user can launch, in the order the price list shows them. */
+export const BILLABLE_JOB_KINDS = [
+  "ebook_titles",
+  "ebook_summary",
+  "ebook_outline",
+  "ebook_write_short",
+  "ebook_write_standard",
+  "ebook_write_complete",
+  "ebook_cover",
+  "ebook_chapter_rewrite",
+  "ad_visuals",
+  "video_script",
+  "video_motion",
+  "video_avatar",
+  "avatar_create",
+  "voice_clone",
+  "copy_hooks",
+  "copy_facebook_short",
+  "copy_facebook_long",
+  "copy_sales_page",
+  "copy_email_sequence",
+  "copy_product_description",
+  "copy_social_captions",
+  "copy_free",
+  "ad_analysis",
+  "engine_test",
+] as const;

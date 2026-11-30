@@ -4,6 +4,7 @@ import { ANALYSIS_JOB_KIND } from "@/features/competition/config";
 import { COPY_JOB_KINDS, COPY_TYPES } from "@/features/copy/config";
 import { CopyTab } from "@/features/copy/copy-tab";
 import { useCreditCosts } from "@/features/credits/use-credits";
+import { type ModuleKey, useModuleSwitches } from "@/features/settings/public-settings";
 import { EbookTab } from "@/features/ebook/ebook-tab";
 import { WRITE_KINDS } from "@/features/ebook/config";
 import { VISUALS_JOB_KIND } from "@/features/visuals/config";
@@ -17,6 +18,8 @@ export interface ProjectModule {
   id: string;
   tabLabel: string;
   jobKind: string;
+  /** Switch in the "modules" setting: a module switched off by the back-office disappears. */
+  settingKey?: ModuleKey;
   /** What the empty tab announces it will produce. */
   produces: string;
   /** Set when the deliverable is required before the project can be launched. */
@@ -31,6 +34,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
   {
     id: "ebook",
     tabLabel: "Ebook",
+    settingKey: "ebook",
     jobKind: "ebook_titles",
     produces:
       "Un ebook complet en PDF : titre, résumé, plan, chapitres rédigés avec une bible commune, couverture et mise en page soignée.",
@@ -40,6 +44,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
   {
     id: "visuals",
     tabLabel: "Visuels",
+    settingKey: "visuals",
     jobKind: VISUALS_JOB_KIND,
     produces:
       "Des visuels publicitaires par lots de 4, au format carré ou vertical, tirés de votre projet et téléchargeables en haute résolution.",
@@ -49,6 +54,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
   {
     id: "videos",
     tabLabel: "Vidéos",
+    settingKey: "videos",
     jobKind: MOTION_JOB_KIND,
     produces:
       "Des vidéos publicitaires en 9:16 ou 16:9, à partir d'un script tiré de votre ebook : motion design animé avec vos visuels, musique et voix off, ou présentateur face caméra. Téléchargeables en HD, sans filigrane.",
@@ -57,6 +63,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
   {
     id: "texts",
     tabLabel: "Textes",
+    settingKey: "copy",
     jobKind: COPY_TYPES[0].kind,
     produces:
       "Les textes de vente : accroches, publicités Facebook, page de vente, e-mails de lancement, description et légendes, chacun en plusieurs angles.",
@@ -66,6 +73,7 @@ export const PROJECT_MODULES: ProjectModule[] = [
   {
     id: "competition",
     tabLabel: "Concurrence",
+    settingKey: "competition",
     jobKind: ANALYSIS_JOB_KIND,
     produces:
       "L'analyse de publicités concurrentes, créative comprise : produit et audience, angle, promesse, déclencheur, forces et faiblesses, comment vous positionner et les angles qu'elles n'exploitent pas.",
@@ -80,10 +88,16 @@ export const PROJECT_MODULES: ProjectModule[] = [
   },
 ];
 
-/** A module appears only when it can really be launched: its screens are built and its price is set. */
+/**
+ * A module appears only when it can really be launched: its screens are built, its price is set and
+ * the back-office has not switched it off.
+ */
 export function useAvailableModules(): { modules: ProjectModule[]; loading: boolean } {
   const costs = useCreditCosts();
-  const modules = PROJECT_MODULES.filter((m) => (m.Launcher || m.Tab) && costs.data?.[m.jobKind] !== undefined);
+  const switches = useModuleSwitches();
+  const modules = PROJECT_MODULES.filter((m) =>
+    (m.Launcher || m.Tab) && costs.data?.[m.jobKind] !== undefined && (!m.settingKey || switches[m.settingKey])
+  );
   return { modules, loading: costs.isPending };
 }
 

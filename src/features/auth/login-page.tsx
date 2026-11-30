@@ -76,6 +76,9 @@ export function LoginPage() {
         </FieldGroup>
         {error && <p className="text-sm text-destructive" role="alert">{error.text}</p>}
         <Button type="submit" size="lg" disabled={pending}>{pending ? "Connexion…" : "Se connecter"}</Button>
+        <Link to="/mot-de-passe-oublie" className="text-center text-sm text-muted-foreground underline underline-offset-4">
+          Mot de passe oublié ?
+        </Link>
       </form>
       {error?.code === "email_not_confirmed" && <ResendConfirmation email={email.trim().toLowerCase()} />}
     </AuthLayout>

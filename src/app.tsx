@@ -1,8 +1,10 @@
-import { createBrowserRouter, isRouteErrorResponse, Link, useRouteError } from "react-router";
+import { createBrowserRouter, isRouteErrorResponse, Link, Outlet, useRouteError } from "react-router";
 import { AppShell } from "@/components/app-shell";
+import { MemberShell } from "@/components/member-shell";
 import { RequireAccess, RequireAuth } from "@/features/auth/guards";
 import { LoginPage } from "@/features/auth/login-page";
 import { ProjectProvider } from "@/features/projects/project-context";
+import { type ModuleKey, useModuleSwitches } from "@/features/settings/public-settings";
 
 function NotFound() {
   return (
@@ -11,6 +13,20 @@ function NotFound() {
       <Link to="/" className="text-sm underline underline-offset-4">Retour au tableau de bord</Link>
     </div>
   );
+}
+
+/** A service switched off in the back-office: its screens are closed too, not only its buttons. */
+function RequireModule({ module }: { module: ModuleKey }) {
+  const switches = useModuleSwitches();
+  if (!switches[module]) {
+    return (
+      <div className="flex flex-col gap-2">
+        <p>Ce service est momentanément indisponible.</p>
+        <Link to="/" className="text-sm underline underline-offset-4">Retour au tableau de bord</Link>
+      </div>
+    );
+  }
+  return <Outlet />;
 }
 
 /** Shown when a screen fails to load (connection lost, or a new version was deployed meanwhile). */
@@ -38,9 +54,59 @@ export const router = createBrowserRouter([
     lazy: async () => ({ Component: (await import("@/features/auth/signup-page")).SignupPage }),
   },
   {
+    path: "/mot-de-passe-oublie",
+    errorElement: <RouteError />,
+    lazy: async () => ({ Component: (await import("@/features/auth/password-reset-pages")).ForgotPasswordPage }),
+  },
+  {
+    path: "/nouveau-mot-de-passe",
+    errorElement: <RouteError />,
+    lazy: async () => ({ Component: (await import("@/features/auth/password-reset-pages")).NewPasswordPage }),
+  },
+  // Public pages, signed in or not.
+  {
+    errorElement: <RouteError />,
+    lazy: async () => ({ Component: (await import("@/features/public/public-layout")).PublicLayout }),
+    children: [
+      {
+        path: "/tarifs",
+        lazy: async () => ({ Component: (await import("@/features/public/pricing-page")).PricingPage }),
+      },
+      {
+        path: "/cgv",
+        lazy: async () => ({ Component: (await import("@/features/public/legal-pages")).TermsPage }),
+      },
+      {
+        path: "/mentions-legales",
+        lazy: async () => ({ Component: (await import("@/features/public/legal-pages")).LegalNoticePage }),
+      },
+      {
+        path: "/confidentialite",
+        lazy: async () => ({ Component: (await import("@/features/public/legal-pages")).PrivacyPage }),
+      },
+    ],
+  },
+  {
     element: <RequireAuth />,
     errorElement: <RouteError />,
     children: [{
+      // Reached with or without access: help, and the return from the payment page.
+      element: <MemberShell />,
+      children: [
+        {
+          path: "paiement/retour",
+          lazy: async () => ({ Component: (await import("@/features/payments/payment-return-page")).PaymentReturnPage }),
+        },
+        {
+          path: "support",
+          lazy: async () => ({ Component: (await import("@/features/support/support-pages")).SupportPage }),
+        },
+        {
+          path: "support/:ticketId",
+          lazy: async () => ({ Component: (await import("@/features/support/support-pages")).TicketPage }),
+        },
+      ],
+    }, {
       element: <RequireAccess />,
       children: [{
         element: <AppShell />,
@@ -72,26 +138,51 @@ export const router = createBrowserRouter([
                 }),
               },
               {
-                path: "ebook",
-                lazy: async () => ({ Component: (await import("@/features/ebook/ebook-page")).EbookPage }),
+                element: <RequireModule module="ebook" />,
+                children: [
+                  {
+                    path: "ebook",
+                    lazy: async () => ({ Component: (await import("@/features/ebook/ebook-page")).EbookPage }),
+                  },
+                ],
               },
               {
-                path: "visuels",
-                lazy: async () => ({ Component: (await import("@/features/visuals/visuals-page")).VisualsPage }),
+                element: <RequireModule module="visuals" />,
+                children: [
+                  {
+                    path: "visuels",
+                    lazy: async () => ({ Component: (await import("@/features/visuals/visuals-page")).VisualsPage }),
+                  },
+                ],
               },
               {
-                path: "videos",
-                lazy: async () => ({ Component: (await import("@/features/videos/videos-page")).VideosPage }),
+                element: <RequireModule module="videos" />,
+                children: [
+                  {
+                    path: "videos",
+                    lazy: async () => ({ Component: (await import("@/features/videos/videos-page")).VideosPage }),
+                  },
+                ],
               },
               {
-                path: "textes",
-                lazy: async () => ({ Component: (await import("@/features/copy/copy-page")).CopyPage }),
+                element: <RequireModule module="copy" />,
+                children: [
+                  {
+                    path: "textes",
+                    lazy: async () => ({ Component: (await import("@/features/copy/copy-page")).CopyPage }),
+                  },
+                ],
               },
               {
-                path: "concurrence",
-                lazy: async () => ({
-                  Component: (await import("@/features/competition/competition-page")).CompetitionPage,
-                }),
+                element: <RequireModule module="competition" />,
+                children: [
+                  {
+                    path: "concurrence",
+                    lazy: async () => ({
+                      Component: (await import("@/features/competition/competition-page")).CompetitionPage,
+                    }),
+                  },
+                ],
               },
               {
                 path: "generations/:jobId",
@@ -100,12 +191,21 @@ export const router = createBrowserRouter([
             ],
           },
           {
-            path: "niches",
-            lazy: async () => ({ Component: (await import("@/features/niches/niches-page")).NichesPage }),
+            element: <RequireModule module="niches" />,
+            children: [
+              {
+                path: "niches",
+                lazy: async () => ({ Component: (await import("@/features/niches/niches-page")).NichesPage }),
+              },
+              {
+                path: "niches/:nicheId",
+                lazy: async () => ({ Component: (await import("@/features/niches/niche-page")).NichePage }),
+              },
+            ],
           },
           {
-            path: "niches/:nicheId",
-            lazy: async () => ({ Component: (await import("@/features/niches/niche-page")).NichePage }),
+            path: "notifications",
+            lazy: async () => ({ Component: (await import("@/features/notifications/notifications-page")).NotificationsPage }),
           },
           {
             path: "admin",

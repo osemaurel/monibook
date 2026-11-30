@@ -3,7 +3,12 @@ import { Link, useSearchParams } from "react-router";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useIsAdmin } from "./api";
+import { MonitoringPanel } from "./monitoring-panel";
 import { NichesPanel } from "./niches-panel";
+import { OffersPanel } from "./offers-panel";
+import { ServicesPanel } from "./services-panel";
+import { SupportPanel } from "./support-panel";
+import { UsersPanel } from "./users-panel";
 import { WatchPanel } from "./watch-panel";
 
 /** The admin screens exist only for admins; the database refuses everyone else anyway. */
@@ -21,7 +26,15 @@ function RequireAdmin({ children }: { children: ReactNode }) {
   return children;
 }
 
-const TABS = ["veille", "niches"] as const;
+const TABS = [
+  { id: "supervision", label: "Supervision", Panel: MonitoringPanel },
+  { id: "utilisateurs", label: "Utilisateurs", Panel: UsersPanel },
+  { id: "support", label: "Support", Panel: SupportPanel },
+  { id: "offres", label: "Offres et barème", Panel: OffersPanel },
+  { id: "services", label: "Services", Panel: ServicesPanel },
+  { id: "veille", label: "Veille", Panel: WatchPanel },
+  { id: "niches", label: "Niches", Panel: NichesPanel },
+] as const;
 
 export function AdminPage() {
   return (
@@ -33,21 +46,26 @@ export function AdminPage() {
 
 function AdminScreens() {
   const [params, setParams] = useSearchParams();
-  const tab = TABS.find((t) => t === params.get("onglet")) ?? "veille";
+  const tab = TABS.find((t) => t.id === params.get("onglet"))?.id ?? "supervision";
 
   return (
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-xl font-semibold">Administration</h1>
-        <p className="text-sm text-muted-foreground">Veille concurrentielle et catalogue de niches.</p>
+        <p className="text-sm text-muted-foreground">
+          Supervision, membres, support, offres, services, veille concurrentielle et niches. Chaque modification est
+          journalisée.
+        </p>
       </div>
       <Tabs value={tab} onValueChange={(value) => setParams({ onglet: value }, { replace: true })} className="gap-4">
-        <TabsList className="w-full justify-start">
-          <TabsTrigger value="veille">Veille</TabsTrigger>
-          <TabsTrigger value="niches">Niches</TabsTrigger>
-        </TabsList>
-        <TabsContent value="veille"><WatchPanel /></TabsContent>
-        <TabsContent value="niches"><NichesPanel /></TabsContent>
+        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none]">
+          <TabsList className="w-max">
+            {TABS.map((t) => <TabsTrigger key={t.id} value={t.id}>{t.label}</TabsTrigger>)}
+          </TabsList>
+        </div>
+        {TABS.map(({ id, Panel }) => (
+          <TabsContent key={id} value={id}>{tab === id && <Panel />}</TabsContent>
+        ))}
       </Tabs>
     </div>
   );

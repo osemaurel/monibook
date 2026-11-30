@@ -10,7 +10,7 @@ export function useProfile() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("id, display_name, has_access")
+        .select("id, display_name, has_access, blocked_at")
         .eq("id", userId)
         .single();
       if (error) throw error;

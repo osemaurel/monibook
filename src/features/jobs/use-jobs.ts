@@ -51,7 +51,14 @@ export function useJobsFeed() {
         { event: "*", schema: "public", table: "jobs", filter: `user_id=eq.${userId}` },
         (payload) => {
           if (payload.eventType === "INSERT") invalidateJobDependents(queryClient);
-          else if (payload.eventType === "UPDATE") applyJobChange(queryClient, payload.new as JobView);
+          else if (payload.eventType === "UPDATE") {
+            const job = payload.new as JobView;
+            applyJobChange(queryClient, job);
+            // A settled job may have left a notification (long generation finished, failure).
+            if (job.status === "done" || job.status === "failed") {
+              queryClient.invalidateQueries({ queryKey: ["notifications"] });
+            }
+          }
         },
       )
       .subscribe();
@@ -61,19 +68,26 @@ export function useJobsFeed() {
   }, [userId, queryClient]);
 }
 
-async function functionErrorMessage(error: unknown): Promise<string> {
+/** The code and French message an Edge Function answered with, or a generic one. */
+export async function functionError(error: unknown): Promise<{ code: string | null; message: string }> {
   if (error instanceof FunctionsHttpError) {
     try {
       const body = await error.context.json();
-      if (typeof body?.error?.message === "string") return body.error.message;
+      if (typeof body?.error?.message === "string") {
+        return { code: typeof body.error.code === "string" ? body.error.code : null, message: body.error.message };
+      }
     } catch {
       // Not a JSON body: fall through to the generic message.
     }
   }
   if (error instanceof FunctionsFetchError) {
-    return "Connexion impossible. Vérifiez votre connexion internet puis réessayez.";
+    return { code: null, message: "Connexion impossible. Vérifiez votre connexion internet puis réessayez." };
   }
-  return "Une erreur est survenue. Veuillez réessayer.";
+  return { code: null, message: "Une erreur est survenue. Veuillez réessayer." };
+}
+
+async function functionErrorMessage(error: unknown): Promise<string> {
+  return (await functionError(error)).message;
 }
 
 export function useCreateJob() {

@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /$
+Allow: /tarifs
+Allow: /cgv
+Allow: /mentions-legales
+Allow: /confidentialite
+Allow: /inscription
+Allow: /connexion
+Allow: /og.png
+Allow: /favicon.svg
+Disallow: /
+
+Sitemap: https://monibook.vercel.app/sitemap.xml

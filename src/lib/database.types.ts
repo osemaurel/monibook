@@ -482,24 +482,30 @@ export type Database = {
           amount: number
           created_at: string
           id: number
+          idempotency_key: string | null
           job_id: string | null
           kind: Database["public"]["Enums"]["credit_transaction_kind"]
+          payment_id: string | null
           user_id: string
         }
         Insert: {
           amount: number
           created_at?: string
           id?: never
+          idempotency_key?: string | null
           job_id?: string | null
           kind: Database["public"]["Enums"]["credit_transaction_kind"]
+          payment_id?: string | null
           user_id: string
         }
         Update: {
           amount?: number
           created_at?: string
           id?: never
+          idempotency_key?: string | null
           job_id?: string | null
           kind?: Database["public"]["Enums"]["credit_transaction_kind"]
+          payment_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -508,6 +514,13 @@ export type Database = {
             columns: ["job_id"]
             isOneToOne: false
             referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "credit_transactions_payment_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
             referencedColumns: ["id"]
           },
           {
@@ -663,6 +676,66 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "projects"
             referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      email_outbox: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          data: Json
+          dedupe_key: string | null
+          id: number
+          last_error: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["email_status"]
+          template: string
+          to_email: string
+          user_id: string | null
+        }
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          data?: Json
+          dedupe_key?: string | null
+          id?: never
+          last_error?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["email_status"]
+          template: string
+          to_email: string
+          user_id?: string | null
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          data?: Json
+          dedupe_key?: string | null
+          id?: never
+          last_error?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["email_status"]
+          template?: string
+          to_email?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_outbox_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "credit_balances"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "email_outbox_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -876,8 +949,163 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: number
+          kind: string
+          link: string | null
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: never
+          kind: string
+          link?: string | null
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: never
+          kind?: string
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "credit_balances"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_events: {
+        Row: {
+          event: string | null
+          id: number
+          outcome: string
+          provider: string
+          received_at: string
+          verified: boolean
+        }
+        Insert: {
+          event?: string | null
+          id?: never
+          outcome: string
+          provider: string
+          received_at?: string
+          verified: boolean
+        }
+        Update: {
+          event?: string | null
+          id?: never
+          outcome?: string
+          provider?: string
+          received_at?: string
+          verified?: boolean
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount_fcfa: number
+          checkout_url: string | null
+          created_at: string
+          credits: number
+          currency: string
+          failure_reason: string | null
+          grants_access: boolean
+          id: string
+          idempotency_key: string
+          label: string
+          offer: string
+          paid_at: string | null
+          provider: string
+          provider_session: string | null
+          provider_transaction: string | null
+          status: Database["public"]["Enums"]["payment_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_fcfa: number
+          checkout_url?: string | null
+          created_at?: string
+          credits: number
+          currency: string
+          failure_reason?: string | null
+          grants_access: boolean
+          id?: string
+          idempotency_key: string
+          label: string
+          offer: string
+          paid_at?: string | null
+          provider: string
+          provider_session?: string | null
+          provider_transaction?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_fcfa?: number
+          checkout_url?: string | null
+          created_at?: string
+          credits?: number
+          currency?: string
+          failure_reason?: string | null
+          grants_access?: boolean
+          id?: string
+          idempotency_key?: string
+          label?: string
+          offer?: string
+          paid_at?: string | null
+          provider?: string
+          provider_session?: string | null
+          provider_transaction?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "credit_balances"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "payments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
+          blocked_at: string | null
+          blocked_reason: string | null
           created_at: string
           display_name: string | null
           has_access: boolean
@@ -885,6 +1113,8 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          blocked_at?: string | null
+          blocked_reason?: string | null
           created_at?: string
           display_name?: string | null
           has_access?: boolean
@@ -892,6 +1122,8 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          blocked_at?: string | null
+          blocked_reason?: string | null
           created_at?: string
           display_name?: string | null
           has_access?: boolean
@@ -1005,6 +1237,100 @@ export type Database = {
           value?: Json
         }
         Relationships: []
+      }
+      support_messages: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          from_staff: boolean
+          id: number
+          ticket_id: string
+        }
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          from_staff: boolean
+          id?: never
+          ticket_id: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          from_staff?: boolean
+          id?: never
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_messages_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "credit_balances"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "support_messages_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_messages_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          created_at: string
+          id: string
+          last_message_at: string
+          status: Database["public"]["Enums"]["ticket_status"]
+          subject: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          status?: Database["public"]["Enums"]["ticket_status"]
+          subject: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          status?: Database["public"]["Enums"]["ticket_status"]
+          subject?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "credit_balances"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "support_tickets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       video_avatars: {
         Row: {
@@ -1265,6 +1591,7 @@ export type Database = {
           job_id: string | null
           job_kind: string | null
           kind: Database["public"]["Enums"]["credit_transaction_kind"] | null
+          payment_label: string | null
           project_id: string | null
           project_name: string | null
           user_id: string | null
@@ -1333,6 +1660,57 @@ export type Database = {
       }
     }
     Functions: {
+      admin_adjust_credits: {
+        Args: {
+          p_amount: number
+          p_idempotency_key: string
+          p_reason: string
+          p_user_id: string
+        }
+        Returns: number
+      }
+      admin_list_users: {
+        Args: { p_limit?: number; p_offset?: number; p_search?: string }
+        Returns: {
+          available: number
+          blocked_at: string
+          blocked_reason: string
+          created_at: string
+          display_name: string
+          email: string
+          has_access: boolean
+          id: string
+          is_admin: boolean
+          last_sign_in_at: string
+          total: number
+        }[]
+      }
+      admin_monitoring: { Args: never; Returns: Json }
+      admin_provider_settings: { Args: never; Returns: Json }
+      admin_reply_ticket: {
+        Args: { p_body: string; p_ticket_id: string }
+        Returns: undefined
+      }
+      admin_set_access: {
+        Args: { p_has_access: boolean; p_reason: string; p_user_id: string }
+        Returns: undefined
+      }
+      admin_set_blocked: {
+        Args: { p_blocked: boolean; p_reason: string; p_user_id: string }
+        Returns: undefined
+      }
+      admin_update_setting: {
+        Args: { p_key: string; p_value: Json }
+        Returns: Json
+      }
+      attach_payment_session: {
+        Args: {
+          p_checkout_url: string
+          p_payment_id: string
+          p_session: string
+        }
+        Returns: undefined
+      }
       begin_job_asset: {
         Args: {
           p_attempt: number
@@ -1363,8 +1741,31 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      claim_jobs: {
+      claim_emails: {
         Args: { p_limit: number }
+        Returns: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          data: Json
+          dedupe_key: string | null
+          id: number
+          last_error: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["email_status"]
+          template: string
+          to_email: string
+          user_id: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "email_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      claim_jobs: {
+        Args: { p_limit: number; p_worker?: string }
         Returns: {
           attempts: number
           continuation: boolean
@@ -1396,6 +1797,15 @@ export type Database = {
         }
       }
       claim_market_watch: { Args: { p_seconds: number }; Returns: boolean }
+      close_payment: {
+        Args: {
+          p_payment_id: string
+          p_reason: string
+          p_status: Database["public"]["Enums"]["payment_status"]
+        }
+        Returns: undefined
+      }
+      close_ticket: { Args: { p_ticket_id: string }; Returns: undefined }
       complete_job: {
         Args: {
           p_assets?: Json
@@ -1429,6 +1839,40 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "jobs"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      confirm_payment: {
+        Args: {
+          p_amount_fcfa: number
+          p_currency: string
+          p_payment_id: string
+          p_transaction: string
+        }
+        Returns: {
+          amount_fcfa: number
+          checkout_url: string | null
+          created_at: string
+          credits: number
+          currency: string
+          failure_reason: string | null
+          grants_access: boolean
+          id: string
+          idempotency_key: string
+          label: string
+          offer: string
+          paid_at: string | null
+          provider: string
+          provider_session: string | null
+          provider_transaction: string | null
+          status: Database["public"]["Enums"]["payment_status"]
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "payments"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -1509,6 +1953,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      finish_email: {
+        Args: { p_error?: string; p_id: number; p_sent: boolean }
+        Returns: undefined
+      }
       grant_credits: {
         Args: {
           p_actor_id?: string
@@ -1522,6 +1970,18 @@ export type Database = {
       is_admin: { Args: never; Returns: boolean }
       kick_job_runner: { Args: never; Returns: undefined }
       kick_market_watch: { Args: never; Returns: undefined }
+      mark_notifications_read: { Args: { p_ids?: number[] }; Returns: number }
+      motion_renderer: {
+        Args: never
+        Returns: {
+          secret: string
+          url: string
+        }[]
+      }
+      open_ticket: {
+        Args: { p_body: string; p_subject: string }
+        Returns: string
+      }
       recover_stale_jobs: {
         Args: { p_error_code: string; p_error_message: string }
         Returns: number
@@ -1532,6 +1992,10 @@ export type Database = {
       }
       reorder_ebook_chapters: {
         Args: { p_chapter_ids: string[]; p_ebook_id: string }
+        Returns: undefined
+      }
+      reply_ticket: {
+        Args: { p_body: string; p_ticket_id: string }
         Returns: undefined
       }
       request_market_watch: { Args: never; Returns: undefined }
@@ -1566,6 +2030,18 @@ export type Database = {
           p_step: string
         }
         Returns: undefined
+      }
+      start_payment: {
+        Args: {
+          p_idempotency_key: string
+          p_offer: string
+          p_provider: string
+          p_user_id: string
+        }
+        Returns: {
+          created: boolean
+          payment: Database["public"]["Tables"]["payments"]["Row"]
+        }[]
       }
       verify_job_runner_secret: { Args: { p_secret: string }; Returns: boolean }
       yield_job: {
@@ -1615,7 +2091,13 @@ export type Database = {
         | "product_description"
         | "social_captions"
         | "free"
-      credit_transaction_kind: "grant" | "reservation" | "release" | "debit"
+      credit_transaction_kind:
+        | "grant"
+        | "reservation"
+        | "release"
+        | "debit"
+        | "purchase"
+        | "adjustment"
       ebook_chapter_status: "pending" | "writing" | "written"
       ebook_length: "short" | "standard" | "complete"
       ebook_template:
@@ -1624,8 +2106,11 @@ export type Database = {
         | "recipes"
         | "business_money"
         | "free"
+      email_status: "pending" | "sending" | "sent" | "failed"
       job_status: "queued" | "running" | "done" | "failed"
+      payment_status: "pending" | "paid" | "failed" | "cancelled"
       project_status: "draft" | "in_progress" | "launched" | "archived"
+      ticket_status: "open" | "answered" | "closed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1767,7 +2252,14 @@ export const Constants = {
         "social_captions",
         "free",
       ],
-      credit_transaction_kind: ["grant", "reservation", "release", "debit"],
+      credit_transaction_kind: [
+        "grant",
+        "reservation",
+        "release",
+        "debit",
+        "purchase",
+        "adjustment",
+      ],
       ebook_chapter_status: ["pending", "writing", "written"],
       ebook_length: ["short", "standard", "complete"],
       ebook_template: [
@@ -1777,8 +2269,11 @@ export const Constants = {
         "business_money",
         "free",
       ],
+      email_status: ["pending", "sending", "sent", "failed"],
       job_status: ["queued", "running", "done", "failed"],
+      payment_status: ["pending", "paid", "failed", "cancelled"],
       project_status: ["draft", "in_progress", "launched", "archived"],
+      ticket_status: ["open", "answered", "closed"],
     },
   },
 } as const
