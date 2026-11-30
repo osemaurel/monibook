@@ -80,6 +80,10 @@ export const router = createBrowserRouter([
                 lazy: async () => ({ Component: (await import("@/features/visuals/visuals-page")).VisualsPage }),
               },
               {
+                path: "videos",
+                lazy: async () => ({ Component: (await import("@/features/videos/videos-page")).VideosPage }),
+              },
+              {
                 path: "textes",
                 lazy: async () => ({ Component: (await import("@/features/copy/copy-page")).CopyPage }),
               },

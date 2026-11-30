@@ -17,10 +17,15 @@ Deno.test("each service answers through the adapter chosen in settings", async (
   assertEquals(image.images.length, 2);
   assertEquals(image.images[0].mimeType, "image/svg+xml");
 
-  const { taskId } = await simulated.video.submit({ prompt: "Une vidéo" });
-  assertEquals((await simulated.video.poll(taskId)).state, "done");
+  const { taskId } = await simulated.video.submitAvatarVideo({
+    avatar: { kind: "stock", id: "aminata-bureau" },
+    audioUrl: "https://storage.test/voice.wav",
+    format: "9:16",
+    idempotencyKey: "job-1",
+  });
+  assertEquals((await simulated.video.pollAvatarVideo(taskId)).state, "done");
 
-  const voice = await simulated.voice.synthesize({ text: "Bonjour" });
+  const voice = await simulated.voice.synthesize({ text: "Bonjour", voice: { kind: "stock", id: "fr-awa" } });
   assertEquals(voice.audio.mimeType, "audio/wav");
 
   const ads = await simulated.ads.search({ query: "cuisine", country: "CI" });

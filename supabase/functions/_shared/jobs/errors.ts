@@ -11,6 +11,11 @@ export const JOB_ERROR_MESSAGES = {
   simulated_failure: "Échec simulé pour le test du moteur.",
   ad_not_found:
     "Cette publicité est introuvable dans la bibliothèque publicitaire. Vérifiez le lien, ou déposez une capture d'écran.",
+  summary_not_validated: "Validez d'abord le résumé de l'ebook de ce projet : le script s'appuie dessus.",
+  video_too_long:
+    "La vidéo dépasserait 90 secondes. Raccourcissez les textes lus par la voix, puis relancez.",
+  source_not_found: "Le fichier envoyé est introuvable. Déposez-le à nouveau, puis relancez.",
+  media_not_found: "L'avatar ou la voix choisis n'existent plus. Choisissez-en un autre.",
 } as const;
 
 export type JobErrorCode = keyof typeof JOB_ERROR_MESSAGES;

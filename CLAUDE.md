@@ -144,6 +144,29 @@ Ces règles ne se négocient pas. Un code qui en viole une est un bug.
   enregistré dans `ad_analyses`. Dépenses, ROAS et taux de conversion
   inventés sont refusés ; une rentabilité n'est écrite qu'en
   « Hypothèse : ».
+- Vidéos : script (`video_script`) écrit depuis le résumé validé de
+  l'ebook (`ebooks.step >= 4`), un par projet (`video_scripts`),
+  modifiable ; le script envoyé au lancement est celui de la vidéo
+  (80 s de voix off au plus, 90 s de vidéo). Toute vidéo crée sa ligne
+  `assets` en attente (`ctx.beginAsset`) avant tout appel, y note ses
+  références (`ctx.updateAsset`) et la complète avec le débit
+  (`complete_job`, élément `id`) ; un échec final la passe `failed`.
+  Une attente de rendu rend la main avec `retryAfterSeconds`.
+- Motion design (standard) : notre moteur `render/` (gabarits, musique
+  composée, ffmpeg), servi par la fonction Vercel `api/render-motion`.
+  `job-run` l'appelle avec le secret partagé du coffre
+  (`motion_renderer()` : `motion_render_url`, `motion_render_secret` ;
+  même secret dans l'environnement Vercel `MOTION_RENDER_SECRET`). Le
+  moteur ne lit et n'écrit que par liens signés de notre stockage et
+  dépose un fichier de statut. Sans configuration : vidéo de
+  démonstration signalée. Contrat : `render/spec.ts` ↔
+  `_shared/videos/motion-spec.ts` (test croisé).
+- Avatar (premium) : service `video` (présentateurs, avatar depuis une
+  photo, vidéo à partir de la voix) ; voix et clonage : service `voice`.
+  Les références chez le prestataire (`video_avatars.ref`,
+  `voice_clones.ref`) ne sortent jamais du serveur. Catalogue :
+  Edge Function `media-catalog`. Résultats simulés marqués
+  `simulated_video` / `simulated_voice` et signalés « Démonstration ».
 - Admins : table `admins` et `is_admin()` ; les écrans `/admin`
   n'apparaissent qu'aux admins.
 - Tests : `npm test` et `npx tsc -b` (client),

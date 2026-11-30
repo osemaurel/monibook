@@ -622,4 +622,88 @@ select test.check(
   'the new keyword is watched in the niche market');
 reset role;
 
+-- ===== Videos (phase 6): the asset exists before the render, is completed with the debit or closed on failure
+reset role;
+select public.grant_credits(:'A', 200, 'test vidéos') is not null as gv \gset
+select (public.create_job(:'A', :'P', 'video_avatar', '{}')).id as "V1" \gset
+update public.jobs set run_after = now() - interval '1 second' where id = :'V1';
+select count(*) as cv from public.claim_jobs(20) \gset
+set role service_role;
+select (public.begin_job_asset(:'V1', 1, 'video', 'Vidéo avatar', :'A' || '/' || :'P' || '/videos/' || :'V1' || '/video.mp4', '{"mode":"avatar"}')).id as "VA" \gset
+select test.check((select public.begin_job_asset(:'V1', 1, 'video', 'x', null, '{}')).id = :'VA', 'the pending asset is created once per job');
+select test.check((select status = 'pending' and storage_path like '%/video.mp4' from public.assets where id = :'VA'), 'the asset exists before the render, as pending');
+select public.set_job_asset_content(:'V1', 1, '{"render":{"ref":"task-1"}}') is not null as sc \gset
+select test.check((select content -> 'render' ->> 'ref' = 'task-1' and content ->> 'mode' = 'avatar' from public.assets where id = :'VA'), 'the render reference is stored on the asset at once');
+select test.expect_error(format($$select public.set_job_asset_content(%L, 2, '{}')$$, :'V1'), 'job_not_active');
+select (public.yield_job(:'V1', 1, 30)).run_after > now() + interval '25 seconds' as delayed \gset
+select test.check(:'delayed'::boolean, 'a job waiting for a render comes back later');
+reset role;
+update public.jobs set run_after = now() - interval '1 second' where id = :'V1';
+select count(*) as cv2 from public.claim_jobs(20) \gset
+set role service_role;
+select test.check((select attempts = 1 from public.jobs where id = :'V1'), 'waiting for a render is not a new attempt');
+select test.expect_error(format($$select public.complete_job(%L, 1, '{}', '[{"id":"00000000-0000-0000-0000-000000000000","mime_type":"video/mp4"}]')$$, :'V1'), 'asset_not_pending');
+select public.complete_job(:'V1', 1, '{"done":true}', jsonb_build_array(jsonb_build_object('id', :'VA', 'mime_type', 'video/mp4', 'size_bytes', 1234))) is not null as cj \gset
+select test.check((select status = 'ready' and size_bytes = 1234 and mime_type = 'video/mp4' and content -> 'render' ->> 'ref' = 'task-1' from public.assets where id = :'VA'), 'the asset is completed with the debit');
+select test.check((select coalesce(sum(amount), 0) = -40 from public.credit_transactions where job_id = :'V1'), 'the avatar video is debited once');
+reset role;
+select (public.create_job(:'A', :'P', 'video_motion', '{}')).id as "V2" \gset
+update public.jobs set run_after = now() - interval '1 second', max_attempts = 1 where id = :'V2';
+select count(*) as cv3 from public.claim_jobs(20) \gset
+set role service_role;
+select (public.begin_job_asset(:'V2', 1, 'video', 'Vidéo', null, '{"mode":"motion"}')).id as "VB" \gset
+select public.fail_job(:'V2', 1, 'generation_failed', 'La génération n''a pas abouti.', true) is not null as fv \gset
+select test.check((select status = 'failed' from public.assets where id = :'VB'), 'a final failure closes the pending asset');
+select test.check((select coalesce(sum(amount), 0) = 0 from public.credit_transactions where job_id = :'V2'), 'a failed video costs nothing');
+reset role;
+select test.check((select (value ->> 'video_avatar')::int > 5 * (value ->> 'video_motion')::int from public.settings where key = 'credit_costs'), 'the avatar video is priced well above motion design');
+
+-- Scripts: written by the server, edited by the owner only, always well-formed
+set role service_role;
+insert into public.video_scripts (user_id, project_id, title, scenes)
+values (:'A', :'P', 'Script', '[{"on_screen":"Accroche","voiceover":"Bonjour."},{"on_screen":"Commandez","voiceover":"Commandez maintenant."}]');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
+update public.video_scripts set scenes = '[{"on_screen":"Nouvelle accroche","voiceover":"Une voix."},{"on_screen":"Fin","voiceover":"Merci."},{"on_screen":"CTA","voiceover":"Commandez."}]' where project_id = :'P';
+select test.check((select jsonb_array_length(scenes) = 3 from public.video_scripts where project_id = :'P'), 'the owner edits the script');
+select test.expect_error(format($$update public.video_scripts set scenes = '[{"on_screen":"Seule","voiceover":"x"}]' where project_id = %L$$, :'P'), 'video_scripts_scenes_check');
+select test.expect_error(format($$update public.video_scripts set scenes = '[{"on_screen":"","voiceover":"x"},{"on_screen":"b","voiceover":"y"}]' where project_id = %L$$, :'P'), 'video_scripts_scenes_check');
+-- About 80 seconds of speech at most: three voice-overs of 450 characters are refused.
+select test.expect_error(format($$update public.video_scripts set scenes = (select jsonb_agg(jsonb_build_object('on_screen', 'Texte', 'voiceover', repeat('x', 450))) from generate_series(1, 3)) where project_id = %L$$, :'P'), 'video_scripts_scenes_check');
+select test.expect_error(format($$update public.video_scripts set project_id = %L where project_id = %L$$, :'PB', :'P'), 'permission denied');
+select test.expect_error($$insert into public.video_scripts (user_id, project_id, title, scenes) values (auth.uid(), gen_random_uuid(), 'x', '[]')$$, 'permission denied');
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+select test.check((select count(*) from public.video_scripts) = 0, 'scripts are private');
+
+-- Avatars and cloned voices: the reference at the service never reaches the browser
+reset role;
+set role service_role;
+insert into public.video_avatars (user_id, name, photo_path, ref) values (:'A', 'Moi', :'A' || '/' || :'P' || '/videos/sources/p.jpg', 'ref-avatar');
+insert into public.voice_clones (user_id, name, sample_path, ref) values (:'A', 'Ma voix', :'A' || '/' || :'P' || '/videos/sources/s.webm', 'ref-voice');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
+select test.check((select count(*) from (select id, name from public.video_avatars) a) = 1, 'the owner lists own avatars');
+select test.expect_error($$select ref from public.video_avatars$$, 'permission denied');
+select test.expect_error($$select ref from public.voice_clones$$, 'permission denied');
+select test.expect_error($$insert into public.voice_clones (user_id, name, sample_path, ref) values (auth.uid(), 'x', 'y', 'z')$$, 'permission denied');
+insert into storage.objects (bucket_id, name) values ('assets', :'A' || '/' || :'P' || '/videos/sources/voix.webm');
+select test.check((select count(*) from storage.objects where name like '%/videos/sources/voix.webm') = 1, 'owner uploads a voice sample');
+select test.expect_error(format($$insert into storage.objects (bucket_id, name) values ('assets', '%s/%s/videos/sources/x.exe')$$, :'A', :'P'), 'row-level security');
+select test.expect_error(format($$insert into storage.objects (bucket_id, name) values ('assets', '%s/%s/videos/sources/x.jpg')$$, :'A', :'PB'), 'row-level security');
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+select test.check((select count(*) from (select id from public.voice_clones) v) = 0, 'cloned voices are private');
+reset role;
+
+-- ===== Motion renderer: address and secret from the vault, for the service role only
+select test.check((select count(*) from public.motion_renderer()) = 0, 'motion renderer not configured without its address');
+select vault.create_secret('https://render.example.invalid/api/render-motion', 'motion_render_url');
+select test.check(
+  (select url = 'https://render.example.invalid/api/render-motion' and length(secret) = 64 from public.motion_renderer()),
+  'motion renderer address and generated secret');
+set role authenticated;
+select test.expect_error('select * from public.motion_renderer()', 'permission denied');
+reset role;
+
 \echo ALL TESTS PASSED

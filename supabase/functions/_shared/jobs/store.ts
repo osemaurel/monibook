@@ -40,8 +40,22 @@ export function createSupabaseJobStore(admin: SupabaseClient): JobStore {
         p_retryable: error.retryable,
       });
     },
-    async yieldJob(jobId, attempt) {
-      await call(admin, "yield_job", { p_job_id: jobId, p_attempt: attempt });
+    async yieldJob(jobId, attempt, delaySeconds) {
+      await call(admin, "yield_job", { p_job_id: jobId, p_attempt: attempt, p_delay_seconds: delaySeconds });
+    },
+    async beginAsset(jobId, attempt, draft) {
+      const asset = await call(admin, "begin_job_asset", {
+        p_job_id: jobId,
+        p_attempt: attempt,
+        p_kind: draft.kind,
+        p_title: draft.title,
+        p_storage_path: draft.storage_path,
+        p_content: draft.content ?? {},
+      }) as { id: string; content: Record<string, unknown> | null };
+      return { id: asset.id, content: asset.content ?? {} };
+    },
+    async setAssetContent(jobId, attempt, content) {
+      await call(admin, "set_job_asset_content", { p_job_id: jobId, p_attempt: attempt, p_content: content });
     },
   };
 }

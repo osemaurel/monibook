@@ -8,6 +8,8 @@ import { EbookTab } from "@/features/ebook/ebook-tab";
 import { WRITE_KINDS } from "@/features/ebook/config";
 import { VISUALS_JOB_KIND } from "@/features/visuals/config";
 import { VisualsTab } from "@/features/visuals/visuals-tab";
+import { MOTION_JOB_KIND } from "@/features/videos/config";
+import { VideosTab } from "@/features/videos/videos-tab";
 import { EngineTestLauncher } from "./launchers/engine-test-launcher";
 import { deliverableRequirement, type LaunchRequirement } from "./readiness";
 
@@ -47,8 +49,10 @@ export const PROJECT_MODULES: ProjectModule[] = [
   {
     id: "videos",
     tabLabel: "Vidéos",
-    jobKind: "ad_videos",
-    produces: "Des vidéos publicitaires courtes au format vertical, avec voix off.",
+    jobKind: MOTION_JOB_KIND,
+    produces:
+      "Des vidéos publicitaires en 9:16 ou 16:9, à partir d'un script tiré de votre ebook : motion design animé avec vos visuels, musique et voix off, ou présentateur face caméra. Téléchargeables en HD, sans filigrane.",
+    Tab: VideosTab,
   },
   {
     id: "texts",

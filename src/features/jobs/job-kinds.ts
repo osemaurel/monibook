@@ -2,7 +2,6 @@ const LABELS: Record<string, string> = {
   engine_test: "Test du moteur",
   ebook: "Ebook",
   ad_visuals: "Lot de visuels publicitaires",
-  ad_videos: "Vidéos publicitaires",
   sales_copy: "Textes de vente",
   ad_analysis: "Analyse d'une publicité",
   ebook_titles: "Titres de l'ebook",
@@ -21,6 +20,11 @@ const LABELS: Record<string, string> = {
   copy_product_description: "Textes : description produit",
   copy_social_captions: "Textes : légendes réseaux sociaux",
   copy_free: "Textes : mode libre",
+  video_script: "Script vidéo",
+  video_motion: "Vidéo motion design",
+  video_avatar: "Vidéo avec présentateur",
+  avatar_create: "Création d'un avatar",
+  voice_clone: "Clonage de voix",
 };
 
 export function jobKindLabel(kind: string): string {

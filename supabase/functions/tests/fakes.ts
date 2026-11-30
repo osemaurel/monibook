@@ -1,6 +1,7 @@
 import type { ChapterRecord, EbookRecord, EbookStore, FileStore } from "../_shared/ebook/types.ts";
 import type { ProjectContext, ProjectStore } from "../_shared/projects/types.ts";
-import type { AssetDraft, DataAccess } from "../_shared/jobs/types.ts";
+import type { AssetDraft, DataAccess, PendingAsset } from "../_shared/jobs/types.ts";
+import type { CreatorMedia, ProjectImage, ScriptScene, VideoStore } from "../_shared/videos/types.ts";
 import type { JobError } from "../_shared/jobs/errors.ts";
 import type { JobStore } from "../_shared/jobs/runner.ts";
 import type { BinaryFile } from "../_shared/services/types.ts";
@@ -125,6 +126,8 @@ export function memoryFiles(): FileStore & { files: Map<string, BinaryFile>; upl
       return Promise.resolve(file.data.byteLength);
     },
     download: (path) => Promise.resolve(files.get(path) ?? null),
+    signedUrl: (path, seconds) => Promise.resolve(`https://storage.test/sign/${path}?expires=${seconds}`),
+    signedUploadUrl: (path) => Promise.resolve(`https://storage.test/upload/${path}`),
     list(folder) {
       const prefix = `${folder}/`;
       const listed = [...files.entries()]
@@ -167,14 +170,69 @@ export function memoryProjects(...projects: ProjectContext[]): ProjectStore {
   return { getContext: (id) => Promise.resolve(structuredClone(projects.find((p) => p.id === id) ?? null)) };
 }
 
+export interface MemoryVideos extends VideoStore {
+  summary: string | null;
+  scripts: Map<string, { id: string; jobId: string; title: string; scenes: ScriptScene[] }>;
+  images: ProjectImage[];
+  avatars: Map<string, CreatorMedia & { userId: string; jobId?: string; photoPath?: string }>;
+  clones: Map<string, CreatorMedia & { userId: string; jobId?: string; samplePath?: string }>;
+}
+
+export function memoryVideos(
+  summary: string | null = "Un guide pour cuisiner sain en 15 minutes.",
+): MemoryVideos {
+  const store: MemoryVideos = {
+    summary,
+    scripts: new Map(),
+    images: [],
+    avatars: new Map(),
+    clones: new Map(),
+    validatedSummary: () => Promise.resolve(store.summary),
+    saveScript({ projectId, jobId, title, scenes }) {
+      const id = store.scripts.get(projectId)?.id ?? crypto.randomUUID();
+      store.scripts.set(projectId, { id, jobId, title, scenes });
+      return Promise.resolve(id);
+    },
+    projectImages: () => Promise.resolve(structuredClone(store.images)),
+    avatar(userId, id) {
+      const a = store.avatars.get(id);
+      return Promise.resolve(a && a.userId === userId ? { name: a.name, ref: a.ref } : null);
+    },
+    voiceClone(userId, id) {
+      const v = store.clones.get(id);
+      return Promise.resolve(v && v.userId === userId ? { name: v.name, ref: v.ref } : null);
+    },
+    async saveAvatar({ userId, jobId, name, photoPath, ref }) {
+      const existing = await store.savedByJob("video_avatars", jobId);
+      if (existing) return existing;
+      const id = crypto.randomUUID();
+      store.avatars.set(id, { userId, jobId, name, photoPath, ref });
+      return id;
+    },
+    async saveVoiceClone({ userId, jobId, name, samplePath, ref }) {
+      const existing = await store.savedByJob("voice_clones", jobId);
+      if (existing) return existing;
+      const id = crypto.randomUUID();
+      store.clones.set(id, { userId, jobId, name, samplePath, ref });
+      return id;
+    },
+    savedByJob(table, jobId) {
+      const rows = table === "video_avatars" ? store.avatars : store.clones;
+      return Promise.resolve([...rows.entries()].find(([, row]) => row.jobId === jobId)?.[0] ?? null);
+    },
+  };
+  return store;
+}
+
 export function dataAccess(
   ebooks: EbookStore = memoryEbookStore(sampleEbook()),
   files = memoryFiles(),
   projects: ProjectStore = memoryProjects(sampleProject()),
   market: MarketStore = memoryMarket(),
   fetchCreative: CreativeFetcher = recordingFetcher(),
+  videos: VideoStore = memoryVideos(),
 ): DataAccess {
-  return { ebooks, files, projects, market, fetchCreative };
+  return { ebooks, files, projects, market, fetchCreative, videos };
 }
 
 export interface RecordedJob {
@@ -182,10 +240,14 @@ export interface RecordedJob {
   completed?: { output: Record<string, unknown>; assets: AssetDraft[] };
   failed?: { code: string; retryable: boolean; message: string };
   yielded: number;
+  /** Delay asked for at each hand-over, in seconds. */
+  delays: number[];
+  /** The job's pending asset, kept across invocations like the database does. */
+  pending?: PendingAsset & { kind: string; title: string; storage_path: string };
 }
 
 export function fakeJobStore(): JobStore & { recorded: RecordedJob } {
-  const recorded: RecordedJob = { progress: [], yielded: 0 };
+  const recorded: RecordedJob = { progress: [], yielded: 0, delays: [] };
   return {
     recorded,
     setProgress(_id, _attempt, percent, step) {
@@ -200,8 +262,18 @@ export function fakeJobStore(): JobStore & { recorded: RecordedJob } {
       recorded.failed = { code: error.code, retryable: error.retryable, message };
       return Promise.resolve();
     },
-    yieldJob() {
+    yieldJob(_id, _attempt, delaySeconds) {
       recorded.yielded++;
+      recorded.delays.push(delaySeconds);
+      return Promise.resolve();
+    },
+    beginAsset(_id, _attempt, draft) {
+      recorded.pending ??= { id: crypto.randomUUID(), content: { ...draft.content }, ...draft };
+      return Promise.resolve(structuredClone({ id: recorded.pending.id, content: recorded.pending.content }));
+    },
+    setAssetContent(_id, _attempt, content) {
+      if (!recorded.pending) return Promise.reject(new Error("asset_not_found"));
+      recorded.pending.content = { ...recorded.pending.content, ...structuredClone(content) };
       return Promise.resolve();
     },
   };

@@ -101,5 +101,17 @@ export function createSupabaseFileStore(admin: SupabaseClient): FileStore {
         .filter((item) => item.id !== null)
         .map((item) => ({ name: item.name, sizeBytes: Number(item.metadata?.size ?? 0) }));
     },
+    async signedUrl(path, expiresInSeconds) {
+      const { data, error } = await admin.storage.from("assets").createSignedUrl(path, expiresInSeconds);
+      check(error, "sign download link");
+      return data!.signedUrl;
+    },
+    async signedUploadUrl(path) {
+      const { data, error } = await admin.storage.from("assets").createSignedUploadUrl(path, {
+        upsert: true,
+      });
+      check(error, "sign upload link");
+      return data!.signedUrl;
+    },
   };
 }

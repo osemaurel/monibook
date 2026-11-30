@@ -35,6 +35,8 @@ function fakeStore(options: { fenceProgressAt?: number } = {}): JobStore & { rec
     yieldJob() {
       return Promise.resolve();
     },
+    beginAsset: () => Promise.resolve({ id: crypto.randomUUID(), content: {} }),
+    setAssetContent: () => Promise.resolve(),
   };
 }
 

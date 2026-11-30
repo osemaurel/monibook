@@ -4,6 +4,7 @@ import type { CreativeFetcher } from "../market/ads.ts";
 import type { MarketStore } from "../market/types.ts";
 import type { ProjectStore } from "../projects/types.ts";
 import type { Services } from "../services/index.ts";
+import type { VideoStore } from "../videos/types.ts";
 
 export const ClaimedJob = z.object({
   id: z.uuid(),
@@ -16,6 +17,8 @@ export const ClaimedJob = z.object({
 export type ClaimedJob = z.infer<typeof ClaimedJob>;
 
 export interface AssetDraft {
+  /** Completes the job's pending asset (see JobContext.beginAsset) instead of adding a new one. */
+  id?: string;
   kind: "document" | "image" | "video" | "audio" | "text";
   /** With a stored file: describes it (format, variation…). Without: the asset itself. */
   title?: string;
@@ -27,8 +30,18 @@ export interface AssetDraft {
 
 export type JobResult =
   | { output: Record<string, unknown>; assets?: AssetDraft[] }
-  /** Work saved so far is kept; a later worker invocation continues the same attempt. */
-  | { continueLater: true };
+  /**
+   * Work saved so far is kept; a later worker invocation continues the same attempt, right away or
+   * after a delay (waiting for a render elsewhere).
+   */
+  | { continueLater: true; retryAfterSeconds?: number };
+
+/** The asset row of a long generation, created before the work and completed with the debit. */
+export interface PendingAsset {
+  id: string;
+  /** What the job recorded on it so far (render references, voice durations…). */
+  content: Record<string, unknown>;
+}
 
 /** Domain data the executors read and write, besides the job itself. */
 export interface DataAccess {
@@ -39,6 +52,8 @@ export interface DataAccess {
   market: MarketStore;
   /** Downloads a creative from a source's link (they expire: copied right away). */
   fetchCreative: CreativeFetcher;
+  /** Video scripts, the creator's avatars and voices, the project's pictures. */
+  videos: VideoStore;
 }
 
 export interface JobContext {
@@ -54,6 +69,18 @@ export interface JobContext {
   sleep(ms: number): Promise<void>;
   /** Time spent in this worker invocation, to hand over before the platform time limit. */
   elapsedMs(): number;
+  now(): number;
+  /** The job's pending asset, created on the first call: it exists before any provider is called. */
+  beginAsset(
+    draft: {
+      kind: AssetDraft["kind"];
+      title: string;
+      storage_path: string;
+      content?: Record<string, unknown>;
+    },
+  ): Promise<PendingAsset>;
+  /** Merges what was learned meanwhile into the pending asset, so a later invocation resumes from it. */
+  updateAsset(content: Record<string, unknown>): Promise<void>;
 }
 
 export interface JobKindDefinition<Input> {

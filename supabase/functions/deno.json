@@ -1,12 +1,13 @@
 {
   "imports": {
-    "@std/assert": "jsr:@std/assert@1"
+    "@std/assert": "jsr:@std/assert@1",
+    "zod": "npm:zod@4.6.7"
   },
   "fmt": {
     "lineWidth": 110
   },
   "tasks": {
-    "check": "deno check job-create/index.ts job-run/index.ts market-watch/index.ts tests/",
+    "check": "deno check job-create/index.ts job-run/index.ts market-watch/index.ts media-catalog/index.ts tests/",
     "test": "SIMULATION_LATENCY_MS=0 deno test --allow-env tests/"
   }
 }

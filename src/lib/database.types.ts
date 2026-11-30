@@ -326,6 +326,7 @@ export type Database = {
           mime_type: string | null
           project_id: string
           size_bytes: number | null
+          status: Database["public"]["Enums"]["asset_status"]
           storage_path: string | null
           title: string | null
           user_id: string
@@ -339,6 +340,7 @@ export type Database = {
           mime_type?: string | null
           project_id: string
           size_bytes?: number | null
+          status?: Database["public"]["Enums"]["asset_status"]
           storage_path?: string | null
           title?: string | null
           user_id: string
@@ -352,6 +354,7 @@ export type Database = {
           mime_type?: string | null
           project_id?: string
           size_bytes?: number | null
+          status?: Database["public"]["Enums"]["asset_status"]
           storage_path?: string | null
           title?: string | null
           user_id?: string
@@ -1003,6 +1006,165 @@ export type Database = {
         }
         Relationships: []
       }
+      video_avatars: {
+        Row: {
+          created_at: string
+          id: string
+          job_id: string | null
+          name: string
+          photo_path: string
+          ref: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          job_id?: string | null
+          name: string
+          photo_path: string
+          ref: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          job_id?: string | null
+          name?: string
+          photo_path?: string
+          ref?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_avatars_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "video_avatars_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "credit_balances"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "video_avatars_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      video_scripts: {
+        Row: {
+          created_at: string
+          id: string
+          job_id: string | null
+          project_id: string
+          scenes: Json
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          job_id?: string | null
+          project_id: string
+          scenes: Json
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          job_id?: string | null
+          project_id?: string
+          scenes?: Json
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_scripts_job_id_project_id_fkey"
+            columns: ["job_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "video_scripts_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "project_overview"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "video_scripts_project_id_user_id_fkey"
+            columns: ["project_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      voice_clones: {
+        Row: {
+          created_at: string
+          id: string
+          job_id: string | null
+          name: string
+          ref: string
+          sample_path: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          job_id?: string | null
+          name: string
+          ref: string
+          sample_path: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          job_id?: string | null
+          name?: string
+          ref?: string
+          sample_path?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "voice_clones_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "voice_clones_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "credit_balances"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "voice_clones_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       ad_overview: {
@@ -1171,6 +1333,36 @@ export type Database = {
       }
     }
     Functions: {
+      begin_job_asset: {
+        Args: {
+          p_attempt: number
+          p_content?: Json
+          p_job_id: string
+          p_kind: Database["public"]["Enums"]["asset_kind"]
+          p_storage_path: string
+          p_title: string
+        }
+        Returns: {
+          content: Json | null
+          created_at: string
+          id: string
+          job_id: string | null
+          kind: Database["public"]["Enums"]["asset_kind"]
+          mime_type: string | null
+          project_id: string
+          size_bytes: number | null
+          status: Database["public"]["Enums"]["asset_status"]
+          storage_path: string | null
+          title: string | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "assets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       claim_jobs: {
         Args: { p_limit: number }
         Returns: {
@@ -1343,6 +1535,29 @@ export type Database = {
         Returns: undefined
       }
       request_market_watch: { Args: never; Returns: undefined }
+      set_job_asset_content: {
+        Args: { p_attempt: number; p_content: Json; p_job_id: string }
+        Returns: {
+          content: Json | null
+          created_at: string
+          id: string
+          job_id: string | null
+          kind: Database["public"]["Enums"]["asset_kind"]
+          mime_type: string | null
+          project_id: string
+          size_bytes: number | null
+          status: Database["public"]["Enums"]["asset_status"]
+          storage_path: string | null
+          title: string | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "assets"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       set_job_progress: {
         Args: {
           p_attempt: number
@@ -1354,7 +1569,7 @@ export type Database = {
       }
       verify_job_runner_secret: { Args: { p_secret: string }; Returns: boolean }
       yield_job: {
-        Args: { p_attempt: number; p_job_id: string }
+        Args: { p_attempt: number; p_delay_seconds?: number; p_job_id: string }
         Returns: {
           attempts: number
           continuation: boolean
@@ -1389,6 +1604,7 @@ export type Database = {
     Enums: {
       ad_media: "image" | "video" | "carousel" | "text"
       asset_kind: "document" | "image" | "video" | "audio" | "text"
+      asset_status: "pending" | "ready" | "failed"
       copy_angle: "emotional" | "numbers" | "testimonial" | "urgency"
       copy_type:
         | "hooks"
@@ -1539,6 +1755,7 @@ export const Constants = {
     Enums: {
       ad_media: ["image", "video", "carousel", "text"],
       asset_kind: ["document", "image", "video", "audio", "text"],
+      asset_status: ["pending", "ready", "failed"],
       copy_angle: ["emotional", "numbers", "testimonial", "urgency"],
       copy_type: [
         "hooks",

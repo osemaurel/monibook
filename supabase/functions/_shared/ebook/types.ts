@@ -85,4 +85,8 @@ export interface FileStore {
   download(path: string): Promise<BinaryFile | null>;
   /** Files directly inside a folder (no trailing slash), sorted by name. */
   list(folder: string): Promise<StoredFile[]>;
+  /** Temporary download link, for a renderer or a provider to fetch a file. */
+  signedUrl(path: string, expiresInSeconds: number): Promise<string>;
+  /** Temporary upload link (PUT, replaces the file), for a renderer to deliver its result. */
+  signedUploadUrl(path: string): Promise<string>;
 }
