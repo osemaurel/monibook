@@ -34,8 +34,9 @@ Ces règles ne se négocient pas. Un code qui en viole une est un bug.
 - Aucun nom de prestataire externe ne doit apparaître dans l'interface ni
   dans le code métier.
 - Les prestataires vivent derrière une couche d'abstraction nommée par
-  service : `text`, `image`, `video`, `voice`, `ads`. Le code métier
-  n'appelle que ces services.
+  service : `text`, `image`, `video`, `voice`, `ads`, `payment`, `email`.
+  Le code métier n'appelle que ces services. Le back-office ne les nomme
+  pas non plus (« Simulation » ou « Service connecté »).
 - L'utilisateur ne voit que Monibook.
 
 ### Générations
@@ -175,6 +176,36 @@ Ces règles ne se négocient pas. Un code qui en viole une est un bug.
   `simulated_video` / `simulated_voice` et signalés « Démonstration ».
 - Admins : table `admins` et `is_admin()` ; les écrans `/admin`
   n'apparaissent qu'aux admins.
+- Réglages : `settings.offers` (accès et packs, FCFA entiers),
+  `settings.modules` (interrupteurs : écrans masqués, `create_job` refuse
+  `module_disabled`), `settings.legal` (identité de l'éditeur, pages
+  légales), `settings.channels` (privé : `payment`, `email`, séparé de
+  `providers` que `job-run` lit avec une liste fermée). Le back-office
+  n'écrit que par `admin_update_setting`.
+- Paiement : service `payment` (adaptateur SasPay). L'Edge Function
+  `payments` donne la disponibilité et ouvre un paiement avec une
+  `idempotency_key` ; `start_payment` relit le prix dans `settings.offers`.
+  Seul `payment-webhook` crédite : signature et horodatage vérifiés, puis
+  état relu auprès du prestataire, puis `confirm_payment` (montant et
+  devise contrôlés, idempotent). `/paiement/retour` ne fait que lire.
+  Aucun fournisseur de paiement simulé, même désactivé. Sans clés, rien
+  à acheter n'apparaît.
+- Membres : `admin_set_blocked`, `admin_set_access`, `admin_adjust_credits`
+  (motif obligatoire, clé d'idempotence, journal `audit_log`). Un compte
+  bloqué (`profiles.blocked_at`) n'a plus aucun accès.
+- Support et notifications : `open_ticket`, `reply_ticket`, `close_ticket`,
+  `admin_reply_ticket` (l'auteur vient toujours de la session) ;
+  `notifications` écrites par `private.notify` (fin de génération longue,
+  échec, accès, paiement, ajustement, réponse du support).
+- E-mails : service `email`, file `email_outbox` (dédoublonnée), cron
+  `email-dispatch` qui réveille `email-send` ; modèles dans
+  `_shared/email/templates.ts`. Sans clé, les e-mails attendent.
+  Modèles d'authentification : `supabase/templates/` (à coller dans
+  Supabase).
+- Supervision : `admin_monitoring()` (échecs, générations bloquées,
+  crons, paiements, webhooks, e-mails, tickets) et cron
+  `monitoring-check` (alertes aux admins, une fois par heure et par type).
+- Mise en production : `docs/avant-premiere-vente.md`.
 - Tests : `npm test` et `npx tsc -b` (client),
   `deno task test` dans `supabase/functions`,
   `supabase/tests/db/run.sh no-defaults` (base, Postgres local).

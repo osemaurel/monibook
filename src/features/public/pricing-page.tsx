@@ -10,6 +10,12 @@ import { MODULE_KEYS, MODULE_LABELS, moduleOfKind, useModuleSwitches, useOffers 
 import { formatCredits, formatFcfa } from "@/lib/format";
 import { usePageMeta } from "./public-layout";
 
+/** "Textes : page de vente" -> "Page de vente": the group title already names the module. */
+function shortLabel(kind: string): string {
+  const label = jobKindLabel(kind).replace(/^Textes : /, "");
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 /** Every price in one place: access, packs, and what each generation costs in credits. */
 export function PricingPage() {
   usePageMeta("Tarifs · Monibook", "Les tarifs de Monibook : un accès sans abonnement, des packs de crédits et le coût de chaque génération.");
@@ -79,7 +85,7 @@ export function PricingPage() {
               <ul className="divide-y rounded-lg border text-sm">
                 {group.rows.map((row) => (
                   <li key={row.kind} className="flex items-center justify-between gap-3 px-3 py-2">
-                    <span>{jobKindLabel(row.kind).replace(/^Textes : /, "")}</span>
+                    <span>{shortLabel(row.kind)}</span>
                     <span className="shrink-0 tabular-nums">{formatCredits(row.cost)}</span>
                   </li>
                 ))}

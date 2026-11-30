@@ -11,7 +11,7 @@ import { type CreditCosts, useCreditCosts } from "@/features/credits/use-credits
 import { BILLABLE_JOB_KINDS, jobKindLabel } from "@/features/jobs/job-kinds";
 import { type Offers, type Pack, useOffers } from "@/features/settings/public-settings";
 import type { Json } from "@/lib/database.types";
-import { formatCredits, formatFcfa, formatInteger } from "@/lib/format";
+import { formatCredits, formatFcfa } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useUpdateSetting } from "./back-office-api";
 import { cheapestSource, minimumCredits, simulateMargins } from "./pricing";
@@ -277,10 +277,9 @@ function Simulator({ costs, offers }: { costs: CreditCosts; offers: Offers }) {
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 font-medium">Pack</th>
-                <th className="px-3 py-2 text-right font-medium">Crédit</th>
-                <th className="px-3 py-2 text-right font-medium">Recette</th>
-                <th className="px-3 py-2 text-right font-medium">Marge</th>
+                <th className="px-2 py-2 font-medium">Pack</th>
+                <th className="px-2 py-2 text-right font-medium">Recette</th>
+                <th className="px-2 py-2 text-right font-medium">Marge</th>
               </tr>
             </thead>
             <tbody className="divide-y">
@@ -288,14 +287,17 @@ function Simulator({ costs, offers }: { costs: CreditCosts; offers: Offers }) {
                 const pack = offers.packs.find((p) => p.id === row.id)!;
                 return (
                   <tr key={row.id}>
-                    <td className="px-3 py-2">{row.label}</td>
-                    <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
-                      {formatInteger(Math.round(pack.price_fcfa / pack.credits))} F
+                    <td className="px-2 py-2">
+                      {row.label}
+                      <span className="block text-xs text-muted-foreground">
+                        {formatFcfa(Math.round(pack.price_fcfa / pack.credits))} le crédit
+                      </span>
                     </td>
-                    <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{formatFcfa(row.revenue)}</td>
-                    <td className={cn("px-3 py-2 text-right whitespace-nowrap tabular-nums",
+                    <td className="px-2 py-2 text-right whitespace-nowrap tabular-nums">{formatFcfa(row.revenue)}</td>
+                    <td className={cn("px-2 py-2 text-right tabular-nums",
                       row.margin < 0 ? "text-destructive" : targetValue !== null && (row.rate ?? 0) < targetValue ? "text-amber-700 dark:text-amber-400" : "")}>
-                      {formatFcfa(row.margin)}{row.rate !== null && ` · ${row.rate} %`}
+                      <span className="whitespace-nowrap">{row.margin < 0 ? "−" : ""}{formatFcfa(Math.abs(row.margin))}</span>
+                      {row.rate !== null && <span className="block text-xs">{row.rate < 0 ? "−" : ""}{Math.abs(row.rate)} %</span>}
                     </td>
                   </tr>
                 );

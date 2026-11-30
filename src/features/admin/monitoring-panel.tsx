@@ -106,9 +106,9 @@ function Money({ m }: { m: Monitoring }) {
       description="Un paiement en attente depuis plus d'une heure n'a pas reçu de notification vérifiée : à contrôler chez l'opérateur."
     >
       <div className="grid grid-cols-3 gap-2">
-        <Stat label="payés (24 h)" value={formatInteger(m.payments.paid_24h)} />
-        <Stat label="en échec (24 h)" value={formatInteger(m.payments.failed_24h)} alert={m.payments.failed_24h > 0} />
-        <Stat label="en attente > 1 h" value={formatInteger(m.payments.pending_over_1h)} alert={m.payments.pending_over_1h > 0} />
+        <Stat label="payés (24 h)" value={formatInteger(m.payments.paid_24h)} />
+        <Stat label="en échec (24 h)" value={formatInteger(m.payments.failed_24h)} alert={m.payments.failed_24h > 0} />
+        <Stat label="en attente > 1 h" value={formatInteger(m.payments.pending_over_1h)} alert={m.payments.pending_over_1h > 0} />
       </div>
       <p className="text-xs text-muted-foreground">
         Notifications reçues (24 h) : {formatInteger(m.webhooks_24h.verified)} vérifiée{m.webhooks_24h.verified > 1 ? "s" : ""},{" "}
