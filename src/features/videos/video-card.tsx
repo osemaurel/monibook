@@ -34,7 +34,7 @@ function ReadyVideo({ item, asset }: { item: VideoItem; asset: VideoAsset & { pa
   async function download() {
     setDownloading(true);
     try {
-      await downloadVideo(asset.path, `${fileSlug(asset.title ?? "video")}-${format === "9:16" ? "verticale" : "horizontale"}.mp4`);
+      await downloadVideo(asset.path, `${fileSlug(asset.title ?? `video-${format === "9:16" ? "verticale" : "horizontale"}`)}.mp4`);
     } catch {
       toast.error("Le téléchargement n'a pas pu démarrer. Vérifiez votre connexion et réessayez.");
     } finally {

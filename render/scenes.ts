@@ -77,8 +77,15 @@ function shadowStamp(w: number, h: number, radius: number, color: string): { can
   return { canvas, pad };
 }
 
+/** The largest frame of the image's own shape within the room given: the whole visual stays visible. */
+function fitBox(image: Image, maxW: number, maxH: number): { w: number; h: number } {
+  const ratio = image.width / image.height;
+  const w = Math.min(maxW, maxH * ratio);
+  return { w, h: w / ratio };
+}
+
 /** The image resized once to slightly more than its frame, so each frame only scales it a little. */
-function prepareImage(image: Image, box: { w: number; h: number }, margin = 1.15): Canvas {
+function prepareImage(image: Image, box: { w: number; h: number }, margin = 1.08): Canvas {
   const scale = Math.max(box.w / image.width, box.h / image.height) * margin;
   const canvas = createCanvas(Math.ceil(image.width * scale), Math.ceil(image.height * scale));
   const ctx = canvas.getContext("2d");
@@ -271,10 +278,10 @@ export function createPainter(ctx: SKRSContext2D, spec: RenderSpec, inputs: Inpu
         ctx.drawImage(shadow.canvas, -shadow.pad, -shadow.pad);
         roundRectPath(ctx, { x: 0, y: 0, w: frame.w, h: frame.h }, options.radius);
         ctx.clip();
-        // From 1 to 1.1 over ten seconds, drifting sideways.
-        const zoom = (1 + Math.min(1, t / 10) * 0.1) / 1.15;
+        // From 1 to 1.06 over ten seconds, drifting a little sideways: the visuals carry text, it stays readable.
+        const zoom = (1 + Math.min(1, t / 10) * 0.06) / 1.08;
         const dw = prepared.width * zoom, dh = prepared.height * zoom;
-        const pan = Math.min(1, t / 10) * 0.5 * direction;
+        const pan = Math.min(1, t / 10) * 0.3 * direction;
         const x = (frame.w - dw) / 2 + pan * (dw - frame.w) / 2;
         const y = (frame.h - dh) / 2;
         ctx.drawImage(prepared, x, y, dw, dh);
@@ -332,7 +339,8 @@ export function createPainter(ctx: SKRSContext2D, spec: RenderSpec, inputs: Inpu
       });
 
     if (image && vertical) {
-      const picture = stack([pictureItem(image, { x: margin, w: W - margin * 2, h: 820 }, { index, radius: 40, delay: 0, gapAfter: 0 })], { y: 240, h: 820 });
+      const box = fitBox(image, W - margin * 2, 820);
+      const picture = stack([pictureItem(image, { x: (W - box.w) / 2, ...box }, { index, radius: 40, delay: 0, gapAfter: 0 })], { y: 240, h: 820 });
       const text = stack([kicker(margin, W - margin * 2, "center"), message(margin, W - margin * 2, "center", 0.3)], { y: 1120, h: 560 });
       return (t: number) => {
         picture(t);
@@ -340,7 +348,8 @@ export function createPainter(ctx: SKRSContext2D, spec: RenderSpec, inputs: Inpu
       };
     }
     if (image) {
-      const picture = stack([pictureItem(image, { x: 1000, w: 800, h: 800 }, { index, radius: 40, delay: 0, gapAfter: 0 })], { y: 140, h: 800 });
+      const box = fitBox(image, 800, 800);
+      const picture = stack([pictureItem(image, { x: 1000 + (800 - box.w) / 2, ...box }, { index, radius: 40, delay: 0, gapAfter: 0 })], { y: 140, h: 800 });
       const text = stack([kicker(margin, 800, "left"), message(margin, 800, "left", 0.3)], { y: 140, h: 800 });
       return (t: number) => {
         picture(t);
