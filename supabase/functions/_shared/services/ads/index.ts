@@ -57,6 +57,8 @@ const adapters: Record<string, () => AdsAdapter> = {
   searchapi: () => createSearchApiAdapter(),
 };
 
+export const ADS_ADAPTERS = Object.keys(adapters);
+
 /** Ad library and market search trends, behind one adapter chosen in settings. */
 export function createAdsService(providerName: string | undefined): AdsService {
   const adapter = () => selectAdapter("ads", adapters, providerName);

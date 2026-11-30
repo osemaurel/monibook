@@ -43,6 +43,8 @@ const adapters: Record<string, () => TextAdapter> = {
   simulation: createSimulatedTextAdapter,
 };
 
+export const TEXT_ADAPTERS = Object.keys(adapters);
+
 function extractJson(text: string): unknown {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
   try {

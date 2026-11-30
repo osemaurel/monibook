@@ -44,6 +44,8 @@ const adapters: Record<string, () => ImageAdapter> = {
   simulation: createSimulatedImageAdapter,
 };
 
+export const IMAGE_ADAPTERS = Object.keys(adapters);
+
 export function createImageService(providerName: string | undefined): ImageService {
   return {
     async generate(request) {

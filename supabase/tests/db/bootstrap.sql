@@ -6,7 +6,7 @@ grant anon, authenticated, service_role to postgres;
 grant usage on schema public to anon, authenticated, service_role;
 
 create schema auth;
-create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
+create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, banned_until timestamptz, last_sign_in_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$
   select coalesce(
     nullif(current_setting('request.jwt.claim.sub', true), ''),
@@ -47,10 +47,10 @@ create function vault.create_secret(new_secret text, new_name text, new_descript
 $$;
 
 create schema cron;
-create table cron.job (jobname text primary key, schedule text, command text);
-create table cron.job_run_details (end_time timestamptz);
+create table cron.job (jobid bigserial, jobname text primary key, schedule text, command text, active boolean not null default true);
+create table cron.job_run_details (jobid bigint, status text, return_message text, start_time timestamptz, end_time timestamptz);
 create function cron.schedule(p_name text, p_schedule text, p_command text) returns bigint language sql as $$
-  insert into cron.job values (p_name, p_schedule, p_command)
+  insert into cron.job (jobname, schedule, command) values (p_name, p_schedule, p_command)
   on conflict (jobname) do update set schedule = excluded.schedule, command = excluded.command
   returning 1::bigint
 $$;

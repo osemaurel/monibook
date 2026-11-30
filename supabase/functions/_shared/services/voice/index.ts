@@ -66,6 +66,8 @@ const adapters: Record<string, () => VoiceAdapter> = {
   simulation: createSimulatedVoiceAdapter,
 };
 
+export const VOICE_ADAPTERS = Object.keys(adapters);
+
 export function createVoiceService(providerName: string | undefined): VoiceService {
   const adapter = () => selectAdapter("voice", adapters, providerName);
   return {

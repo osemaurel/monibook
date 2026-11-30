@@ -80,6 +80,8 @@ const adapters: Record<string, () => AvatarAdapter> = {
   simulation: createSimulatedAvatarAdapter,
 };
 
+export const VIDEO_ADAPTERS = Object.keys(adapters);
+
 export function createVideoService(
   providerName: string | undefined,
   motion: MotionRenderer = createMotionRenderer(),

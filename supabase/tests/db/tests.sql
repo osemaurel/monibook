@@ -725,4 +725,200 @@ delete from net.calls;
 select private.dispatch_job_runner();
 select test.check((select count(*) from net.calls) = 0, 'nothing due -> no call');
 
+-- ===== Phase 7: back-office, payments, support, notifications, e-mails, monitoring
+reset role;
+select set_config('request.jwt.claims', '', false);
+\set D '00000000-0000-0000-0000-00000000000d'
+\set E '00000000-0000-0000-0000-00000000000e'
+insert into auth.users (id, email) values (:'D', 'd@example.test'), (:'E', 'e@example.test');
+update public.jobs set run_after = now() + interval '1 day' where status = 'queued';
+update public.jobs set heartbeat_at = now() where status = 'running';
+select test.check((select count(*) from public.admins where user_id = :'B') = 1, 'B is the admin of these tests');
+
+-- Settings: admins only, checked, audited with the admin as actor
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
+select test.expect_error($$select public.admin_update_setting('offers', '{}')$$, 'admin_only');
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+select test.expect_error($$select public.admin_update_setting('offers', '{"currency":"XOF","access":{"price_fcfa":5000.5,"credits":10},"packs":[]}')$$, 'invalid_setting');
+select test.expect_error($$select public.admin_update_setting('offers', '{"currency":"EUR","access":{"price_fcfa":5000,"credits":10},"packs":[]}')$$, 'invalid_setting');
+select test.expect_error($$select public.admin_update_setting('offers', '{"currency":"XOF","access":{"price_fcfa":5000,"credits":10},"packs":[{"id":"a","label":"A","credits":10,"price_fcfa":1000},{"id":"a","label":"B","credits":20,"price_fcfa":1500}]}')$$, 'invalid_setting');
+select public.admin_update_setting('offers', '{"currency":"XOF","access":{"price_fcfa":10000,"credits":30},"packs":[{"id":"starter","label":"Découverte","credits":50,"price_fcfa":5000}]}') is not null as o \gset
+select test.expect_error($$select public.admin_update_setting('providers', '{"payment":"nope"}')$$, 'unknown_provider');
+select test.expect_error($$select public.admin_update_setting('secret_stuff', '{}')$$, 'invalid_setting');
+select test.expect_error($$select public.admin_update_setting('providers', '{"text":"simulation","payment":"saspay"}')$$, 'invalid_setting');
+select public.admin_update_setting('channels', '{"payment":"saspay","email":"resend"}') is not null as pv \gset
+select test.check((select public.admin_provider_settings() -> 'active' ->> 'payment') = 'saspay', 'admins see the active providers of every service');
+reset role;
+select test.check((select actor_id = :'B' and details -> 'new' -> 'access' ->> 'price_fcfa' = '10000' from public.audit_log
+  where action in ('settings.insert', 'settings.update') and details ->> 'key' = 'offers' order by id desc limit 1), 'a settings change is audited with the admin as actor');
+set role anon;
+select set_config('request.jwt.claims', '', false);
+select test.check((select count(*) from public.settings where key in ('offers', 'modules', 'credit_costs')) = 3, 'visitors read the public settings (prices, modules)');
+select test.check((select count(*) from public.settings where key in ('providers', 'channels')) = 0, 'visitors never read the providers');
+reset role;
+
+-- Modules switched off refuse their generations
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+select public.admin_update_setting('modules', '{"ebook":true,"visuals":true,"videos":false,"copy":true,"competition":true,"niches":true}') is not null as m \gset
+reset role;
+set role service_role;
+select test.expect_error(format($$select public.create_job(%L, %L, 'video_script', '{}')$$, :'A', :'P'), 'module_disabled');
+reset role;
+update public.settings set value = value || '{"videos": true}' where key = 'modules';
+
+-- Blocking: no access at once, no new session, reason mandatory, admins cannot be blocked
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+select test.expect_error(format($$select public.admin_set_blocked(%L, true, 'x')$$, :'A'), 'reason_required');
+select test.expect_error(format($$select public.admin_set_blocked(%L, true, 'Fraude à la carte')$$, :'B'), 'cannot_block_admin');
+select public.admin_set_blocked(:'A', true, 'Fraude à la carte bancaire') is null as blk \gset
+select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
+select test.check(not public.has_access(), 'a blocked user loses access at once');
+reset role;
+select test.check((select banned_until = 'infinity' from auth.users where id = :'A'), 'a blocked user cannot sign in again');
+set role service_role;
+select test.expect_error(format($$select public.create_job(%L, %L, 'engine_test', '{"topic":"x"}')$$, :'A', :'P'), 'access_denied');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+select public.admin_set_blocked(:'A', false, 'Vérification faite, compte légitime') is null as unblk \gset
+select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
+select test.check(public.has_access(), 'unblocking restores the access the user had');
+select test.expect_error(format($$select public.admin_set_blocked(%L, true, 'Je me bloque moi-même')$$, :'B'), 'admin_only');
+reset role;
+select test.check((select count(*) from public.audit_log where action in ('account.blocked', 'account.unblocked') and actor_id = :'B') = 2, 'blocking is audited');
+
+-- Users list: admins only
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
+select test.expect_error($$select * from public.admin_list_users()$$, 'admin_only');
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+select test.check((select count(*) >= 4 and bool_or(email = 'd@example.test') from public.admin_list_users()), 'admins list users with their e-mail');
+select test.check((select count(*) = 1 from public.admin_list_users('e@example')), 'the user list can be searched');
+
+-- Manual adjustment: mandatory reason, idempotent, never below zero, audited, notified
+select test.expect_error(format($$select public.admin_adjust_credits(%L, 10, '', gen_random_uuid())$$, :'D'), 'reason_required');
+select public.admin_adjust_credits(:'D', 25, 'Geste commercial après incident', '11111111-1111-1111-1111-111111111111') as adj1 \gset
+select public.admin_adjust_credits(:'D', 25, 'Geste commercial après incident', '11111111-1111-1111-1111-111111111111') as adj2 \gset
+select test.check(:'adj1' = :'adj2', 'the same adjustment key gives the same transaction');
+select test.expect_error(format($$select public.admin_adjust_credits(%L, 30, 'Autre montant', '11111111-1111-1111-1111-111111111111')$$, :'D'), 'idempotency_conflict');
+select test.expect_error(format($$select public.admin_adjust_credits(%L, -26, 'Correction erronée', gen_random_uuid())$$, :'D'), 'insufficient_credits');
+select public.admin_adjust_credits(:'D', -5, 'Correction de saisie', gen_random_uuid()) is not null as adj3 \gset
+reset role;
+select test.check((select sum(amount) = 20 from public.credit_transactions where user_id = :'D'), 'adjustments move the ledger, once');
+select test.check((select count(*) = 2 and bool_and(actor_id = :'B' and details ? 'reason') from public.audit_log where action = 'credits.adjusted' and user_id = :'D'),
+  'each adjustment is audited with its reason');
+select test.check((select count(*) = 2 from public.notifications where user_id = :'D' and kind = 'credits'), 'the user is told about adjustments');
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
+select test.expect_error(format($$select public.admin_adjust_credits(%L, 100, 'Je me fais un cadeau', gen_random_uuid())$$, :'A'), 'admin_only');
+select test.expect_error(format($$insert into public.credit_transactions (user_id, kind, amount, idempotency_key) values (%L, 'adjustment', 100, gen_random_uuid())$$, :'A'), 'permission denied');
+reset role;
+
+-- Payments: price from settings, idempotent start, credited only by confirmation, once, for the right amount
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'D')::text, false);
+select test.expect_error(format($$select * from public.start_payment(%L, 'access', gen_random_uuid(), 'saspay')$$, :'D'), 'permission denied');
+select test.expect_error(format($$select public.confirm_payment(gen_random_uuid(), 1, 'XOF', 't')$$), 'permission denied');
+reset role;
+set role service_role;
+select test.expect_error(format($$select * from public.start_payment(%L, 'pack:starter', gen_random_uuid(), 'saspay')$$, :'D'), 'access_required');
+select (r.payment).id as "PAY1", r.created as c1 from public.start_payment(:'D', 'access', '22222222-2222-2222-2222-222222222222', 'saspay') r \gset
+select (r.payment).id as "PAY1b", r.created as c2 from public.start_payment(:'D', 'access', '22222222-2222-2222-2222-222222222222', 'saspay') r \gset
+select test.check(:'PAY1' = :'PAY1b' and :'c1'::boolean and not :'c2'::boolean, 'the same payment key returns the same payment, opened once');
+select test.check((select amount_fcfa = 10000 and credits = 30 and grants_access and currency = 'XOF' from public.payments where id = :'PAY1'), 'the price comes from the settings');
+select test.expect_error(format($$select * from public.start_payment(%L, 'pack:starter', '22222222-2222-2222-2222-222222222222', 'saspay')$$, :'D'), 'idempotency_conflict');
+select public.attach_payment_session(:'PAY1', 'sess-1', 'https://pay.example/checkout/abc') is null as att \gset
+select test.check((select status = 'failed' and failure_reason = 'amount_mismatch' from public.confirm_payment(:'PAY1', 100, 'XOF', 'TXN-1')), 'a wrong amount is never credited');
+reset role;
+select test.check((select not has_access from public.profiles where id = :'D'), 'no access after a mismatched payment');
+set role service_role;
+select (r.payment).id as "PAY2" from public.start_payment(:'D', 'access', gen_random_uuid(), 'saspay') r \gset
+select public.attach_payment_session(:'PAY2', 'sess-2', 'https://pay.example/checkout/def') is null as att2 \gset
+select (public.confirm_payment(:'PAY2', 10000, 'XOF', 'TXN-2')).status as st \gset
+select (public.confirm_payment(:'PAY2', 10000, 'XOF', 'TXN-2')).status as st2 \gset
+reset role;
+select test.check(:'st' = 'paid' and :'st2' = 'paid', 'a confirmed payment stays paid when confirmed again');
+select test.check((select has_access from public.profiles where id = :'D'), 'the access payment grants access');
+select test.check((select count(*) = 1 and sum(amount) = 30 from public.credit_transactions where user_id = :'D' and kind = 'purchase'), 'its credits are added once');
+select test.check((select count(*) = 1 from public.audit_log where action = 'payment.confirmed' and entity_id = :'PAY2'), 'the confirmation is audited');
+select test.check((select count(*) = 1 from public.email_outbox where user_id = :'D' and template = 'payment_confirmed'), 'a receipt e-mail is queued once');
+select test.check((select count(*) = 1 from public.email_outbox where user_id = :'D' and template = 'access_granted'), 'a welcome e-mail is queued');
+set role service_role;
+select test.expect_error(format($$select * from public.start_payment(%L, 'access', gen_random_uuid(), 'saspay')$$, :'D'), 'already_has_access');
+select (r.payment).id as "PAY3" from public.start_payment(:'D', 'pack:starter', gen_random_uuid(), 'saspay') r \gset
+select public.close_payment(:'PAY3', 'cancelled', 'expired') is null as cl \gset
+select test.check((select status = 'cancelled' from public.confirm_payment(:'PAY3', 5000, 'XOF', 'TXN-3')) is false, 'a closed payment can still be confirmed if the provider says it is paid');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'E')::text, false);
+select test.check((select count(*) from public.payments) = 0, 'payments are private');
+select set_config('request.jwt.claims', json_build_object('sub', :'D')::text, false);
+select test.check((select count(*) from public.payments) = 3, 'the buyer sees their payments');
+select test.expect_error($$select provider_session from public.payments$$, 'permission denied');
+reset role;
+
+-- Support: the author is always the signed-in user
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'D')::text, false);
+select public.open_ticket('Mon paiement', 'Bonjour, mon paiement est-il passé ?') as "T1" \gset
+select set_config('request.jwt.claims', json_build_object('sub', :'E')::text, false);
+select test.check((select count(*) from public.support_tickets) = 0, 'tickets are private');
+select test.expect_error(format($$select public.reply_ticket(%L, 'Je réponds à la place de D')$$, :'T1'), 'ticket_not_found');
+select test.expect_error(format($$insert into public.support_messages (ticket_id, from_staff, body) values (%L, true, 'faux support')$$, :'T1'), 'permission denied');
+select test.expect_error(format($$select public.admin_reply_ticket(%L, 'Je ne suis pas admin')$$, :'T1'), 'admin_only');
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+select public.admin_reply_ticket(:'T1', 'Oui, votre paiement est confirmé.') is null as rep \gset
+select test.check((select status = 'answered' from public.support_tickets where id = :'T1'), 'an answered ticket says so');
+select set_config('request.jwt.claims', json_build_object('sub', :'D')::text, false);
+select test.check((select count(*) = 2 and bool_or(from_staff) from public.support_messages where ticket_id = :'T1'), 'the user sees the answer');
+select public.reply_ticket(:'T1', 'Merci !') is null as rep2 \gset
+select test.check((select status = 'open' from public.support_tickets where id = :'T1'), 'a reply from the user reopens the ticket');
+select test.check((select count(*) >= 1 from public.notifications where kind = 'support'), 'the user is told the support answered');
+select public.mark_notifications_read() >= 1 as mr \gset
+select test.check((select count(*) = 0 from public.notifications where read_at is null), 'notifications can be marked as read');
+select set_config('request.jwt.claims', json_build_object('sub', :'E')::text, false);
+select test.check((select count(*) from public.notifications) = 0, 'notifications are private');
+reset role;
+select test.check((select count(*) = 1 from public.email_outbox where user_id = :'D' and template = 'ticket_answered'), 'the support answer is e-mailed');
+
+-- E-mails: claimed by the sender, retried, then given up
+delete from net.calls;
+select private.dispatch_email_sender();
+select test.check((select count(*) = 1 and bool_and(url like '%/functions/v1/email-send') from net.calls), 'waiting e-mails wake the sender');
+set role service_role;
+select count(*) as claimed from public.claim_emails(10) \gset
+select test.check(:claimed >= 3, 'the sender takes the waiting e-mails');
+select test.check((select count(*) from public.claim_emails(10)) = 0, 'an e-mail being sent is not taken twice');
+select public.finish_email(id, true) from public.email_outbox where template = 'payment_confirmed';
+select public.finish_email(id, false, 'service down') from public.email_outbox where template = 'access_granted';
+reset role;
+select test.check((select bool_and(status = 'sent' and sent_at is not null) from public.email_outbox where template = 'payment_confirmed'), 'a sent e-mail is marked sent');
+select test.check((select bool_and(status = 'pending' and last_error = 'service down') from public.email_outbox where template = 'access_granted'), 'a failed e-mail is tried again');
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'D')::text, false);
+select test.expect_error($$select * from public.email_outbox$$, 'permission denied');
+reset role;
+
+-- Monitoring: admins only; anomalies notify the admins once per hour
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'D')::text, false);
+select test.expect_error($$select public.admin_monitoring()$$, 'admin_only');
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+select test.check((select public.admin_monitoring() ?& array['failed_jobs_24h', 'stuck_jobs', 'crons', 'payments', 'emails']), 'admins see the monitoring');
+reset role;
+insert into cron.job_run_details (jobid, status, return_message, start_time, end_time)
+select jobid, 'failed', 'boom', now() - interval '5 minutes', now() from cron.job where jobname = 'job-run-dispatch';
+select private.monitoring_check();
+select private.monitoring_check();
+select test.check((select count(*) = 1 from public.notifications where user_id = :'B' and kind = 'monitoring' and title like 'Une tâche planifiée%'),
+  'a failing cron notifies the admins, once');
+update auth.users set email = 'admin@example.test' where id = :'B';
+delete from private.monitoring_alerts;
+select private.monitoring_check();
+select test.check((select count(*) >= 1 from public.email_outbox where template = 'monitoring_alert' and to_email = 'admin@example.test'), 'the admins are e-mailed about it');
+select test.check((select count(*) = 2 from cron.job where jobname in ('email-dispatch', 'monitoring-check')), 'e-mails and monitoring are scheduled');
+
 \echo ALL TESTS PASSED

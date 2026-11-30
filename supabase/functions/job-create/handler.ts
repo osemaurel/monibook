@@ -29,6 +29,7 @@ const REJECTIONS: Record<string, [number, string]> = {
   project_not_found: [404, "Ce projet est introuvable."],
   unknown_job_kind: [400, "Cette génération n'est pas disponible."],
   profile_not_found: [403, "Votre compte n'a pas accès à Monibook."],
+  module_disabled: [403, "Ce service est momentanément indisponible."],
 };
 
 export function createJobCreateHandler(deps: JobCreateDeps) {
