@@ -522,7 +522,7 @@ Deno.test("e-mails: the receipt is in French, with the price in FCFA, and the pr
 
 Deno.test("providers: the back-office catalogue matches the adapters in the code", async () => {
   const migration = await Deno.readTextFile(
-    new URL("../../migrations/20261201090100_admin_payments_support.sql", import.meta.url),
+    new URL("../../migrations/20261130154932_admin_payments_support.sql", import.meta.url),
   );
   const catalog = JSON.parse(migration.match(/select '(\{[^']*\})'::jsonb;/)![1]);
   assertEquals(catalog, {
