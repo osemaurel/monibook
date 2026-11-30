@@ -520,10 +520,14 @@ Deno.test("e-mails: the receipt is in French, with the price in FCFA, and the pr
 
 // --- The back-office offers exactly the adapters the code has
 
-Deno.test("providers: the back-office catalogue matches the adapters in the code", async () => {
-  const migration = await Deno.readTextFile(
-    new URL("../../migrations/20261130154932_admin_payments_support.sql", import.meta.url),
-  );
+Deno.test("providers: the back-office catalogue matches the adapters in the code", () => {
+  // The catalogue in force is the one defined by the latest migration that replaces it.
+  const folder = new URL("../../migrations/", import.meta.url);
+  const files = [...Deno.readDirSync(folder)].map((f) => f.name).filter((n) => n.endsWith(".sql")).sort();
+  const definitions = files
+    .map((name) => Deno.readTextFileSync(new URL(name, folder)))
+    .filter((sql) => sql.includes("function private.provider_catalog()"));
+  const migration = definitions.at(-1)!;
   const catalog = JSON.parse(migration.match(/select '(\{[^']*\})'::jsonb;/)![1]);
   assertEquals(catalog, {
     text: TEXT_ADAPTERS,

@@ -1,5 +1,6 @@
 import { z } from "../../deps.ts";
 import { type BinaryFile, parseRequest, selectAdapter } from "../types.ts";
+import { createOpenAiImageAdapter } from "./openai.ts";
 import { createSimulatedImageAdapter } from "./simulation.ts";
 
 export const TEXT_ROLES = ["headline", "subheadline", "body", "bullet", "price", "cta", "badge"] as const;
@@ -42,6 +43,7 @@ export interface ImageService {
 
 const adapters: Record<string, () => ImageAdapter> = {
   simulation: createSimulatedImageAdapter,
+  openai: () => createOpenAiImageAdapter(),
 };
 
 export const IMAGE_ADAPTERS = Object.keys(adapters);

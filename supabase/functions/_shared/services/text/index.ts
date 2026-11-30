@@ -1,5 +1,6 @@
 import { z } from "../../deps.ts";
 import { parseRequest, selectAdapter, ServiceError } from "../types.ts";
+import { createOpenAiTextAdapter } from "./openai.ts";
 import { createSimulatedTextAdapter } from "./simulation.ts";
 
 export const TextRequest = z.object({
@@ -41,6 +42,7 @@ export interface TextService {
 
 const adapters: Record<string, () => TextAdapter> = {
   simulation: createSimulatedTextAdapter,
+  openai: () => createOpenAiTextAdapter(),
 };
 
 export const TEXT_ADAPTERS = Object.keys(adapters);
