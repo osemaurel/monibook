@@ -29,6 +29,8 @@ export function imageSize(model: string, width: number, height: number): string 
   return ratio > 1.2 ? "1536x1024" : ratio < 0.83 ? "1024x1536" : "1024x1024";
 }
 
+const SENDABLE = new Set(["image/png", "image/jpeg", "image/webp"]);
+
 const EXTENSIONS: Record<string, string> = {
   "image/png": "png",
   "image/jpeg": "jpg",
@@ -59,11 +61,21 @@ export function createOpenAiImageAdapter(
       const model = options.model ?? setting("OPENAI_IMAGE_MODEL", DEFAULT_IMAGE_MODEL);
       const quality = options.quality ?? setting("OPENAI_IMAGE_QUALITY", DEFAULT_QUALITY);
       const size = imageSize(model, request.width, request.height);
-      const prompt = promptWithReferences(request);
+      // Only bitmap references can be sent; a vector cover is left out rather than failing the image.
+      const references = request.referenceImages.filter((ref) => SENDABLE.has(ref.mimeType));
+      if (references.length < request.referenceImages.length) {
+        console.log(
+          JSON.stringify({
+            message: "image reference left out",
+            types: request.referenceImages.map((r) => r.mimeType),
+          }),
+        );
+      }
+      const prompt = promptWithReferences({ ...request, referenceImages: references });
       const started = Date.now();
 
       let answer: ImagesAnswer;
-      if (request.referenceImages.length === 0) {
+      if (references.length === 0) {
         answer = await openAiPost(doFetch, "/images/generations", {
           key,
           timeoutMs: TIMEOUT_MS,
@@ -86,7 +98,7 @@ export function createOpenAiImageAdapter(
         form.append("quality", quality);
         form.append("output_format", "jpeg");
         form.append("output_compression", OUTPUT_COMPRESSION);
-        request.referenceImages.forEach((ref, i) => {
+        references.forEach((ref, i) => {
           const blob = new Blob([ref.data as Uint8Array<ArrayBuffer>], { type: ref.mimeType });
           form.append("image[]", blob, `reference-${i + 1}.${EXTENSIONS[ref.mimeType] ?? "png"}`);
         });

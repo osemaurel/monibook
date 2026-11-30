@@ -2,7 +2,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import { createOpenAiImageAdapter, imageSize } from "../_shared/services/image/openai.ts";
 import { ImageRequest } from "../_shared/services/image/index.ts";
 import { createOpenAiTextAdapter } from "../_shared/services/text/openai.ts";
-import { createTextService, TextRequest } from "../_shared/services/text/index.ts";
+import { createTextService, TextRequest, type ValidTextRequest } from "../_shared/services/text/index.ts";
 import { ServiceError } from "../_shared/services/types.ts";
 import { z } from "../_shared/deps.ts";
 
@@ -217,4 +217,64 @@ Deno.test("openai image: an answer without image is a retryable failure", async 
     ServiceError,
   );
   assertEquals([error.code, error.retryable], ["service_failed", true]);
+});
+
+Deno.test("structured answers: one correction round shows the model its answer and what breaks the format", async () => {
+  const calls: ValidTextRequest[] = [];
+  const answers = ['{"titles":["A","B","C","D"]}', '{"titles":["A","B","C"]}'];
+  const service = createTextService("fake", {
+    fake: () => ({
+      generate(request) {
+        calls.push(request);
+        return Promise.resolve({ text: answers[calls.length - 1] });
+      },
+    }),
+  });
+  const schema = z.object({ titles: z.array(z.string()).max(3) });
+  const result = await service.generateJson({
+    prompt: "Propose des titres",
+    instructions: "En français",
+    images: [{ data: new Uint8Array([1]), mimeType: "image/png" }],
+  }, schema);
+  assertEquals(result, { titles: ["A", "B", "C"] });
+  assertEquals(calls.length, 2);
+  assert(calls[0].instructions!.startsWith("En français\n"), "the caller's instructions come first");
+  assert(calls[0].instructions!.includes("maxItems"), "the limits of the schema are recalled");
+  assert(calls[1].prompt.includes("VOTRE RÉPONSE PRÉCÉDENTE\n" + answers[0]));
+  assert(calls[1].prompt.includes("expected array to have <=3 items"));
+  assertEquals(calls[1].images, [], "images are not sent again to fix the format");
+});
+
+Deno.test("structured answers: a second invalid answer is a retryable failure", async () => {
+  let count = 0;
+  const service = createTextService("fake", {
+    fake: () => ({
+      generate() {
+        count++;
+        return Promise.resolve({ text: "pas du JSON" });
+      },
+    }),
+  });
+  const error = await assertRejects(
+    () => service.generateJson({ prompt: "x" }, z.object({ a: z.string() })),
+    ServiceError,
+  );
+  assertEquals([error.code, error.retryable, count], ["service_failed", true, 2]);
+});
+
+Deno.test("openai image: a vector reference is left out, the image is still generated", async () => {
+  const { calls, doFetch } = fakeFetch(() => json({ data: [{ b64_json: jpeg }] }));
+  const adapter = createOpenAiImageAdapter({
+    apiKey: "sk-test",
+    model: "gpt-image-2.6-sunburst",
+    fetch: doFetch,
+  });
+  await adapter.generate(ImageRequest.parse({
+    prompt: "Visuel produit",
+    width: 1080,
+    height: 1080,
+    referenceImages: [{ role: "product", data: new Uint8Array([60]), mimeType: "image/svg+xml" }],
+  }));
+  assertEquals(calls[0].url, "https://api.openai.com/v1/images/generations");
+  assertEquals((calls[0].body as { prompt: string }).prompt, "Visuel produit");
 });

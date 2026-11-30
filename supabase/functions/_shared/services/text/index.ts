@@ -47,31 +47,69 @@ const adapters: Record<string, () => TextAdapter> = {
 
 export const TEXT_ADAPTERS = Object.keys(adapters);
 
-function extractJson(text: string): unknown {
+type JsonCheck<T> = { ok: true; data: T } | { ok: false; issues: string };
+
+/** Reads a JSON answer (fenced or not) and validates it; the issues are written for the model to fix. */
+function checkJson<T>(text: string, schema: z.ZodType<T>): JsonCheck<T> {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  let value: unknown;
   try {
-    return JSON.parse((fenced ? fenced[1] : text).trim());
+    value = JSON.parse((fenced ? fenced[1] : text).trim());
   } catch {
-    throw new ServiceError("service_failed", true, "Structured answer is not valid JSON");
+    return { ok: false, issues: "La réponse n'est pas un JSON valide." };
   }
+  const parsed = schema.safeParse(value);
+  return parsed.success
+    ? { ok: true, data: parsed.data }
+    : { ok: false, issues: z.prettifyError(parsed.error) };
 }
 
-export function createTextService(providerName: string | undefined): TextService {
+const JSON_RULES =
+  "Votre réponse est un unique objet JSON conforme au schéma fourni. Respectez exactement ses limites : " +
+  "nombre d'éléments des listes (minItems, maxItems) et longueur des textes (minLength, maxLength).";
+
+export function createTextService(
+  providerName: string | undefined,
+  available: Record<string, () => TextAdapter> = adapters,
+): TextService {
   async function generate(request: TextRequest): Promise<TextResult> {
     const valid = parseRequest(TextRequest, request);
-    return await selectAdapter("text", adapters, providerName).generate(valid);
+    return await selectAdapter("text", available, providerName).generate(valid);
   }
 
   return {
     generate,
     async generateJson(request, schema) {
       const jsonSchema = z.toJSONSchema(schema) as Record<string, unknown>;
-      const result = await generate({ ...request, format: "json", jsonSchema });
-      const parsed = schema.safeParse(extractJson(result.text));
-      if (!parsed.success) {
-        throw new ServiceError("service_failed", true, `Structured answer rejected: ${parsed.error.message}`);
+      const instructions = [request.instructions, JSON_RULES].filter(Boolean).join("\n");
+      const first = await generate({ ...request, instructions, format: "json", jsonSchema });
+      const checked = checkJson(first.text, schema);
+      if (checked.ok) return checked.data;
+
+      // One correction round: the model sees its own answer and exactly what breaks the format.
+      const repaired = await generate({
+        ...request,
+        instructions,
+        images: [],
+        format: "json",
+        jsonSchema,
+        prompt: [
+          request.prompt,
+          "",
+          "VOTRE RÉPONSE PRÉCÉDENTE",
+          first.text,
+          "",
+          "ELLE NE RESPECTE PAS LE FORMAT ATTENDU :",
+          checked.issues,
+          "",
+          "Renvoyez la réponse complète corrigée : gardez le contenu, ajustez seulement ce qui dépasse ou manque.",
+        ].join("\n"),
+      });
+      const second = checkJson(repaired.text, schema);
+      if (!second.ok) {
+        throw new ServiceError("service_failed", true, `Structured answer rejected: ${second.issues}`);
       }
-      return parsed.data;
+      return second.data;
     },
   };
 }
