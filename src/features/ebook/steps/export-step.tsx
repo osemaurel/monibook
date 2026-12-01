@@ -108,11 +108,12 @@ export function ExportStep({ ebook, goTo }: EbookStepProps) {
             ))}
           </div>
           <Panel icon={Printer} title="Télécharger" className="bg-muted/40">
+            {/* Stretched only side by side: in a column, flex-1 lets Safari squash a button to its text. */}
             <div className="flex flex-col gap-2 sm:flex-row">
-              <Button className="flex-1" disabled={list.length === 0} onClick={exportPdf}>
+              <Button size="lg" className="w-full sm:w-auto sm:flex-1" disabled={list.length === 0} onClick={exportPdf}>
                 <FileDown data-icon="inline-start" /> Créer le PDF
               </Button>
-              <Button variant="secondary" className="flex-1" disabled={list.length === 0} onClick={exportText}>
+              <Button size="lg" variant="secondary" className="w-full sm:w-auto sm:flex-1" disabled={list.length === 0} onClick={exportText}>
                 <FileText data-icon="inline-start" /> Texte (.txt)
               </Button>
             </div>

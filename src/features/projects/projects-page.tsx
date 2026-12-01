@@ -236,7 +236,7 @@ export function ProjectsPage() {
         <div className="flex items-center gap-1.5 text-body">
           <span className="text-muted-foreground">Trier par :</span>
           <DropdownMenu.Root>
-            <DropdownMenu.Trigger className="flex items-center gap-1.5 rounded-md font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+            <DropdownMenu.Trigger className="-mx-1.5 flex h-control-md items-center gap-1.5 rounded-md px-1.5 font-medium outline-none hover:bg-ghost-hover focus-visible:ring-2 focus-visible:ring-ring/50">
               {SORTS[sort]}
               <ArrowDown className="size-3.5" aria-hidden />
               <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
