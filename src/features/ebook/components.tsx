@@ -1,17 +1,18 @@
 import {
   AlignLeft,
-  BookOpen,
   Check,
+  Coins,
   FileDown,
   FilePenLine,
+  FileText,
   ImageIcon,
   Lightbulb,
   ListOrdered,
   Lock,
   type LucideIcon,
   PenLine,
+  Play,
   SlidersHorizontal,
-  Sparkles,
   Type,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
@@ -85,7 +86,7 @@ export function GenerateAction({ kind, ebookId, projectId, input, label, hint, c
         <div className="flex flex-col gap-3 rounded-xl border bg-muted/50 p-3 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-start gap-2.5">
             <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-background text-brand-ink shadow-affordance-raised">
-              <Sparkles className="size-4" aria-hidden />
+              <Coins className="size-4" aria-hidden />
             </span>
             <div className="flex min-w-0 flex-col gap-0.5">
               <p className="text-body font-medium">{label}</p>
@@ -105,7 +106,7 @@ export function GenerateAction({ kind, ebookId, projectId, input, label, hint, c
             onClick={launch}
             disabled={disabled || check.cost === undefined || !check.affordable || createJob.isPending}
           >
-            <Sparkles data-icon="inline-start" />
+            <Play data-icon="inline-start" />
             {createJob.isPending ? "Lancement…" : `Lancer · ${check.cost !== undefined ? formatCredits(check.cost) : "…"}`}
           </Button>
         </div>
@@ -241,7 +242,7 @@ export function BookAside({ ebook, projectName }: { ebook: Ebook | null; project
   return (
     <aside className="flex flex-col gap-3 rounded-card border bg-card p-3 xl:sticky xl:top-4" aria-label="Votre livre">
       <div className="flex items-center gap-2 text-body text-muted-foreground">
-        <BookOpen className="size-4" aria-hidden /> Votre livre
+        <FileText className="size-4" aria-hidden /> Votre livre
       </div>
       <div className="flex items-center justify-center rounded-lg bg-muted/60 p-4">
         {ebook?.cover_path

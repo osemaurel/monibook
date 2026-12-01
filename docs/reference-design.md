@@ -20,6 +20,8 @@ restent les nôtres.
   actions ; jamais de bleu nuit en sombre.
 - `cn` (src/lib/utils.ts) connaît cette échelle : sans lui, `text-caption` et une couleur de texte
   s'annuleraient.
+- Icônes : lucide, trait fin, aucune icône de livre (`Book*`, `Library`, `Notebook*`) ni d'étincelle
+  (`Sparkle*`, `Wand*`) : l'ebook est un document (`FileText`), lancer une génération c'est `Play`.
 
 ## Structure
 

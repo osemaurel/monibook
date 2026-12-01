@@ -1,4 +1,14 @@
-import { ArrowDown, ArrowRight, ArrowUp, FilePenLine, LoaderCircle, Plus, Sparkles, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUp,
+  FilePenLine,
+  LoaderCircle,
+  PenLine,
+  Plus,
+  RotateCw,
+  Trash2,
+} from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -161,7 +171,7 @@ function ChapterEditor({ ebookId, chapter, index, chapters, mutations }: {
         </p>
       </Panel>
 
-      <Panel icon={Sparkles} title={chapter.content ? "Regénérer ce chapitre" : "Rédiger ce chapitre"}>
+      <Panel icon={chapter.content ? RotateCw : PenLine} title={chapter.content ? "Regénérer ce chapitre" : "Rédiger ce chapitre"}>
         <Input
           aria-label="Consigne pour ce chapitre"
           value={instructions}

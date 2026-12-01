@@ -1,12 +1,13 @@
 import {
   ArrowRight,
-  BookOpen,
   Briefcase,
   ChefHat,
+  File,
+  Files,
   FileText,
   GraduationCap,
+  Layers,
   LayoutTemplate,
-  Library,
   Lightbulb,
   type LucideIcon,
   MessageSquareQuote,
@@ -40,9 +41,9 @@ const TEMPLATE_ICONS: Record<EbookTemplate, LucideIcon> = {
 };
 
 const LENGTH_ICONS: Record<EbookLength, LucideIcon> = {
-  short: FileText,
-  standard: BookOpen,
-  complete: Library,
+  short: File,
+  standard: Files,
+  complete: Layers,
 };
 
 function Chip({ children, className }: { children: ReactNode; className?: string }) {

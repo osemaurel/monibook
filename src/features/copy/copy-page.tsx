@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronRight, Copy, Info, PenLine, Pencil, Sparkles, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronRight, Copy, Info, Pencil, PenLine, Play, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -268,7 +268,7 @@ function GenerateCopy({ type, project }: { type: CopyTypeDefinition; project: Pr
   return (
     <div className="flex flex-col gap-3 rounded-card border bg-card p-3">
       <div className="flex min-h-7 items-center gap-2 text-body text-muted-foreground">
-        <Sparkles className="size-4" aria-hidden /> {free ? "Votre demande" : "Nouvelle rédaction"}
+        <PenLine className="size-4" aria-hidden /> {free ? "Votre demande" : "Nouvelle rédaction"}
       </div>
       <Field>
         <FieldLabel htmlFor="copy-request" className="sr-only">{free ? "Votre demande" : "Précision (facultatif)"}</FieldLabel>
@@ -291,7 +291,7 @@ function GenerateCopy({ type, project }: { type: CopyTypeDefinition; project: Pr
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
         <CreditCost check={check} className="sm:w-auto" />
         <Button type="button" onClick={launch} disabled={!valid || !check.affordable || createJob.isPending}>
-          <Sparkles data-icon="inline-start" />
+          <Play data-icon="inline-start" />
           {createJob.isPending
             ? "Lancement…"
             : `Écrire ${count} variations${check.cost !== undefined ? ` · ${formatCredits(check.cost)}` : ""}`}

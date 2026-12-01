@@ -1,13 +1,13 @@
 import {
-  BookOpen,
   ChevronLeft,
   Clapperboard,
+  FileText,
   Folder,
   ImageIcon,
   LayoutList,
   type LucideIcon,
-  PenLine,
   Pencil,
+  PenLine,
   Radar,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -54,7 +54,7 @@ const MODULE_PAGES: ModulePage[] = [
     id: "ebook",
     to: "ebook",
     label: "Ebook",
-    icon: BookOpen,
+    icon: FileText,
     jobKind: "ebook_titles",
     countKinds: WRITE_KINDS,
     settingKey: "ebook",

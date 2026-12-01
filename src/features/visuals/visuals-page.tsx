@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Frame, ImagePlus, Images, Palette, Plus, Sparkles, TextCursorInput, X } from "lucide-react";
+import { Frame, ImagePlus, Images, Palette, Play, Plus, TextCursorInput, X } from "lucide-react";
 import { type ChangeEvent, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -296,7 +296,7 @@ function VisualsForm({ project, ebookTitle, onLaunched }: {
       <StickyActions>
         <CreditCost check={check} className="w-auto flex-1 sm:flex-none" />
         <Button type="submit" disabled={pending || !check.affordable}>
-          <Sparkles data-icon="inline-start" />
+          <Play data-icon="inline-start" />
           {pending
             ? "Lancement…"
             : `Générer ${VARIATIONS_PER_BATCH} visuels${check.cost !== undefined ? ` · ${formatCredits(check.cost)}` : ""}`}

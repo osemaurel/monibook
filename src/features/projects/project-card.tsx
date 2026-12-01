@@ -1,4 +1,4 @@
-import { CalendarDays, Coins, Languages, Sparkles } from "lucide-react";
+import { CalendarDays, Coins, Languages, Layers } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { formatFcfa } from "@/lib/format";
@@ -48,7 +48,7 @@ export function ProjectCard({ project }: { project: Project }) {
         {project.niche && <Chip className="flex-[0_1_auto]"><span className="truncate">{project.niche}</span></Chip>}
       </div>
       <div className="flex min-h-7 w-full items-center gap-2 rounded-lg border border-border/60 p-1">
-        <Kpi icon={Sparkles} label="Créations" value={String(done)} />
+        <Kpi icon={Layers} label="Créations" value={String(done)} />
         <span className="w-px shrink-0 self-stretch bg-border/60" />
         <Kpi
           icon={Coins}

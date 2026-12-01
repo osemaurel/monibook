@@ -1,4 +1,14 @@
-import { Bell, CircleAlert, Coins, KeyRound, type LucideIcon, MessageSquare, Sparkles, TriangleAlert, Wallet } from "lucide-react";
+import {
+  Bell,
+  CircleAlert,
+  CircleCheck,
+  Coins,
+  KeyRound,
+  type LucideIcon,
+  MessageSquare,
+  TriangleAlert,
+  Wallet,
+} from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -8,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { type Notification, useMarkAllRead, useNotifications } from "./api";
 
 const KIND_ICONS: Record<string, LucideIcon> = {
-  job_done: Sparkles,
+  job_done: CircleCheck,
   job_failed: TriangleAlert,
   payment: Wallet,
   credits: Coins,

@@ -1,10 +1,10 @@
-import { BookOpen, Clapperboard, Compass, ImageIcon, type LucideIcon, PenLine, ScanSearch } from "lucide-react";
+import { Clapperboard, Compass, FileText, ImageIcon, type LucideIcon, PenLine, ScanSearch } from "lucide-react";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/brand-mark";
 
 const FEATURES: { icon: LucideIcon; label: string; detail: string }[] = [
   { icon: Compass, label: "Niches", detail: "Choisies et mesurées" },
-  { icon: BookOpen, label: "Ebook", detail: "Complet, en PDF" },
+  { icon: FileText, label: "Ebook", detail: "Complet, en PDF" },
   { icon: ImageIcon, label: "Visuels", detail: "Par lots de 4" },
   { icon: Clapperboard, label: "Vidéos", detail: "Motion et présentateur" },
   { icon: PenLine, label: "Textes de vente", detail: "Plusieurs angles" },

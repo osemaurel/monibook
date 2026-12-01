@@ -1,4 +1,4 @@
-import { BookOpen, Lock, Plus, Trash2 } from "lucide-react";
+import { FileText, Lock, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
@@ -214,7 +214,7 @@ export function ScriptSection({ projectId, draft, onChange, dirty, error, saving
             : "Commencez l'ebook et validez son résumé, puis revenez ici."}
         </p>
         <Button variant="secondary" size="sm" className="self-start sm:self-center" asChild>
-          <Link to={`/projets/${projectId}/ebook`}><BookOpen data-icon="inline-start" /> Ouvrir l'ebook</Link>
+          <Link to={`/projets/${projectId}/ebook`}><FileText data-icon="inline-start" /> Ouvrir l'ebook</Link>
         </Button>
       </div>
     );

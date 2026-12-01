@@ -1,11 +1,11 @@
-import { BookOpen, ChevronRight, Clapperboard, Compass, Image, PenLine, Search } from "lucide-react";
+import { ChevronRight, Clapperboard, Compass, FileText, Image, PenLine, Search } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { type ModuleKey, useModuleSwitches, useOffers } from "@/features/settings/public-settings";
 import { formatCredits, formatFcfa } from "@/lib/format";
 import { PublicFooter, PublicHeader, usePageMeta } from "./public-layout";
 
-const FEATURES: { module: ModuleKey; icon: typeof BookOpen; title: string; text: string }[] = [
+const FEATURES: { module: ModuleKey; icon: typeof FileText; title: string; text: string }[] = [
   {
     module: "niches",
     icon: Compass,
@@ -14,7 +14,7 @@ const FEATURES: { module: ModuleKey; icon: typeof BookOpen; title: string; text:
   },
   {
     module: "ebook",
-    icon: BookOpen,
+    icon: FileText,
     title: "Votre ebook complet en PDF",
     text: "Titre, résumé, plan, chapitres rédigés, couverture et mise en page soignée. Vous relisez et modifiez chaque étape.",
   },
