@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type Ad, AD_COLUMNS, isDemoSource, toAd } from "@/features/market/ads";
-import type { Tables, TablesInsert } from "@/lib/database.types";
+import type { Json, Tables, TablesInsert } from "@/lib/database.types";
 import { queryKeys } from "@/lib/query-client";
 import { supabase } from "@/lib/supabase";
 
@@ -9,6 +9,14 @@ export interface ScoreReason {
   source: "ads" | "trends";
   points: number | null;
   text: string;
+}
+
+/** What the last collection measured, as figures for the niche screen. */
+export interface NicheSignals {
+  /** Null until a collection covered the niche's keywords in its market. */
+  ads: { totalAds: number; durableAds: number; advertisers: number; days: number } | null;
+  /** Null while the search trend is missing or too thin to read. */
+  trends: { average: number; changePct: number } | null;
 }
 
 export interface Niche {
@@ -31,10 +39,15 @@ export interface Niche {
   scoredAt: string | null;
   /** Measured on demonstration data: the score is labelled as such, never shown as a real one. */
   demo: boolean;
+  /** Only on the niche screen (NICHE_DETAIL_COLUMNS). */
+  signals?: NicheSignals;
 }
 
 export const NICHE_COLUMNS =
   "id, name, description, market, language, keywords, audience, angle, promise, price_min_fcfa, price_max_fcfa, published, score, score_reasons, missing_sources, scored_at, measured_source:trends_signal->>source";
+
+/** The niche screen also shows the measured figures behind the score. */
+export const NICHE_DETAIL_COLUMNS = `${NICHE_COLUMNS}, ads_signal, trends_signal`;
 
 type NicheRow = Pick<
   Tables<"niches">,
@@ -54,7 +67,28 @@ type NicheRow = Pick<
   | "score_reasons"
   | "missing_sources"
   | "scored_at"
-> & { measured_source?: string | null };
+> & { measured_source?: string | null; ads_signal?: Json | null; trends_signal?: Json | null };
+
+function toSignals(ads: Json | null | undefined, trends: Json | null | undefined): NicheSignals {
+  const record = (value: Json | null | undefined) =>
+    value && typeof value === "object" && !Array.isArray(value) ? value : null;
+  const num = (value: Json | undefined) => (typeof value === "number" && Number.isFinite(value) ? value : null);
+  const a = record(ads);
+  const t = record(trends);
+  return {
+    ads: a && a.measured === true
+      ? {
+        totalAds: num(a.total_ads) ?? 0,
+        durableAds: num(a.long_running_ads) ?? 0,
+        advertisers: num(a.long_running_advertisers) ?? 0,
+        days: num(a.long_running_days) ?? 0,
+      }
+      : null,
+    trends: t && t.status === "ok" && num(t.average) !== null && num(t.change_pct) !== null
+      ? { average: num(t.average)!, changePct: num(t.change_pct)! }
+      : null,
+  };
+}
 
 export function toNiche(row: NicheRow): Niche {
   const reasons = Array.isArray(row.score_reasons) ? (row.score_reasons as unknown as ScoreReason[]) : [];
@@ -77,6 +111,7 @@ export function toNiche(row: NicheRow): Niche {
     missing: row.missing_sources,
     scoredAt: row.scored_at,
     demo: isDemoSource(row.measured_source),
+    ...("ads_signal" in row || "trends_signal" in row ? { signals: toSignals(row.ads_signal, row.trends_signal) } : {}),
   };
 }
 
@@ -109,7 +144,7 @@ export function useNiche(nicheId: string | null | undefined) {
     queryKey: nicheKeys.one(nicheId ?? ""),
     enabled: !!nicheId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("niches").select(NICHE_COLUMNS).eq("id", nicheId!).maybeSingle();
+      const { data, error } = await supabase.from("niches").select(NICHE_DETAIL_COLUMNS).eq("id", nicheId!).maybeSingle();
       if (error) throw error;
       return data ? toNiche(data) : null;
     },

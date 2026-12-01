@@ -7,6 +7,16 @@ export const SOURCE_LABELS: Record<ScoreReason["source"], string> = {
   trends: "Tendances de recherche",
 };
 
+export type ScoreTone = "success" | "warning" | "destructive";
+
+/** How a score reads at a glance; the reasons below it say why. */
+export function scoreLevel(score: number): { label: string; tone: ScoreTone } {
+  if (score >= 75) return { label: "Fort potentiel", tone: "success" };
+  if (score >= 55) return { label: "Bon potentiel", tone: "success" };
+  if (score >= 35) return { label: "Potentiel moyen", tone: "warning" };
+  return { label: "Potentiel faible", tone: "destructive" };
+}
+
 /** The score, or « À analyser » while a source is missing: never a guessed number. */
 export function ScoreBadge({ niche, className }: { niche: Pick<Niche, "score" | "demo">; className?: string }) {
   if (niche.score === null) return <Badge variant="outline" className={className}>À analyser</Badge>;

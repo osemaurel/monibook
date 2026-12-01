@@ -1,4 +1,17 @@
-import { ChevronLeft, Compass, FolderPlus, Info, Megaphone, TrendingUp } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  Coins,
+  Compass,
+  Crosshair,
+  FolderPlus,
+  Info,
+  Megaphone,
+  type LucideIcon,
+  Quote,
+  Search,
+  Users,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -8,22 +21,23 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AdCard } from "@/features/market/ad-card";
 import { isDemoSource, useCurrentAdSource } from "@/features/market/ads";
 import { inMarket, marketName } from "@/features/market/markets";
-import { formatFcfaRange } from "@/lib/format";
+import { formatFcfaRange, formatInteger } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { type Niche, useCreateProjectFromNiche, useNiche, useNicheAds } from "./api";
-import { SOURCE_LABELS } from "./score";
+import { type Niche, type ScoreReason, useCreateProjectFromNiche, useNiche, useNicheAds } from "./api";
+import { scoreLevel, type ScoreTone, SOURCE_LABELS } from "./score";
 
-function MetaItem({ label, value }: { label: string; value: string | null }) {
-  if (!value) return null;
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-caption text-muted-foreground">{label}</dt>
-      <dd className="text-body">{value}</dd>
-    </div>
-  );
-}
+const TONE_BAR: Record<ScoreTone, string> = {
+  success: "bg-success",
+  warning: "bg-warning",
+  destructive: "bg-destructive",
+};
+const TONE_PILL: Record<ScoreTone, string> = {
+  success: "bg-success-background text-success",
+  warning: "bg-warning-background text-warning",
+  destructive: "bg-destructive/10 text-destructive",
+};
 
-function Panel({ icon: Icon, title, children, aside }: { icon: typeof Compass; title: string; children: ReactNode; aside?: ReactNode }) {
+function Panel({ icon: Icon, title, children, aside }: { icon: LucideIcon; title: string; children: ReactNode; aside?: ReactNode }) {
   return (
     <section className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
       <header className="flex min-h-7 items-center gap-2">
@@ -32,6 +46,172 @@ function Panel({ icon: Icon, title, children, aside }: { icon: typeof Compass; t
         {aside && <span className="ml-auto">{aside}</span>}
       </header>
       {children}
+    </section>
+  );
+}
+
+function Meter({ value, max, className }: { value: number; max: number; className?: string }) {
+  return (
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
+      <div className={cn("h-full rounded-full", className)} style={{ width: `${Math.max(0, Math.min(1, value / max)) * 100}%` }} />
+    </div>
+  );
+}
+
+/** One source of the score, as a figure: what it measured and the points it brings out of 50. */
+function SourceTile({ icon: Icon, label, reason, figure, figureClass, caption, footnote }: {
+  icon: LucideIcon;
+  label: string;
+  reason: ScoreReason | undefined;
+  figure: string | null;
+  figureClass?: string;
+  caption: string;
+  footnote?: string;
+}) {
+  const points = reason?.points ?? null;
+  return (
+    <div className="flex min-w-0 flex-col gap-2.5 rounded-xl border bg-card p-3">
+      <div className="flex items-center gap-2">
+        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
+          <Icon className="size-3.5" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1 truncate text-body font-medium">{label}</span>
+      </div>
+      <div className="flex min-w-0 flex-col">
+        <span className={cn("text-stat leading-tight font-semibold tabular-nums", figure === null && "text-muted-foreground", figureClass)}>
+          {figure ?? "—"}
+        </span>
+        <span className="text-caption text-muted-foreground">{caption}</span>
+      </div>
+      <div className="flex items-center gap-2" title="Points apportés au score, sur 50">
+        <Meter value={points ?? 0} max={50} className="bg-brand-solid" />
+        <span className={cn("shrink-0 text-caption tabular-nums", points === null ? "text-muted-foreground" : "font-medium")}>
+          {points === null ? "À analyser" : `${points}/50`}
+        </span>
+      </div>
+      {footnote && <span className="text-caption text-muted-foreground">{footnote}</span>}
+    </div>
+  );
+}
+
+/** The score at a glance: the number, what it means, then each source as a figure. The sentences stay one click away. */
+function ScoreOverview({ niche }: { niche: Niche }) {
+  const level = niche.score === null ? null : scoreLevel(niche.score);
+  const reason = (source: ScoreReason["source"]) => niche.reasons.find((r) => r.source === source);
+  const ads = niche.signals?.ads ?? null;
+  const trends = niche.signals?.trends ?? null;
+  const change = trends?.changePct ?? null;
+
+  return (
+    <section className="flex flex-col gap-4 rounded-card border bg-card p-4" aria-label="Score de la niche">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,240px)_minmax(0,1fr)] lg:items-stretch">
+        <div className="flex flex-col justify-between gap-3 rounded-xl bg-muted/60 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-body text-muted-foreground">Score</span>
+            {niche.demo && (
+              <span
+                className="inline-flex h-6 items-center rounded-lg border bg-card px-2 text-caption text-muted-foreground"
+                title="Calculé sur des données d'exemple, pas sur un vrai marché."
+              >
+                Démonstration
+              </span>
+            )}
+          </div>
+          <div className="flex items-end gap-1.5">
+            <span className="text-[44px] leading-none font-semibold tracking-tight tabular-nums">
+              {niche.score === null ? "—" : niche.score}
+            </span>
+            <span className="pb-1 text-body text-muted-foreground">/100</span>
+          </div>
+          {level ? (
+            <div className="flex flex-col gap-2">
+              <span className={cn("inline-flex h-7 w-max items-center gap-1.5 rounded-lg px-2.5 text-caption font-semibold", TONE_PILL[level.tone])}>
+                <span className={cn("size-1.5 rounded-full", TONE_BAR[level.tone])} aria-hidden />
+                {level.label}
+              </span>
+              <Meter value={niche.score ?? 0} max={100} className={TONE_BAR[level.tone]} />
+            </div>
+          ) : (
+            <p className="text-caption text-muted-foreground">À analyser : le score apparaîtra après la prochaine collecte.</p>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <SourceTile
+            icon={Megaphone}
+            label="Publicités"
+            reason={reason("ads")}
+            figure={ads ? formatInteger(ads.advertisers) : null}
+            caption={ads ? `annonceur${ads.advertisers > 1 ? "s" : ""} en pub depuis ${ads.days} j ou plus` : "pas encore collectées"}
+            footnote={ads ? `${formatInteger(ads.durableAds)} publicités durables sur ${formatInteger(ads.totalAds)}` : undefined}
+          />
+          <SourceTile
+            icon={Search}
+            label="Recherches"
+            reason={reason("trends")}
+            figure={change === null ? null : `${change > 0 ? "+" : change < 0 ? "−" : ""}${Math.abs(change)} %`}
+            figureClass={change === null ? undefined : change <= -10 ? "text-destructive" : change >= 10 ? "text-success" : undefined}
+            caption={trends ? "d'intérêt sur 12 mois" : "pas encore mesurées"}
+            footnote={trends ? `Niveau moyen ${trends.average}/100` : undefined}
+          />
+        </div>
+      </div>
+
+      {niche.reasons.length > 0 && (
+        <details className="group rounded-xl border">
+          <summary className="flex h-10 cursor-pointer list-none items-center gap-2 px-3 text-body text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+            <Info className="size-4" aria-hidden />
+            Comment ce score est calculé
+            <ChevronDown className="ml-auto size-4 transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <ul className="flex flex-col gap-2 border-t px-3 py-3">
+            {niche.reasons.map((r) => (
+              <li key={r.source} className="flex flex-col gap-0.5">
+                <span className="text-caption font-medium">{SOURCE_LABELS[r.source]}</span>
+                <span className="text-caption text-muted-foreground">{r.text}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
+  );
+}
+
+function ProfileItem({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string | null }) {
+  if (!value) return null;
+  return (
+    <div className="flex min-w-0 items-start gap-2.5">
+      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
+        <Icon className="size-4" aria-hidden />
+      </span>
+      <div className="flex min-w-0 flex-col">
+        <dt className="text-caption text-muted-foreground">{label}</dt>
+        <dd className="text-body font-medium">{value}</dd>
+      </div>
+    </div>
+  );
+}
+
+/** Who it is for and what it promises, then the keywords it is measured on. */
+function NicheProfile({ niche }: { niche: Niche }) {
+  return (
+    <section className="flex flex-col gap-4 rounded-card border bg-card p-4" aria-label="Profil de la niche">
+      {niche.description && <p className="text-body">{niche.description}</p>}
+      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <ProfileItem icon={Users} label="Public visé" value={niche.audience} />
+        <ProfileItem icon={Crosshair} label="Angle" value={niche.angle} />
+        <ProfileItem icon={Quote} label="Promesse" value={niche.promise} />
+        <ProfileItem icon={Coins} label="Prix constaté" value={formatFcfaRange(niche.priceMin, niche.priceMax)} />
+      </dl>
+      {niche.keywords.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 border-t pt-3">
+          <span className="mr-1 text-caption text-muted-foreground">Mots-clés suivis {inMarket(niche.market)}</span>
+          {niche.keywords.map((k) => (
+            <span key={k} className="inline-flex h-6 items-center rounded-full border bg-card px-2.5 text-caption">{k}</span>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
@@ -105,7 +285,7 @@ export function NichePage() {
         <Link to="/niches" className="-ml-1 grid size-8 shrink-0 place-items-center rounded-full hover:bg-ghost-hover" aria-label="Niches">
           <ChevronLeft className="size-4" />
         </Link>
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg border bg-card">
+        <span className="hidden size-11 shrink-0 place-items-center rounded-lg border bg-card sm:grid">
           <Compass className="size-5 text-muted-foreground" aria-hidden />
         </span>
         <span className="grid min-w-0">
@@ -114,58 +294,9 @@ export function NichePage() {
         </span>
       </PageHeaderBar>
 
-      <div className="flex flex-col gap-5 px-4 pt-2 pb-6 md:px-6">
-        {(n.demo || n.score === null) && (
-          <div className="flex items-center gap-2.5 rounded-lg border bg-muted/50 px-4 py-2.5">
-            <Info className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-            <p className="text-body text-muted-foreground">
-              {n.score === null
-                ? "À analyser : cette niche n'a pas encore été mesurée. Son score apparaîtra, avec ses raisons, après la prochaine collecte."
-                : "Démonstration : ce score est calculé sur des données d'exemple, pas sur un vrai marché."}
-            </p>
-          </div>
-        )}
-
-        {n.description && <p className="max-w-3xl text-body">{n.description}</p>}
-
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-4 lg:grid-cols-4">
-          <MetaItem label="Public visé" value={n.audience} />
-          <MetaItem label="Angle" value={n.angle} />
-          <MetaItem label="Promesse" value={n.promise} />
-          <MetaItem label="Prix constaté" value={formatFcfaRange(n.priceMin, n.priceMax)} />
-        </dl>
-
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <Panel icon={TrendingUp} title="Pourquoi ce score">
-            <div className="flex items-end gap-3">
-              <span className="text-stat font-semibold tabular-nums">{n.score === null ? "—" : n.score}</span>
-              <span className="pb-1 text-caption text-muted-foreground">/100</span>
-            </div>
-            <ul className="flex flex-col gap-2">
-              {n.reasons.map((r) => (
-                <li key={r.source} className="flex flex-col gap-1 rounded-lg border p-3">
-                  <span className="flex items-center justify-between gap-2 text-body">
-                    <span className="font-medium">{SOURCE_LABELS[r.source]}</span>
-                    <span className={cn("text-caption tabular-nums", r.points === null && "text-muted-foreground")}>
-                      {r.points === null ? "À analyser" : `${r.points}/50`}
-                    </span>
-                  </span>
-                  <span className="text-caption text-muted-foreground">{r.text}</span>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-          <Panel icon={Megaphone} title="Mots-clés suivis">
-            <div className="flex flex-wrap gap-1.5">
-              {n.keywords.map((k) => (
-                <span key={k} className="inline-flex h-6 items-center rounded-full border bg-card px-2.5 text-caption">{k}</span>
-              ))}
-            </div>
-            <p className="text-caption text-muted-foreground">
-              Les publicités et les tendances sont mesurées sur ces mots-clés, {inMarket(n.market)}.
-            </p>
-          </Panel>
-        </div>
+      <div className="flex flex-col gap-4 px-4 pt-2 pb-6 md:px-6">
+        <ScoreOverview niche={n} />
+        <NicheProfile niche={n} />
 
         <Panel icon={Megaphone} title="Les publicités qui durent le plus">
           <p className="-mt-1 text-caption text-muted-foreground">
