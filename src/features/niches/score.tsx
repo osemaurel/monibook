@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { Niche, ScoreReason } from "./api";
 
-const SOURCE_LABELS: Record<ScoreReason["source"], string> = {
+export const SOURCE_LABELS: Record<ScoreReason["source"], string> = {
   ads: "Publicités du marché",
   trends: "Tendances de recherche",
 };

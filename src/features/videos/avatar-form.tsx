@@ -231,7 +231,7 @@ export function AvatarForm({ projectId, language, catalog, avatars, clones, scri
         Un présentateur lit la voix off de votre script, face caméra. Les textes à l'écran ne sont pas utilisés.
       </p>
       {simulated && (
-        <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+        <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
           Démonstration : le service de présentateurs n'est pas encore activé. Les présentateurs et les voix proposés
           sont des exemples et la vidéo obtenue est une courte vidéo de test.
         </p>

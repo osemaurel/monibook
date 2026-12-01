@@ -34,11 +34,11 @@ function List({ items }: { items: string[] }) {
 export function AnalysisCard({ analysis, open = false }: { analysis: Analysis; open?: boolean }) {
   const { report } = analysis;
   return (
-    <details open={open} className="group rounded-xl border">
+    <details open={open} className="group rounded-card border">
       <summary className="flex cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
         <Creative analysis={analysis} className="size-14 shrink-0 overflow-hidden rounded-md border bg-muted" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <p className="truncate text-sm font-medium">{analysis.advertiser ?? "Publicité analysée"}</p>
+          <p className="truncate text-body font-semibold">{analysis.advertiser ?? "Publicité analysée"}</p>
           <p className="text-xs text-muted-foreground">
             {SOURCE_LABELS[analysis.sourceKind]} · {formatDateTime(analysis.createdAt)}
           </p>
@@ -46,8 +46,8 @@ export function AnalysisCard({ analysis, open = false }: { analysis: Analysis; o
         <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
       </summary>
 
-      <div className="flex flex-col gap-4 border-t p-3 text-sm">
-        <div className="flex flex-col gap-1 rounded-lg bg-muted/60 p-3 text-xs">
+      <div className="flex flex-col gap-4 border-t p-3 text-body">
+        <div className="flex flex-col gap-1 rounded-lg bg-muted p-3 text-xs">
           <p>{deliveryPeriod(analysis)}</p>
           <p className="text-muted-foreground">{deliveryStatus(analysis)}</p>
           {analysis.sourceUrl && (
@@ -64,24 +64,24 @@ export function AnalysisCard({ analysis, open = false }: { analysis: Analysis; o
 
         {REPORT_TEXT_SECTIONS.map(({ key, label }) => (
           <section key={key} className="flex flex-col gap-1">
-            <h4 className="font-medium">{label}</h4>
+            <h4 className="section-label">{label}</h4>
             <p className="text-muted-foreground">{report[key]}</p>
           </section>
         ))}
         <div className="grid gap-4 sm:grid-cols-2">
           {REPORT_LIST_SECTIONS.map(({ key, label }) => (
             <section key={key} className="flex flex-col gap-1">
-              <h4 className="font-medium">{label}</h4>
+              <h4 className="section-label">{label}</h4>
               <div className="text-muted-foreground"><List items={report[key]} /></div>
             </section>
           ))}
         </div>
         <section className="flex flex-col gap-1">
-          <h4 className="font-medium">Vous positionner face à cet annonceur</h4>
+          <h4 className="section-label">Vous positionner face à cet annonceur</h4>
           <p className="text-muted-foreground">{report.positioning}</p>
         </section>
         <section className="flex flex-col gap-1">
-          <h4 className="font-medium">Angles non exploités</h4>
+          <h4 className="section-label">Angles non exploités</h4>
           <div className="text-muted-foreground"><List items={report.untapped_angles} /></div>
         </section>
         {report.profitability_hypothesis && (

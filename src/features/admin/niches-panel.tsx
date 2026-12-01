@@ -152,7 +152,7 @@ function NicheItem({ niche, onEdit }: { niche: Niche; onEdit(): void }) {
   const remove = useDeleteNiche();
   const price = formatFcfaRange(niche.priceMin, niche.priceMax);
   return (
-    <li className="flex flex-col gap-3 rounded-xl border p-4">
+    <li className="flex flex-col gap-3 rounded-card border bg-card p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -212,7 +212,7 @@ export function NichesPanel() {
 
   if (editing) {
     return (
-      <section className="flex flex-col gap-4 rounded-xl border p-4">
+      <section className="flex flex-col gap-4 rounded-card border bg-card p-3">
         <h3 className="font-medium">{current ? `Modifier « ${current.name} »` : "Nouvelle niche"}</h3>
         <NicheForm key={editing} niche={current} onDone={() => setEditing(null)} />
       </section>

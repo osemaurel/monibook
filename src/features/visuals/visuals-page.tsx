@@ -318,7 +318,7 @@ export function VisualsPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-semibold">Visuels publicitaires</h1>
+        <h1 className="text-stat font-semibold">Visuels publicitaires</h1>
         <p className="text-sm text-muted-foreground">
           Chaque lot donne {VARIATIONS_PER_BATCH} visuels aux concepts différents : produit en vedette, bénéfices,
           promesse et offre.
@@ -329,9 +329,9 @@ export function VisualsPage() {
         ? <Skeleton className="h-64 w-full" />
         : open
         ? (
-          <section className="flex flex-col gap-4 rounded-xl border p-4">
+          <section className="flex flex-col gap-4 rounded-card border bg-card p-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-medium">Nouveau lot</h2>
+              <h2 className="text-lead font-medium">Nouveau lot</h2>
               {(batches.data?.length ?? 0) > 0 && (
                 <Button type="button" variant="ghost" size="sm" onClick={() => setFormOpen(false)}>Fermer</Button>
               )}
@@ -347,7 +347,7 @@ export function VisualsPage() {
 
       {(batches.data?.length ?? 0) > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-medium">Vos lots</h2>
+          <h2 className="text-lead font-medium">Vos lots</h2>
           {batches.data!.map((batch) => <VisualBatchCard key={batch.job.id} batch={batch} />)}
         </section>
       )}

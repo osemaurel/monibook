@@ -65,6 +65,7 @@ export function SignupPage() {
   return (
     <AuthLayout
       title="Créer un compte"
+      panelTitle="Votre produit digital, de l'idée à la vente."
       description="Créez votre compte Monibook pour lancer vos projets."
       footer={<>Vous avez déjà un compte ? <Link to="/connexion" className={linkClass}>Se connecter</Link></>}
     >

@@ -17,7 +17,7 @@ export function AccessIncludes({ offers }: { offers: Offers }) {
     <ul className="flex flex-col gap-1.5 text-sm">
       {items.map((item) => (
         <li key={item} className="flex items-start gap-2">
-          <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden />
+          <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
           {item}
         </li>
       ))}

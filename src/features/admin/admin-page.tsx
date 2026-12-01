@@ -51,7 +51,7 @@ function AdminScreens() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-semibold">Administration</h1>
+        <h1 className="text-stat font-semibold">Administration</h1>
         <p className="text-sm text-muted-foreground">
           Supervision, membres, support, offres, services, veille concurrentielle et niches. Chaque modification est
           journalisée.

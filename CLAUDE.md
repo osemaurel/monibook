@@ -85,6 +85,11 @@ Ces règles ne se négocient pas. Un code qui en viole une est un bug.
   recherche décorative, pas de « bientôt disponible ». Ce qui n'est pas
   prêt n'apparaît pas.
 
+- Design : copie de l'interface de référence décrite dans `docs/reference-design.md` (structure,
+  composants, tailles) ; seules les couleurs sont les nôtres. Réutiliser les composants et l'échelle
+  (`text-body`, `h-control-md`, `rounded-card`…) plutôt qu'inventer un style. `cn` vient de
+  `@/lib/utils`.
+
 ## 4. Conventions
 
 - Migrations SQL versionnées dans `supabase/migrations`.

@@ -1,132 +1,48 @@
 # Référence de design
 
-Relevé fait le 1er décembre 2026 sur l'application TrendTrack (compte de
-démonstration), qui sert d'inspiration pour l'interface de Monibook. On reprend
-la structure et le niveau de finition, pas l'identité : ni logo, ni nom, ni
-couleur de marque à l'identique.
+L'interface de Monibook reprend celle de TrendTrack, relevée le 1er décembre 2026 sur un compte d'essai :
+disposition, menus adaptés à nos écrans, composants, tailles, police, style des icônes. Seules les
+couleurs changent : bleu électrique, gris bleutés et bleu nuit (palette Appxo). Nom, logo et illustrations
+restent les nôtres.
 
-TrendTrack est construit comme Monibook (Tailwind v4, jetons à la shadcn) :
-l'adaptation passe surtout par nos jetons et quelques composants.
+## Réglages (src/index.css)
 
-## 1. Jetons relevés
+- Police : Inter. Échelle : `text-micro` 11 px, `text-caption` 12 px, `text-body` 13 px (texte courant,
+  aussi `text-sm`), `text-lead` 14 px, `text-lg` 16 px, `text-title` 20 px, `text-stat` 24 px.
+- Hauteurs des contrôles : `h-control-xs` 26 px, `-sm` 28 px, `-md` 32 px, `-lg` 36 px.
+- Arrondis : 8 px (`rounded-lg`) pour les éléments, 12 px (`rounded-xl`) pour barres de filtres, tableaux
+  et menus, 16 px (`rounded-card`) pour cartes et panneaux. Boutons, champs, puces de filtre : pilule.
+- Ombres : `shadow-affordance-raised` (bouton secondaire), `shadow-affordance-bordered` (carte, champ),
+  `shadow-raised` (onglet actif, menus).
+- Couleurs : marque `#0A6EFF` (`bg-brand-solid`, texte bleu `text-brand-ink`), cadre et rail `#030828`
+  (`bg-surface-dark`), fond gris `#F5F5F5` (`bg-canvas`), gris bleutés pour `muted` et les bordures.
+- `cn` (src/lib/utils.ts) connaît cette échelle : sans lui, `text-caption` et une couleur de texte
+  s'annuleraient.
 
-| Rôle | Clair | Sombre |
-| --- | --- | --- |
-| Fond de page (« canvas ») | `#f7f7f5` (blanc cassé chaud) | `oklch(10.5% 0 0)` |
-| Surface (carte, panneau) | blanc | `oklch(20.5% 0 0)` / `#161616` |
-| Texte | `oklch(14.5% 0 0)` | `oklch(98.5% 0 0)` |
-| Texte secondaire | `oklch(50% 0 0)` | `oklch(70.8% 0 0)` |
-| Bordure | `oklch(92.2% 0 0)` | blanc 10 % |
-| Barre latérale (rail) | `#161616` dans les deux thèmes | |
-| Couleur de marque | vert citron `#bffd04`, texte noir dessus | idem |
-| Marque « encre » (bouton plein en clair) | vert foncé `oklch(53.2% .157 136)`, texte blanc | = couleur de marque |
-| Succès / alerte / info | `#16a34a` / `#d97706` / `#378add`, avec fonds pâles | |
+## Structure
 
-Point à retenir : la couleur de marque change de rôle selon le thème. En
-sombre, bouton citron et texte noir ; en clair, bouton vert foncé et texte
-blanc, pour garder le contraste.
+- Rail sombre de 80 px : Accueil, Niches, Projets, Crédits, Aide ; en bas notifications, thème, compte
+  (menu sombre : solde, thème, achat de crédits si le paiement est ouvert, administration, aide,
+  déconnexion).
+- Contenu dans un panneau blanc arrondi. Les écrans qui ont leur barre d'en-tête et leur panneau latéral
+  (`handle: { bare: true }`) : liste des projets (modèle « Dossiers »), projet (modèle « fiche
+  boutique »), niches (modèle « Explorateur »). Panneau latéral : `SecondaryPanel`.
+- Téléphone : barre du haut (compte, notifications, aide), barre du bas, pages dans un panneau blanc
+  sur fond gris ; l'accueil reste sur le fond gris (`canvas`).
 
-- Police : Inter (variable), chiffres en Geist Mono par endroits.
-- Tailles : 11 px (étiquettes du rail, titres de section en capitales,
-  espacement 0,08 em, graisse 600), 12 px (boutons, libellés), 13 px (texte
-  courant, navigation), 16 px graisse 600 (chiffres clés), 24 à 30 px (titres
-  de page).
-- Arrondis : 16 px pour les cartes et panneaux, 8 px pour les éléments de
-  liste et les bandeaux, pilule complète pour boutons, filtres et puces.
-- Ombres très légères (`0 1px 2px #0000000f`). La séparation se fait surtout
-  par une bordure de 1 px et par le contraste entre la page et la carte.
+## Correspondances
 
-## 2. Structure de l'écran (bureau)
-
-1. **Rail sombre** à gauche, 80 px : icône et libellé de 11 px dessous. L'entrée
-   active est sur un fond légèrement plus clair, l'icône en couleur de marque.
-   En bas : notifications (pastille de compteur), thème clair/sombre, avatar.
-2. **Panneau secondaire** (232 px, arrondi 16 px) quand une section a des
-   sous-pages, par exemple une boutique : retour, sous-pages, groupes titrés en
-   petites capitales, compteur aligné à droite de chaque entrée.
-3. **Contenu** dans un grand panneau arrondi (16 px) qui « flotte » sur le
-   fond, avec une marge de 8 px tout autour.
-4. **En-tête de contenu** : identité de l'objet (vignette, nom, lien) à gauche,
-   actions en pilules à droite (copier le lien, idées).
-
-## 3. Composants
-
-- **Onglets segmentés** : fond gris, onglet actif en pastille blanche avec une
-  ombre légère. Une icône précède chaque libellé. Les onglets verrouillés
-  affichent un cadenas.
-- **Sous-onglets soulignés** pour le second niveau (Insights, Bibliothèque,
-  Classement…).
-- **Boutons** : 28 à 32 px de haut, pilule, 12 px. Action principale en couleur
-  de marque ; secondaire en contour ; « Voir tout » en petite pilule de marque
-  à côté du titre de la carte.
-- **Sélecteurs** (période, fréquence) : pilules contour avec chevron.
-- **Puces** (niche, pays, plateforme) : pilule contour, icône et texte, puis
-  « +2 » quand il y en a trop.
-- **Cartes d'indicateurs** : titre de carte en 13 px gris avec icône. Les
-  indicateurs servent d'onglets (pastille de couleur, libellé, chiffre en gras,
-  variation en vert ou rouge) et pilotent le graphique dessous.
-- **Graphiques** : courbe avec aire en dégradé, étiquettes de valeur sur les
-  points, une couleur par mesure (vert trafic, bleu dépenses, violet
-  publicités). Mini-courbes (sparklines) dans les lignes de tableau.
-- **Classements** : médailles or, argent, bronze, puis neutre (1, 2, 3, 4…) sur
-  les cartes.
-- **Listes en barres** : chaque ligne porte une barre de fond proportionnelle
-  à sa part (pages de destination, pays ciblés).
-- **Anneau de répartition** avec légende à pastilles (formats).
-- **Bandeau d'information** : fond gris pâle, icône « i », texte 13 px, action
-  en pilule à droite.
-- **État vide** : illustration simple en gris avec un accent de marque, titre,
-  une phrase, un bouton.
-- **Fil d'activité** : séparateur de date centré, ligne verticale, icône du
-  type d'événement, cartes avec vignette, titre, date, métadonnées et bouton
-  « Ouvrir ».
-
-## 4. Écrans marquants
-
-- **Accueil** : logo centré, salutation avec le prénom, grande barre de
-  recherche, accès à l'historique, puis une rangée de cartes (nouveautés,
-  activité récente, dossiers) qui défile horizontalement.
-- **Explorateur** : onglets segmentés centrés (Boutiques, Produits,
-  Publicités…), recherche, tableau dense à grandes lignes (vignette, puces,
-  3 images produits, chiffres avec sous-valeur, mini-courbes, dernières
-  créatives).
-- **Fiche boutique** : bandeau d'identité (niches, réseaux, note, pixels), deux
-  grandes cartes graphiques côte à côte, carrousels « Produits » et
-  « Gagnantes » avec flèches, liste d'applications.
-- **Détail d'une publicité** : fenêtre en deux volets. À gauche, l'aperçu de la
-  publicité sur fond gris, avec une barre d'outils sombre flottante (copier,
-  télécharger, enregistrer, précédente, suivante). À droite, des onglets (Détails,
-  Boutique, Autres publicités, Texte, Dossiers) et des sections en cartes
-  (rang, courbe, couples libellé/valeur avec icônes).
-- **Texte d'une publicité** : blocs titrés en petites capitales (TEXTE
-  PRINCIPAL, TITRE), avec un bouton copier par bloc.
-- **Dossiers** : panneau gauche (filtre, « Nouveau dossier » pleine largeur,
-  arborescence, filtre Tous / Privés / Équipe), filtres en pilules à menus,
-  tri, état vide.
-
-## 5. Mobile (375 px)
-
-- Plus de rail : une barre du haut avec l'avatar à gauche (il ouvre le menu),
-  les notifications et l'aide à droite.
-- Les onglets deviennent des icônes : seul l'onglet actif garde son libellé.
-- Chaque ligne de tableau devient une carte : puces en haut, trois chiffres
-  dans un bloc découpé en trois, image, nom et actions en bas.
-- Cartes pleine largeur, empilées.
-
-## 6. Correspondances pour Monibook
-
-| TrendTrack | Monibook |
+| Référence | Monibook |
 | --- | --- |
-| Rail : Accueil, Explorateur, Brandtracker, Dossiers | Rail : Tableau de bord, Projets, Niches, Concurrence, Support (et Admin pour les admins) |
-| Panneau secondaire de la fiche boutique | Panneau d'un projet : Vue d'ensemble, Ebook, Visuels, Vidéos, Textes, Concurrence |
-| Cartes indicateurs et courbe | Vue d'ensemble du projet, crédits, supervision admin |
-| Tableau de l'explorateur | Niches (score, raisons, tendances) et bibliothèque publicitaire |
-| Fenêtre de détail d'une publicité | Analyse d'une publicité, détail d'un visuel ou d'une vidéo |
-| Blocs de texte avec copier | Textes de vente (variations, texte choisi) |
-| Fil d'activité | Historique des générations et notifications |
-| Médailles de classement | Niches les mieux notées, concepts de visuels |
-| Bandeau d'information | « Démonstration », coût en crédits avant une action |
+| Accueil (bienvenue, recherche, cartes) | Accueil : recherche de projets et de niches, cartes Projets, Activité, Niches, Crédits |
+| Dossiers | Projets |
+| Fiche boutique (panneau, en-tête, bandeau, cartes) | Projet : modules, compteurs de créations |
+| Explorateur (tableau dense) | Niches |
+| Bibliothèque de publicités | Cartes de publicité (niche, concurrence) |
+| Onglet « Ad copy » | Textes de vente : blocs titrés en petites capitales, bouton copier |
+| Fil d'activité | Notifications |
+| Page de connexion | Connexion, inscription, mot de passe |
 
-À garder de nos règles : tout en français et au vouvoiement, coût affiché avant
-chaque génération, pas d'onglet verrouillé ou décoratif (ce qui n'est pas
-disponible n'apparaît pas), images légères pour les connexions lentes.
+Nos règles restent prioritaires : français et vouvoiement, coût affiché avant chaque génération, rien de
+verrouillé ni de décoratif (la recherche de l'accueil fonctionne, les onglets inutilisables
+n'apparaissent pas).

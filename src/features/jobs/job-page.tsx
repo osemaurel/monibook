@@ -14,7 +14,7 @@ export function JobPage() {
       {job.isSuccess && !job.data && <p className="text-sm text-muted-foreground">Cette génération est introuvable.</p>}
       {job.data && (
         <>
-          <h1 className="text-xl font-semibold">Génération du {formatDateTime(job.data.created_at)}</h1>
+          <h1 className="text-stat font-semibold">Génération du {formatDateTime(job.data.created_at)}</h1>
           <JobProgress job={job.data} />
           <JobOutput job={job.data} />
         </>

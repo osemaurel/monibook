@@ -86,10 +86,10 @@ export function SupportPage() {
   const tickets = useMyTickets();
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Aide et support</h1>
+      <h1 className="text-stat font-semibold">Aide et support</h1>
       <NewTicketForm />
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium">Vos demandes</h2>
+        <h2 className="text-lead font-medium">Vos demandes</h2>
         {tickets.isPending && <Skeleton className="h-24 w-full" />}
         {tickets.isError && <p className="text-sm text-destructive">Vos demandes n'ont pas pu être chargées.</p>}
         {tickets.data?.length === 0 && <p className="text-sm text-muted-foreground">Aucune demande pour le moment.</p>}

@@ -1,4 +1,4 @@
-import { ImagePlus, Link2, X } from "lucide-react";
+import { FileText, ImagePlus, Link2, Megaphone, ScanSearch, X } from "lucide-react";
 import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -211,16 +211,19 @@ function NicheAdsToAnalyse({ project, nicheId }: { project: Project; nicheId: st
   return (
     <section className="flex flex-col gap-3">
       <div>
-        <h2 className="font-medium">Les publicités qui durent dans votre niche</h2>
+        <h2 className="flex items-center gap-2 text-body text-muted-foreground">
+          <Megaphone className="size-4" aria-hidden /> Les publicités qui durent dans votre niche
+        </h2>
         <p className="text-xs text-muted-foreground">
           {niche.data.name} · durée comptée de la première à la dernière diffusion connue.
         </p>
       </div>
       {isDemoSource(source.data) && (
-        <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+        <p className="rounded-lg border bg-muted/50 px-4 py-2.5 text-body text-muted-foreground">
           Démonstration : ces publicités servent d'exemple et ne proviennent pas d'un vrai marché.
         </p>
       )}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {ads.data.map((ad) => (
         <AdCard
           key={ad.id}
@@ -238,6 +241,7 @@ function NicheAdsToAnalyse({ project, nicheId }: { project: Project; nicheId: st
           }
         />
       ))}
+      </div>
     </section>
   );
 }
@@ -257,15 +261,17 @@ export function CompetitionPage() {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-semibold">Concurrence</h1>
+        <h1 className="text-stat font-semibold">Concurrence</h1>
         <p className="text-sm text-muted-foreground">
           Collez le lien d'une publicité ou déposez sa capture : la créative et son texte sont analysés face à votre
           projet. Aucune dépense ni aucun résultat de l'annonceur n'est inventé.
         </p>
       </div>
 
-      <section className="flex flex-col gap-4 rounded-xl border p-4">
-        <h2 className="font-medium">Analyser une publicité</h2>
+      <section className="flex flex-col gap-4 rounded-card border bg-card p-3">
+        <h2 className="flex items-center gap-2 text-body text-muted-foreground">
+          <ScanSearch className="size-4" aria-hidden /> Analyser une publicité
+        </h2>
         <AnalysisForm project={project} />
       </section>
 
@@ -276,7 +282,9 @@ export function CompetitionPage() {
       {analyses.isError && <p className="text-sm text-destructive">Vos analyses n'ont pas pu être chargées.</p>}
       {(analyses.data?.length ?? 0) > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-medium">Vos analyses</h2>
+          <h2 className="flex items-center gap-2 text-body text-muted-foreground">
+            <FileText className="size-4" aria-hidden /> Vos analyses
+          </h2>
           {analyses.data!.map((analysis, index) => <AnalysisCard key={analysis.id} analysis={analysis} open={index === 0} />)}
         </section>
       )}

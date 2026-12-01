@@ -1,14 +1,14 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { Coins, History } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { jobKindLabel } from "@/features/jobs/job-kinds";
 import { usePaymentAvailability } from "@/features/payments/api";
 import { PackOffers } from "@/features/payments/offers";
 import { useOffers } from "@/features/settings/public-settings";
 import type { Enums } from "@/lib/database.types";
-import { formatCredits, formatDateTime } from "@/lib/format";
+import { formatCredits, formatDateTime, formatInteger } from "@/lib/format";
 import { queryKeys } from "@/lib/query-client";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
@@ -39,7 +39,7 @@ function Recharge() {
   if (!offers.data || offers.data.packs.length === 0 || payment.data !== true) return null;
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-medium">Recharger votre solde</h2>
+      <h2 className="text-lead font-semibold">Recharger votre solde</h2>
       <PackOffers offers={offers.data} />
       <p className="text-xs text-muted-foreground">
         Les crédits sont ajoutés dès que l'opérateur confirme le paiement, même si vous fermez la page. En payant, vous
@@ -75,83 +75,112 @@ export function CreditHistoryPage() {
   const rows = history.data?.pages.flat() ?? [];
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Crédits</h1>
+    <div className="flex flex-col gap-5">
+      <h1 className="text-stat font-semibold">Crédits</h1>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            {balance.data ? `${formatCredits(balance.data.available)} disponibles` : <Skeleton className="h-6 w-40" />}
-          </CardTitle>
-          <CardDescription>
-            Les crédits sont réservés au lancement d'une génération, débités si elle réussit et remboursés
-            si elle échoue.
-            {balance.data && balance.data.reserved > 0 && ` ${formatCredits(balance.data.reserved)} actuellement réservés.`}
-          </CardDescription>
-        </CardHeader>
-      </Card>
+      <section className="flex flex-col gap-3 rounded-card border bg-card p-3">
+        <header className="flex items-center gap-2 text-body text-muted-foreground">
+          <Coins className="size-4" aria-hidden /> Solde
+        </header>
+        <div className="flex gap-8 border-b-2 border-brand-ink pb-2 sm:w-fit sm:pr-10">
+          <div className="flex flex-col gap-0.5">
+            <span className="flex items-center gap-1.5 text-caption font-medium">
+              <span className="size-1.5 rounded-full bg-brand" aria-hidden /> Disponibles
+            </span>
+            {balance.data
+              ? <span className="text-lg font-semibold tabular-nums">{formatInteger(balance.data.available)}</span>
+              : <Skeleton className="h-6 w-16" />}
+          </div>
+          <div className="flex flex-col gap-0.5">
+            <span className="flex items-center gap-1.5 text-caption font-medium">
+              <span className="size-1.5 rounded-full bg-muted-foreground/50" aria-hidden /> Réservés
+            </span>
+            {balance.data
+              ? <span className="text-lg font-semibold tabular-nums">{formatInteger(balance.data.reserved)}</span>
+              : <Skeleton className="h-6 w-16" />}
+          </div>
+        </div>
+        <p className="text-caption text-muted-foreground">
+          Les crédits sont réservés au lancement d'une génération, débités si elle réussit et remboursés si elle échoue.
+        </p>
+      </section>
 
       <Recharge />
 
-      <h2 className="font-medium">Historique</h2>
-      {history.isPending && <Skeleton className="h-40 w-full" />}
-      {history.isError && <p className="text-sm text-destructive">L'historique n'a pas pu être chargé.</p>}
-      {history.isSuccess && rows.length === 0 && (
-        <p className="text-sm text-muted-foreground">Aucune opération pour le moment.</p>
-      )}
+      <section className="flex flex-col gap-3">
+        <h2 className="flex items-center gap-2 text-body text-muted-foreground">
+          <History className="size-4" aria-hidden /> Historique
+        </h2>
+        {history.isPending && <Skeleton className="h-40 w-full rounded-xl" />}
+        {history.isError && <p className="text-body text-destructive">L'historique n'a pas pu être chargé.</p>}
+        {history.isSuccess && rows.length === 0 && (
+          <p className="flex min-h-[120px] items-center justify-center rounded-card bg-muted p-4 text-caption text-muted-foreground">
+            Aucune opération pour le moment.
+          </p>
+        )}
 
-      {rows.length > 0 && (
-        <Card className="py-0">
-          <CardContent className="px-0">
-            <ul className="divide-y">
-              {rows.map((row) => {
-                const kind = row.kind!;
-                const amount = Number(row.amount);
-                return (
-                  <li key={row.id} className="flex items-start justify-between gap-3 px-4 py-3">
-                    <div className="min-w-0">
-                      <p className="font-medium">
-                        {operationTitle({ kind, job_kind: row.job_kind, payment_label: row.payment_label })}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {OPERATION_LABELS[kind]}
-                        {row.project_name && (
-                          <>
-                            {" · "}
+        {rows.length > 0 && (
+          <div className="max-w-full overflow-x-auto rounded-xl border [scrollbar-width:thin]">
+            <table className="w-full min-w-[640px] text-caption tabular-nums">
+              <caption className="sr-only">Historique des crédits</caption>
+              <thead className="[&_tr]:border-b">
+                <tr>
+                  <th className="h-9 bg-muted px-3 text-left font-medium text-muted-foreground">Opération</th>
+                  <th className="h-9 bg-muted px-3 text-left font-medium text-muted-foreground">Projet</th>
+                  <th className="h-9 bg-muted px-3 text-left font-medium text-muted-foreground">Date</th>
+                  <th className="h-9 bg-muted px-3 text-right font-medium text-muted-foreground">Montant</th>
+                  <th className="h-9 bg-muted px-3 text-right font-medium text-muted-foreground">Solde après</th>
+                </tr>
+              </thead>
+              <tbody className="[&_tr:last-child]:border-0">
+                {rows.map((row) => {
+                  const kind = row.kind!;
+                  const amount = Number(row.amount);
+                  return (
+                    <tr key={row.id} className="border-b">
+                      <td className="px-3 py-2.5 align-top">
+                        <span className="block text-body font-medium">
+                          {operationTitle({ kind, job_kind: row.job_kind, payment_label: row.payment_label })}
+                        </span>
+                        <span className="text-muted-foreground">{OPERATION_LABELS[kind]}</span>
+                      </td>
+                      <td className="px-3 py-2.5 align-top">
+                        {row.project_name
+                          ? (
                             <Link to={`/projets/${row.project_id}`} className="underline-offset-4 hover:underline">
                               {row.project_name}
                             </Link>
-                          </>
-                        )}
-                      </p>
-                      <p className="text-xs text-muted-foreground">{formatDateTime(row.created_at!)}</p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p
+                          )
+                          : <span className="text-muted-foreground">—</span>}
+                      </td>
+                      <td className="px-3 py-2.5 align-top whitespace-nowrap text-muted-foreground">
+                        {formatDateTime(row.created_at!)}
+                      </td>
+                      <td
                         className={cn(
-                          "font-medium tabular-nums",
-                          amount > 0 && kind !== "debit" && "text-emerald-700 dark:text-emerald-400",
+                          "px-3 py-2.5 text-right align-top text-body font-semibold whitespace-nowrap",
+                          amount > 0 && kind !== "debit" && "text-success",
                         )}
                       >
                         {amountLabel(kind, amount)}
-                      </p>
-                      <p className="text-xs text-muted-foreground tabular-nums">
-                        Solde après : {formatCredits(Number(row.balance_after))}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </CardContent>
-        </Card>
-      )}
+                      </td>
+                      <td className="px-3 py-2.5 text-right align-top whitespace-nowrap text-muted-foreground">
+                        {formatCredits(Number(row.balance_after))}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-      {history.hasNextPage && (
-        <Button variant="outline" onClick={() => history.fetchNextPage()} disabled={history.isFetchingNextPage}>
-          {history.isFetchingNextPage ? "Chargement…" : "Afficher les opérations précédentes"}
-        </Button>
-      )}
+        {history.hasNextPage && (
+          <Button variant="secondary" className="self-center" onClick={() => history.fetchNextPage()} disabled={history.isFetchingNextPage}>
+            {history.isFetchingNextPage ? "Chargement…" : "Afficher les opérations précédentes"}
+          </Button>
+        )}
+      </section>
     </div>
   );
 }

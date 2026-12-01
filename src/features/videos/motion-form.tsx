@@ -95,7 +95,7 @@ export function MotionForm({ projectId, language, catalog, clones, script, ensur
 
       <VoicePicker value={voice} onChange={setVoice} voices={voices} clones={clones} allowNone />
       {voicesSimulated && voice !== "none" && (
-        <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+        <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
           Démonstration : le service de voix n'est pas encore activé, la voix sera silencieuse. Le texte et la musique
           restent bien présents.
         </p>

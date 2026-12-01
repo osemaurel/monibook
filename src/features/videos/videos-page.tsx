@@ -60,14 +60,14 @@ export function VideosPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-semibold">Vidéos publicitaires</h1>
+        <h1 className="text-stat font-semibold">Vidéos publicitaires</h1>
         <p className="text-sm text-muted-foreground">
           Un script tiré de votre ebook, puis une vidéo en motion design ou avec un présentateur, en 9:16 ou 16:9.
         </p>
       </div>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium">1. Le script</h2>
+        <h2 className="text-lead font-medium">1. Le script</h2>
         {script.isPending
           ? <Skeleton className="h-40 w-full" />
           : (
@@ -86,7 +86,7 @@ export function VideosPage() {
 
       {draft && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-medium">2. La vidéo</h2>
+          <h2 className="text-lead font-medium">2. La vidéo</h2>
           {catalog.isPending || avatars.isPending || clones.isPending
             ? <Skeleton className="h-64 w-full" />
             : (
@@ -138,7 +138,7 @@ export function VideosPage() {
       )}
 
       <section ref={listRef} className="flex scroll-mt-4 flex-col gap-3">
-        <h2 className="font-medium">Vos vidéos</h2>
+        <h2 className="text-lead font-medium">Vos vidéos</h2>
         {videos.isPending && <Skeleton className="h-24 w-full" />}
         {videos.isError && <p className="text-sm text-destructive">Vos vidéos n'ont pas pu être chargées.</p>}
         {videos.isSuccess && items.length === 0 && (

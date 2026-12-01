@@ -13,7 +13,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -124,10 +123,22 @@ function VariationCard({ variation, index, type, jobId, projectId }: {
   const { save } = useCopyTextMutations(projectId);
 
   return (
-    <article className="flex flex-col gap-3 rounded-lg border p-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge variant="secondary">{variation.angle ? COPY_ANGLES[variation.angle] : `Version ${index + 1}`}</Badge>
-        {type.id === "free" && <span className="text-sm font-medium">{variation.title}</span>}
+    <article className="flex flex-col gap-3 rounded-card border bg-card p-3">
+      <div className="flex min-h-7 items-center gap-2">
+        <span className="section-label">{variation.angle ? COPY_ANGLES[variation.angle] : `Version ${index + 1}`}</span>
+        {type.id === "free" && <span className="truncate text-body font-medium">{variation.title}</span>}
+        {!editing && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            className="ml-auto"
+            aria-label="Copier le texte"
+            onClick={() => copyToClipboard(variation.content)}
+          >
+            <Copy />
+          </Button>
+        )}
       </div>
       {editing
         ? (
@@ -158,9 +169,6 @@ function VariationCard({ variation, index, type, jobId, projectId }: {
               <Button type="button" size="sm" onClick={() => setEditing(true)}>
                 <Pencil /> Choisir et modifier
               </Button>
-              <Button type="button" size="sm" variant="outline" onClick={() => copyToClipboard(variation.content)}>
-                <Copy /> Copier
-              </Button>
             </div>
           </>
         )}
@@ -173,9 +181,9 @@ function SavedTextCard({ text, projectId }: { text: CopyText; projectId: string 
   const { update, remove } = useCopyTextMutations(projectId);
 
   return (
-    <article className="flex flex-col gap-3 rounded-lg border p-3">
+    <article className="flex flex-col gap-3 rounded-card border bg-card p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="font-medium">{text.title}</p>
+        <p className="text-body font-semibold">{text.title}</p>
         <p className="text-xs text-muted-foreground">Modifié le {formatDateTime(text.updated_at)}</p>
       </div>
       {editing
@@ -257,7 +265,7 @@ function GenerateCopy({ type, project }: { type: CopyTypeDefinition; project: Pr
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border p-4">
+    <div className="flex flex-col gap-3 rounded-card border bg-card p-3">
       <Field>
         <FieldLabel htmlFor="copy-request">{free ? "Votre demande" : "Précision (facultatif)"}</FieldLabel>
         <Textarea
@@ -305,7 +313,7 @@ function Generations({ type, project }: { type: CopyTypeDefinition; project: Pro
       {shown && (
         <section className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
-            <h2 className="font-medium">Variations proposées</h2>
+            <h2 className="text-body text-muted-foreground">Variations proposées</h2>
             <p className="text-xs text-muted-foreground">
               Générées le {formatDateTime(shown.finished_at ?? shown.created_at)}. Choisissez-en une, modifiez-la, puis
               enregistrez-la dans vos textes.
@@ -355,7 +363,7 @@ function TypeView({ type, project }: { type: CopyTypeDefinition; project: Projec
         <ArrowLeft className="size-4" /> Tous les types de textes
       </Link>
       <div>
-        <h1 className="text-xl font-semibold">{type.label}</h1>
+        <h1 className="text-stat font-semibold">{type.label}</h1>
         <p className="text-sm text-muted-foreground">
           {type.description}
           {type.id !== "free" && " Quatre variations, une par angle : émotionnel, chiffré, témoignage, urgence."}
@@ -365,7 +373,7 @@ function TypeView({ type, project }: { type: CopyTypeDefinition; project: Projec
       <Generations type={type} project={project} />
       {saved.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-medium">Vos textes enregistrés</h2>
+          <h2 className="text-body text-muted-foreground">Vos textes enregistrés</h2>
           {saved.map((text) => <SavedTextCard key={text.id} text={text} projectId={project.id} />)}
         </section>
       )}
@@ -401,7 +409,7 @@ function TypePicker({ project }: { project: Project }) {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h1 className="text-xl font-semibold">Textes de vente</h1>
+        <h1 className="text-stat font-semibold">Textes de vente</h1>
         <p className="text-sm text-muted-foreground">
           Choisissez un type de texte. Chacun est écrit à partir de votre projet, en plusieurs variations aux angles
           différents.
@@ -436,10 +444,13 @@ function TypeLink({ definition, cost, saved, subtle }: {
   return (
     <Link
       to={`?type=${definition.id}`}
-      className={cn("flex items-center gap-3 rounded-lg border p-3", subtle && "border-dashed")}
+      className={cn(
+        "flex items-center gap-3 rounded-card border bg-card p-3 shadow-affordance-bordered transition-[border-color] hover:border-foreground/35",
+        subtle && "border-dashed shadow-none",
+      )}
     >
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-sm font-medium">{definition.label}</span>
+        <span className="text-body font-semibold">{definition.label}</span>
         <span className="text-xs text-muted-foreground">{definition.description}</span>
         <span className="text-xs text-muted-foreground">
           {formatCredits(cost)}

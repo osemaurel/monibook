@@ -56,7 +56,7 @@ export function ProjectCard({ project }: { project: Project }) {
           value={project.planned_price_fcfa !== null ? formatFcfa(project.planned_price_fcfa) : "—"}
         />
       </div>
-      <div className="flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-muted/60 p-3">
+      <div className="flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-muted p-3">
         <ProjectCover path={project.cover_path} className="h-full w-auto rounded-md shadow-raised" />
       </div>
       <div className="flex min-w-0 items-center gap-2">

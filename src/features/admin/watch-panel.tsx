@@ -235,7 +235,7 @@ export function WatchPanel() {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-3 rounded-xl border p-4">
+      <section className="flex flex-col gap-3 rounded-card border bg-card p-3">
         <label className="flex items-start gap-3 text-sm">
           <input
             type="checkbox"

@@ -201,7 +201,7 @@ export function ScriptSection({ projectId, draft, onChange, dirty, error, saving
 
   if (!source.data?.summaryValidated && !hasScript) {
     return (
-      <div className="flex flex-col gap-3 rounded-lg bg-muted/60 p-3 text-sm">
+      <div className="flex flex-col gap-3 rounded-lg bg-muted p-3 text-sm">
         <p>
           Le script s'écrit à partir du résumé de l'ebook de ce projet. {source.data?.hasEbook
             ? "Validez d'abord le résumé dans l'ebook, puis revenez ici."

@@ -33,7 +33,7 @@ export function NewProjectPage() {
       <Link to="/projets" className="flex items-center gap-1 text-sm text-muted-foreground">
         <ArrowLeft className="size-4" /> Mes projets
       </Link>
-      <h1 className="text-xl font-semibold">Nouveau projet</h1>
+      <h1 className="text-stat font-semibold">Nouveau projet</h1>
       <ProjectForm submitLabel="Créer le projet" onSaved={saved} />
     </div>
   );
@@ -62,12 +62,12 @@ export function EditProjectPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-xl font-semibold">Modifier le projet</h1>
+      <h1 className="text-stat font-semibold">Modifier le projet</h1>
       {/* key: a fresh form when the context delivers a newer version of the project */}
       <ProjectForm key={project.updated_at} project={project} submitLabel="Enregistrer" onSaved={saved} />
 
-      <section className="mt-6 flex flex-col gap-2 rounded-xl border border-destructive/30 p-4">
-        <h2 className="font-medium">Supprimer le projet</h2>
+      <section className="mt-6 flex flex-col gap-2 rounded-card border border-destructive/30 p-4">
+        <h2 className="text-lead font-medium">Supprimer le projet</h2>
         {project.active_jobs > 0
           ? <p className="text-sm text-muted-foreground">Une génération est en cours sur ce projet : attendez qu'elle se termine pour le supprimer.</p>
           : <p className="text-sm text-muted-foreground">Le projet disparaîtra de vos listes. L'historique de vos crédits est conservé.</p>}

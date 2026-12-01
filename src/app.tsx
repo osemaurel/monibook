@@ -205,11 +205,12 @@ export const router = createBrowserRouter([
             children: [
               {
                 path: "niches",
-                handle: WIDE,
+                handle: BARE,
                 lazy: async () => ({ Component: (await import("@/features/niches/niches-page")).NichesPage }),
               },
               {
                 path: "niches/:nicheId",
+                handle: BARE,
                 lazy: async () => ({ Component: (await import("@/features/niches/niche-page")).NichePage }),
               },
             ],
