@@ -1,3 +1,4 @@
+import { CircleCheck, Clock, LoaderCircle, TriangleAlert } from "lucide-react";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -29,15 +30,28 @@ function stepText(job: JobView): string {
   }
 }
 
+const STATUS_ICONS = { queued: Clock, running: LoaderCircle, done: CircleCheck, failed: TriangleAlert } as const;
+
 /** Live status of a generation: status, progress bar, current step, attempts, credits. */
 export function JobProgress({ job, href, className }: { job: JobView; href?: string; className?: string }) {
   const status = STATUS[job.status];
   const active = isActive(job);
+  const Icon = STATUS_ICONS[job.status];
 
   return (
-    <div className={cn("flex flex-col gap-2 rounded-xl border bg-card p-3.5", className)} aria-live="polite">
-      <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 font-medium">
+    <div className={cn("flex flex-col gap-2.5 rounded-xl border bg-card p-3", className)} aria-live="polite">
+      <div className="flex items-center gap-2.5">
+        <span
+          className={cn(
+            "grid size-8 shrink-0 place-items-center rounded-full border bg-muted",
+            job.status === "done" && "text-success",
+            job.status === "failed" && "text-destructive",
+            job.status === "running" && "text-brand-ink",
+          )}
+        >
+          <Icon className={cn("size-3.5", job.status === "running" && "animate-spin")} aria-hidden />
+        </span>
+        <p className="min-w-0 flex-1 truncate text-body font-semibold">
           {href ? <Link to={href} className="underline-offset-4 hover:underline">{jobKindLabel(job.kind)}</Link> : jobKindLabel(job.kind)}
         </p>
         <Badge variant={status.variant}>{status.label}</Badge>
@@ -45,23 +59,23 @@ export function JobProgress({ job, href, className }: { job: JobView; href?: str
 
       {(job.status === "running" || job.status === "done" || job.continuation) && (
         <div className="flex items-center gap-3">
-          <Progress value={job.progress} aria-label="Progression" className="h-2" />
-          <span className="w-14 shrink-0 text-right text-sm whitespace-nowrap tabular-nums">{job.progress} %</span>
+          <Progress value={job.progress} aria-label="Progression" />
+          <span className="w-11 shrink-0 text-right text-caption font-semibold whitespace-nowrap tabular-nums">{job.progress} %</span>
         </div>
       )}
 
-      <p className={cn("text-sm", job.status === "failed" ? "text-destructive" : "text-muted-foreground")}>
+      <p className={cn("text-body", job.status === "failed" ? "text-destructive" : "text-muted-foreground")}>
         {stepText(job)}
       </p>
 
       {job.status === "running" && job.attempts > 1 && (
-        <p className="text-xs text-muted-foreground">Tentative {job.attempts} sur {job.max_attempts}</p>
+        <p className="text-caption text-muted-foreground">Tentative {job.attempts} sur {job.max_attempts}</p>
       )}
       {job.status === "failed" && (
-        <p className="text-sm">Vos {formatCredits(job.credits_reserved)} vous ont été restitués.</p>
+        <p className="text-body">Vos {formatCredits(job.credits_reserved)} vous ont été restitués.</p>
       )}
       {active && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-caption text-muted-foreground">
           {formatCredits(job.credits_reserved)} réservés. Vous pouvez fermer cette page : la génération continue
           et son résultat sera enregistré.
         </p>
@@ -73,5 +87,5 @@ export function JobProgress({ job, href, className }: { job: JobView; href?: str
 export function JobOutput({ job }: { job: JobView }) {
   const output = job.output as { text?: unknown } | null;
   if (job.status !== "done" || typeof output?.text !== "string") return null;
-  return <p className="rounded-lg bg-muted p-3 text-sm whitespace-pre-line">{output.text}</p>;
+  return <p className="rounded-lg bg-muted p-3 text-body whitespace-pre-line">{output.text}</p>;
 }

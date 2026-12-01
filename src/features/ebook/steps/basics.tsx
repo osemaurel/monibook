@@ -1,43 +1,63 @@
-import { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  Briefcase,
+  ChefHat,
+  FileText,
+  GraduationCap,
+  LayoutTemplate,
+  Library,
+  Lightbulb,
+  type LucideIcon,
+  MessageSquareQuote,
+  PenLine,
+  Route,
+  Ruler,
+  Shapes,
+  Type,
+  UserPen,
+} from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useProfile } from "@/features/auth/use-profile";
 import { useCreditCosts } from "@/features/credits/use-credits";
 import { useCurrentProject } from "@/features/projects/project-context";
 import type { Project } from "@/features/projects/project";
 import { formatCredits } from "@/lib/format";
-import { GenerateAction, LockedNotice, StepSection } from "../components";
+import { cn } from "@/lib/utils";
+import { GenerateAction, LockedNotice, Medal, OptionCard, Panel, StepSection } from "../components";
 import { type EbookLength, type EbookTemplate, LENGTHS, TEMPLATES, TONES } from "../config";
 import { type EbookStepProps, type StepProps, useAdvance } from "./shared";
 
-function ChoiceCard({ name, value, checked, disabled, onChange, title, description }: {
-  name: string;
-  value: string;
-  checked: boolean;
-  disabled?: boolean;
-  onChange(value: string): void;
-  title: string;
-  description: string;
-}) {
+const TEMPLATE_ICONS: Record<EbookTemplate, LucideIcon> = {
+  method_guide: Route,
+  step_by_step: GraduationCap,
+  recipes: ChefHat,
+  business_money: Briefcase,
+  free: Shapes,
+};
+
+const LENGTH_ICONS: Record<EbookLength, LucideIcon> = {
+  short: FileText,
+  standard: BookOpen,
+  complete: Library,
+};
+
+function Chip({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <label className="flex cursor-pointer gap-3 rounded-lg border p-3 has-[:checked]:border-foreground has-[:checked]:bg-muted/50 has-[:disabled]:cursor-default">
-      <input
-        type="radio"
-        name={name}
-        value={value}
-        checked={checked}
-        disabled={disabled}
-        onChange={() => onChange(value)}
-        className="mt-1 accent-foreground"
-      />
-      <span className="flex flex-col gap-0.5">
-        <span className="text-sm font-medium">{title}</span>
-        <span className="text-xs text-muted-foreground">{description}</span>
-      </span>
-    </label>
+    <span className={cn("inline-flex h-6 items-center gap-1 rounded-lg border bg-card px-2 text-caption whitespace-nowrap", className)}>
+      {children}
+    </span>
+  );
+}
+
+function Counter({ value, max }: { value: number; max: number }) {
+  return (
+    <span className="text-caption text-muted-foreground tabular-nums">
+      {value.toLocaleString("fr-FR")} / {max.toLocaleString("fr-FR")}
+    </span>
   );
 }
 
@@ -53,44 +73,48 @@ export function SubjectStep({ ebook, goTo }: StepProps) {
   const { advance, pending } = useAdvance(ebook, goTo);
 
   return (
-    <StepSection title="Sujet et gabarit" description="Le gabarit détermine la forme du plan qui vous sera proposé.">
+    <StepSection
+      title="Sujet et gabarit"
+      description="Décrivez le livre en une ou deux phrases, puis choisissez sa structure : elle détermine la forme du plan proposé."
+      footer={
+        <Button
+          disabled={locked || !subject.trim() || !template || pending}
+          onClick={() => advance({ subject: subject.trim(), template }, 2)}
+        >
+          Valider et continuer <ArrowRight data-icon="inline-end" />
+        </Button>
+      }
+    >
       {locked && <LockedNotice />}
-      <Field>
-        <FieldLabel htmlFor="ebook-subject">Sujet du livre</FieldLabel>
+      <Panel icon={Lightbulb} title="Sujet du livre" aside={<Counter value={subject.length} max={1000} />}>
         <Textarea
           id="ebook-subject"
+          aria-label="Sujet du livre"
           rows={3}
           maxLength={1000}
           value={subject}
           disabled={locked}
           onChange={(e) => setSubject(e.target.value)}
         />
-        <FieldDescription>Pré-rempli avec la niche et la promesse du projet.</FieldDescription>
-      </Field>
-      <FieldSet>
-        <FieldLegend variant="label">Gabarit de structure</FieldLegend>
-        <div className="flex flex-col gap-2">
-          {Object.entries(TEMPLATES).map(([value, t]) => (
-            <ChoiceCard
+        <p className="text-caption text-muted-foreground">Pré-rempli avec la niche et la promesse du projet.</p>
+      </Panel>
+      <Panel icon={LayoutTemplate} title="Gabarit de structure">
+        <div role="radiogroup" aria-label="Gabarit de structure" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {(Object.keys(TEMPLATES) as EbookTemplate[]).map((value) => (
+            <OptionCard
               key={value}
               name="ebook-template"
               value={value}
               checked={template === value}
               disabled={locked}
               onChange={(v) => setTemplate(v as EbookTemplate)}
-              title={t.label}
-              description={t.description}
+              icon={TEMPLATE_ICONS[value]}
+              title={TEMPLATES[value].label}
+              description={TEMPLATES[value].description}
             />
           ))}
         </div>
-      </FieldSet>
-      <Button
-        size="lg"
-        disabled={locked || !subject.trim() || !template || pending}
-        onClick={() => advance({ subject: subject.trim(), template }, 2)}
-      >
-        Valider et continuer
-      </Button>
+      </Panel>
     </StepSection>
   );
 }
@@ -108,7 +132,15 @@ export function TitleStep({ ebook, goTo }: EbookStepProps) {
   const title = (choice === CUSTOM ? custom : choice).trim();
 
   return (
-    <StepSection title="Titre" description="Choisissez l'une des propositions ou écrivez votre propre titre.">
+    <StepSection
+      title="Titre"
+      description="Choisissez l'une des propositions, classées de la plus forte à la plus sobre, ou écrivez votre propre titre."
+      footer={
+        <Button disabled={!title || pending} onClick={() => advance({ title, subtitle: subtitle.trim() || null }, 3)}>
+          Valider ce titre <ArrowRight data-icon="inline-end" />
+        </Button>
+      }
+    >
       <GenerateAction
         kind="ebook_titles"
         ebookId={ebook.id}
@@ -116,54 +148,50 @@ export function TitleStep({ ebook, goTo }: EbookStepProps) {
         input={{ ebook_id: ebook.id }}
         label={proposals.length > 0 ? "Proposer 5 autres titres" : "Proposer 5 titres"}
       />
-      <FieldSet>
-        <FieldLegend variant="label">Titre retenu</FieldLegend>
-        <div className="flex flex-col gap-2">
-          {proposals.map((proposal) => (
-            <label key={proposal} className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 has-[:checked]:border-foreground">
-              <input
-                type="radio"
-                name="ebook-title"
-                checked={choice === proposal}
-                onChange={() => setChoice(proposal)}
-                className="mt-1 accent-foreground"
-              />
-              <span className="text-sm">{proposal}</span>
-            </label>
-          ))}
-          <label className="flex cursor-pointer flex-col gap-2 rounded-lg border p-3 has-[:checked]:border-foreground">
-            <span className="flex items-center gap-3">
-              <input
-                type="radio"
-                name="ebook-title"
-                checked={choice === CUSTOM}
-                onChange={() => setChoice(CUSTOM)}
-                className="accent-foreground"
-              />
-              <span className="text-sm">Écrire mon propre titre</span>
-            </span>
-            <Input
-              aria-label="Votre titre"
-              value={custom}
-              maxLength={200}
-              placeholder="Votre titre"
-              onFocus={() => setChoice(CUSTOM)}
-              onChange={(e) => setCustom(e.target.value)}
+      <Panel icon={Type} title="Titre retenu">
+        <div role="radiogroup" aria-label="Titre retenu" className="flex flex-col gap-2">
+          {proposals.map((proposal, index) => (
+            <OptionCard
+              key={proposal}
+              name="ebook-title"
+              value={proposal}
+              checked={choice === proposal}
+              onChange={() => setChoice(proposal)}
+              leading={<Medal rank={index + 1} />}
+              title={proposal}
             />
-          </label>
+          ))}
+          <OptionCard
+            name="ebook-title"
+            value={CUSTOM}
+            checked={choice === CUSTOM}
+            onChange={() => setChoice(CUSTOM)}
+            icon={PenLine}
+            title="Écrire mon propre titre"
+            extra={
+              <Input
+                aria-label="Votre titre"
+                className="mt-2"
+                value={custom}
+                maxLength={200}
+                placeholder="Votre titre"
+                onFocus={() => setChoice(CUSTOM)}
+                onChange={(e) => setCustom(e.target.value)}
+              />
+            }
+          />
         </div>
-      </FieldSet>
-      <Field>
-        <FieldLabel htmlFor="ebook-subtitle">Sous-titre (facultatif)</FieldLabel>
-        <Input id="ebook-subtitle" value={subtitle} maxLength={300} onChange={(e) => setSubtitle(e.target.value)} />
-      </Field>
-      <Button
-        size="lg"
-        disabled={!title || pending}
-        onClick={() => advance({ title, subtitle: subtitle.trim() || null }, 3)}
-      >
-        Valider ce titre
-      </Button>
+      </Panel>
+      <Panel icon={MessageSquareQuote} title="Sous-titre (facultatif)">
+        <Input
+          id="ebook-subtitle"
+          aria-label="Sous-titre"
+          value={subtitle}
+          maxLength={300}
+          placeholder="Une phrase qui précise la promesse du titre"
+          onChange={(e) => setSubtitle(e.target.value)}
+        />
+      </Panel>
     </StepSection>
   );
 }
@@ -178,7 +206,15 @@ export function SummaryStep({ ebook, goTo }: EbookStepProps) {
   useEffect(() => setText(ebook.summary ?? ""), [ebook.summary]);
 
   return (
-    <StepSection title="Résumé" description="Le résumé présente le livre. Modifiez-le librement avant de le valider.">
+    <StepSection
+      title="Résumé"
+      description="Le résumé présente le livre et sert de base à tout le reste. Modifiez-le librement avant de le valider."
+      footer={
+        <Button disabled={locked || !text.trim() || pending} onClick={() => advance({ summary: text.trim() }, 4)}>
+          Valider le résumé <ArrowRight data-icon="inline-end" />
+        </Button>
+      }
+    >
       {locked ? <LockedNotice /> : (
         <GenerateAction
           kind="ebook_summary"
@@ -189,21 +225,18 @@ export function SummaryStep({ ebook, goTo }: EbookStepProps) {
           hint={ebook.summary ? "Une nouvelle proposition remplace le texte ci-dessous." : undefined}
         />
       )}
-      <Field>
-        <FieldLabel htmlFor="ebook-summary">Résumé</FieldLabel>
+      <Panel icon={FileText} title="Résumé" aside={<Counter value={text.length} max={5000} />}>
         <Textarea
           id="ebook-summary"
-          rows={9}
+          aria-label="Résumé"
+          rows={10}
           maxLength={5000}
           value={text}
           readOnly={locked}
+          placeholder="Le résumé apparaîtra ici. Vous pouvez aussi l'écrire vous-même."
           onChange={(e) => setText(e.target.value)}
         />
-        <FieldDescription>{text.length} / 5 000 caractères</FieldDescription>
-      </Field>
-      <Button size="lg" disabled={locked || !text.trim() || pending} onClick={() => advance({ summary: text.trim() }, 4)}>
-        Valider le résumé
-      </Button>
+      </Panel>
     </StepSection>
   );
 }
@@ -229,81 +262,106 @@ export function FramingStep({ ebook, goTo }: EbookStepProps) {
   const finalTone = (tone === OTHER_TONE ? customTone : tone).trim();
 
   return (
-    <StepSection title="Cadrage" description="Longueur, ton et consignes guideront le plan puis la rédaction.">
+    <StepSection
+      title="Cadrage"
+      description="Longueur, ton et consignes guideront le plan puis la rédaction. Le coût de la rédaction dépend de la longueur."
+      footer={
+        <Button
+          disabled={!length || !finalTone || !author.trim() || pending}
+          onClick={() =>
+            advance(
+              locked
+                ? { author_name: author.trim() }
+                : { length, tone: finalTone, instructions: instructions.trim() || null, author_name: author.trim() },
+              5,
+            )}
+        >
+          Valider le cadrage <ArrowRight data-icon="inline-end" />
+        </Button>
+      }
+    >
       {locked && <LockedNotice />}
-      <FieldSet>
-        <FieldLegend variant="label">Longueur</FieldLegend>
-        <div className="flex flex-col gap-2">
-          {Object.entries(LENGTHS).map(([value, l]) => {
+      <Panel icon={Ruler} title="Longueur">
+        <div role="radiogroup" aria-label="Longueur" className="grid grid-cols-1 gap-2">
+          {(Object.keys(LENGTHS) as EbookLength[]).map((value) => {
+            const l = LENGTHS[value];
             const cost = costs.data?.[l.writeKind];
             return (
-              <ChoiceCard
+              <OptionCard
                 key={value}
                 name="ebook-length"
                 value={value}
                 checked={length === value}
                 disabled={locked}
                 onChange={(v) => setLength(v as EbookLength)}
-                title={`${l.label} · ${l.pages}`}
-                description={`${l.chapters[0]} à ${l.chapters[1]} chapitres${
-                  cost !== undefined ? ` · rédaction : ${formatCredits(cost)}` : ""
-                }`}
+                icon={LENGTH_ICONS[value]}
+                title={l.label}
+                description={l.pages}
+                extra={
+                  <span className="mt-2 flex flex-wrap gap-1">
+                    <Chip>{l.chapters[0]} à {l.chapters[1]} chapitres</Chip>
+                    {cost !== undefined && <Chip className="font-medium">Rédaction : {formatCredits(cost)}</Chip>}
+                  </span>
+                }
               />
             );
           })}
         </div>
-      </FieldSet>
-      <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor="ebook-tone">Ton</FieldLabel>
-          <Select value={tone} onValueChange={setTone} disabled={locked}>
-            <SelectTrigger id="ebook-tone" className="w-full"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {TONES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-              <SelectItem value={OTHER_TONE}>Autre ton…</SelectItem>
-            </SelectContent>
-          </Select>
-          {tone === OTHER_TONE && (
-            <Input
-              aria-label="Ton souhaité"
-              value={customTone}
-              maxLength={200}
+      </Panel>
+      <Panel icon={MessageSquareQuote} title="Ton">
+        <div role="radiogroup" aria-label="Ton" className="flex flex-wrap gap-2">
+          {[...TONES, OTHER_TONE].map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="radio"
+              aria-checked={tone === t}
               disabled={locked}
-              placeholder="Décrivez le ton souhaité"
-              onChange={(e) => setCustomTone(e.target.value)}
-            />
-          )}
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="ebook-instructions">Consignes personnalisées (facultatif)</FieldLabel>
-          <Textarea
-            id="ebook-instructions"
-            rows={4}
-            maxLength={3000}
+              onClick={() => setTone(t)}
+              className={cn(
+                "inline-flex h-8 items-center rounded-full px-3 text-body transition-colors disabled:opacity-60",
+                tone === t
+                  ? "bg-brand-solid text-brand-solid-foreground"
+                  : "bg-background text-foreground shadow-affordance-raised hover:bg-secondary",
+              )}
+            >
+              {t === OTHER_TONE ? "Autre ton…" : t}
+            </button>
+          ))}
+        </div>
+        {tone === OTHER_TONE && (
+          <Input
+            aria-label="Ton souhaité"
+            value={customTone}
+            maxLength={200}
             disabled={locked}
-            value={instructions}
-            placeholder="Ex. : tutoyer le lecteur, citer des exemples d'Afrique de l'Ouest, éviter le jargon…"
-            onChange={(e) => setInstructions(e.target.value)}
+            placeholder="Décrivez le ton souhaité"
+            onChange={(e) => setCustomTone(e.target.value)}
           />
-        </Field>
-        <Field>
-          <FieldLabel htmlFor="ebook-author">Nom de l'auteur</FieldLabel>
-          <Input id="ebook-author" value={author} maxLength={120} onChange={(e) => setAuthor(e.target.value)} />
-        </Field>
-      </FieldGroup>
-      <Button
-        size="lg"
-        disabled={!length || !finalTone || !author.trim() || pending}
-        onClick={() =>
-          advance(
-            locked
-              ? { author_name: author.trim() }
-              : { length, tone: finalTone, instructions: instructions.trim() || null, author_name: author.trim() },
-            5,
-          )}
-      >
-        Valider le cadrage
-      </Button>
+        )}
+      </Panel>
+      <Panel icon={PenLine} title="Consignes personnalisées (facultatif)" aside={<Counter value={instructions.length} max={3000} />}>
+        <Textarea
+          id="ebook-instructions"
+          aria-label="Consignes personnalisées"
+          rows={4}
+          maxLength={3000}
+          disabled={locked}
+          value={instructions}
+          placeholder="Ex. : citer des exemples d'Afrique de l'Ouest, éviter le jargon, ajouter un exercice par chapitre…"
+          onChange={(e) => setInstructions(e.target.value)}
+        />
+      </Panel>
+      <Panel icon={UserPen} title="Nom de l'auteur">
+        <Input
+          id="ebook-author"
+          aria-label="Nom de l'auteur"
+          value={author}
+          maxLength={120}
+          onChange={(e) => setAuthor(e.target.value)}
+        />
+        <p className="text-caption text-muted-foreground">Il apparaît sur la couverture et la page de titre.</p>
+      </Panel>
     </StepSection>
   );
 }

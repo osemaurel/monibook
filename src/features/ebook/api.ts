@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { JOB_COLUMNS, type JobView } from "@/features/jobs/jobs-cache";
 import type { Tables, TablesUpdate } from "@/lib/database.types";
 import { queryKeys } from "@/lib/query-client";
+import { channelName } from "@/lib/realtime";
 import { supabase } from "@/lib/supabase";
 
 export type Ebook = Tables<"ebooks">;
@@ -35,7 +36,7 @@ export function useEbook(projectId: string) {
 
   useEffect(() => {
     const channel = supabase
-      .channel(`ebook:${projectId}`)
+      .channel(channelName(`ebook:${projectId}`))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "ebooks", filter: `project_id=eq.${projectId}` },
@@ -76,7 +77,7 @@ export function useChapters(ebookId: string | undefined) {
     if (!ebookId) return;
     const key = queryKeys.ebookChapters(ebookId);
     const channel = supabase
-      .channel(`ebook-chapters:${ebookId}`)
+      .channel(channelName(`ebook-chapters:${ebookId}`))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "ebook_chapters", filter: `ebook_id=eq.${ebookId}` },

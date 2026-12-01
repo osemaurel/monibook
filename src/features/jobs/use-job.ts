@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { queryKeys } from "@/lib/query-client";
+import { channelName } from "@/lib/realtime";
 import { supabase } from "@/lib/supabase";
 import { applyJobChange, fetchJob, isActive, type JobView } from "./jobs-cache";
 
@@ -22,7 +23,7 @@ export function useJob(jobId: string) {
 
   useEffect(() => {
     const channel = supabase
-      .channel(`job:${jobId}`)
+      .channel(channelName(`job:${jobId}`))
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "jobs", filter: `id=eq.${jobId}` },

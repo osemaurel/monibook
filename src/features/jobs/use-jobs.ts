@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { useUserId } from "@/features/auth/auth-provider";
 import { queryKeys } from "@/lib/query-client";
+import { channelName } from "@/lib/realtime";
 import { supabase } from "@/lib/supabase";
 import { applyJobChange, invalidateJobDependents, JOB_COLUMNS, type JobView } from "./jobs-cache";
 
@@ -45,7 +46,7 @@ export function useJobsFeed() {
 
   useEffect(() => {
     const channel = supabase
-      .channel(`jobs-feed:${userId}`)
+      .channel(channelName(`jobs-feed:${userId}`))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "jobs", filter: `user_id=eq.${userId}` },
