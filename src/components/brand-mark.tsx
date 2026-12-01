@@ -1,20 +1,19 @@
-import { useId } from "react";
 import { cn } from "@/lib/utils";
 
-/** The Monibook mark: a white M on the blue gradient tile. */
+/** The two leaning blades of the M, then the blue V between them (64 × 64 drawing, centred). */
+export const MARK_BLADES = "M8 51.16L14.19 22.04L24.37 17.44L17.85 48.1ZM38.98 49.63L45.83 17.44L56 12.84L49.16 45.03Z";
+export const MARK_V = "M26.28 17.44L34.33 17.44L34.77 18.97L35.86 17.44L43.91 17.44L30.21 40.43Z";
+
+/** The Monibook mark on its night tile; a faint edge keeps the tile visible on the dark rail. */
 export function BrandMark({ className }: { className?: string }) {
-  // One gradient per mark: a mark hidden by the layout must not take the others' fill with it.
-  const gradient = `monibook-mark-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <svg viewBox="0 0 64 64" aria-hidden className={cn("size-9 shrink-0", className)}>
-      <defs>
-        <linearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1c7cff" />
-          <stop offset="1" stopColor="#104cd9" />
-        </linearGradient>
-      </defs>
-      <rect width="64" height="64" rx="16" fill={`url(#${gradient})`} />
-      <path d="M16 46V18h6.5L32 33l9.5-15H48v28h-6.5V30.5L32 45 22.5 30.5V46z" fill="#fff" />
+      <rect width="64" height="64" rx="15" fill="#030828" />
+      <rect x="0.5" y="0.5" width="63" height="63" rx="14.5" fill="none" stroke="#fff" strokeOpacity="0.12" />
+      <g transform="translate(32 32) scale(0.74) translate(-32 -32)">
+        <path d={MARK_BLADES} fill="#fff" />
+        <path d={MARK_V} fill="#0A6EFF" />
+      </g>
     </svg>
   );
 }
@@ -22,7 +21,7 @@ export function BrandMark({ className }: { className?: string }) {
 /** Mark and name, as shown in headers. */
 export function BrandLogo({ className }: { className?: string }) {
   return (
-    <span className={cn("flex items-center gap-2 font-semibold tracking-tight", className)}>
+    <span className={cn("flex items-center gap-2 font-bold tracking-[-0.025em]", className)}>
       <BrandMark className="size-7" />
       Monibook
     </span>

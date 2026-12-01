@@ -22,6 +22,9 @@ restent les nôtres.
   s'annuleraient.
 - Icônes : lucide, trait fin, aucune icône de livre (`Book*`, `Library`, `Notebook*`) ni d'étincelle
   (`Sparkle*`, `Wand*`) : l'ebook est un document (`FileText`), lancer une génération c'est `Play`.
+- Logo : le M « Lame » (deux lames penchées blanches et un V bleu) sur une tuile nuit `#030828`, dessiné
+  une seule fois dans `src/components/brand-mark.tsx` (`BrandMark`, `BrandLogo`) ; `public/favicon.svg`,
+  `public/apple-touch-icon.png` et `public/og.png` en sont des copies. Nom en Inter gras, approche -0,025em.
 - Boutons sur téléphone : jamais `flex-1` sur un bouton dans une colonne (Safari l'écrase à la hauteur
   du texte) ; empilés, ils prennent `w-full`, côte à côte `sm:flex-1`. Zone de toucher de 32 px au moins.
 
