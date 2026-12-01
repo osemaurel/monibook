@@ -2,6 +2,7 @@ import { createContext, useContext } from "react";
 import { Link, Outlet, useParams } from "react-router";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Project } from "./project";
+import { ProjectFrame } from "./project-frame";
 import { useProject } from "./use-projects";
 
 const ProjectContext = createContext<Project | null>(null);
@@ -14,11 +15,11 @@ export function ProjectProvider() {
   const { projectId } = useParams();
   const project = useProject(projectId!);
 
-  if (project.isPending) return <Skeleton className="h-48 w-full" />;
-  if (project.isError) return <p className="text-sm text-destructive">Ce projet n'a pas pu être chargé.</p>;
+  if (project.isPending) return <div className="p-6"><Skeleton className="h-48 w-full rounded-card" /></div>;
+  if (project.isError) return <p className="p-6 text-body text-destructive">Ce projet n'a pas pu être chargé.</p>;
   if (!project.data) {
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 p-6">
         <p>Ce projet est introuvable.</p>
         <Link to="/projets" className="text-sm underline underline-offset-4">Retour à mes projets</Link>
       </div>
@@ -27,7 +28,9 @@ export function ProjectProvider() {
 
   return (
     <ProjectContext.Provider value={project.data}>
-      <Outlet />
+      <ProjectFrame project={project.data}>
+        <Outlet />
+      </ProjectFrame>
     </ProjectContext.Provider>
   );
 }

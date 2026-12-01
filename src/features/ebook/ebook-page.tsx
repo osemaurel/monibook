@@ -1,7 +1,7 @@
-import { ArrowLeft } from "lucide-react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCurrentProject } from "@/features/projects/project-context";
+import { scrollPageToTop } from "@/lib/scroll";
 import { useEbook } from "./api";
 import { EbookStepper } from "./components";
 import { FramingStep, SubjectStep, SummaryStep, TitleStep } from "./steps/basics";
@@ -26,7 +26,7 @@ export function EbookPage() {
 
   function goTo(step: number) {
     setParams({ etape: String(step) });
-    window.scrollTo({ top: 0 });
+    scrollPageToTop();
   }
 
   const steps = data
@@ -45,9 +45,6 @@ export function EbookPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <Link to={`/projets/${project.id}`} className="flex items-center gap-1 text-sm text-muted-foreground">
-        <ArrowLeft className="size-4" /> {project.name}
-      </Link>
       <div>
         <h1 className="text-xl font-semibold">Ebook</h1>
         {data?.title && <p className="text-sm text-muted-foreground">{data.title}</p>}

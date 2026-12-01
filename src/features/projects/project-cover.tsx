@@ -17,7 +17,7 @@ export function ProjectCover({ path, previewUrl, className }: {
         ? <img src={src} alt="Couverture du projet" loading="lazy" decoding="async" className="size-full object-cover" />
         : (
           <div className="flex size-full items-center justify-center text-muted-foreground">
-            <BookOpen className="size-6" aria-hidden />
+            <BookOpen className="h-auto w-2/5 max-w-6" aria-hidden />
           </div>
         )}
     </div>

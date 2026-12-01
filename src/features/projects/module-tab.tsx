@@ -36,7 +36,7 @@ function GenericModuleTab({ module }: { module: ProjectModule }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-lg bg-muted/60 p-3 text-sm">
+      <div className="rounded-lg bg-muted p-3 text-body">
         <p className="font-medium">{moduleJobs.length === 0 ? "Ce module produira :" : "Ce module produit :"}</p>
         <p className="text-muted-foreground">{module.produces}</p>
       </div>

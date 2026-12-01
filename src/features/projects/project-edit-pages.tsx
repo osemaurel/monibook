@@ -62,9 +62,6 @@ export function EditProjectPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link to={`/projets/${project.id}`} className="flex items-center gap-1 text-sm text-muted-foreground">
-        <ArrowLeft className="size-4" /> {project.name}
-      </Link>
       <h1 className="text-xl font-semibold">Modifier le projet</h1>
       {/* key: a fresh form when the context delivers a newer version of the project */}
       <ProjectForm key={project.updated_at} project={project} submitLabel="Enregistrer" onSaved={saved} />

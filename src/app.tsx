@@ -1,10 +1,17 @@
 import { createBrowserRouter, isRouteErrorResponse, Link, Outlet, useRouteError } from "react-router";
-import { AppShell } from "@/components/app-shell";
+import { AppShell, type RouteHandle } from "@/components/app-shell";
 import { MemberShell } from "@/components/member-shell";
 import { RequireAccess, RequireAuth } from "@/features/auth/guards";
 import { LoginPage } from "@/features/auth/login-page";
 import { ProjectProvider } from "@/features/projects/project-context";
 import { type ModuleKey, useModuleSwitches } from "@/features/settings/public-settings";
+
+/** Screens laid out on the full width of the panel. */
+const WIDE: RouteHandle = { wide: true };
+/** The home page, on the grey canvas on phones. */
+const HOME: RouteHandle = { wide: true, canvas: true };
+/** Screens with their own header bar and side panel. */
+const BARE: RouteHandle = { bare: true };
 
 function NotFound() {
   return (
@@ -113,10 +120,12 @@ export const router = createBrowserRouter([
         children: [
           {
             index: true,
+            handle: HOME,
             lazy: async () => ({ Component: (await import("@/features/dashboard/dashboard-page")).DashboardPage }),
           },
           {
             path: "projets",
+            handle: BARE,
             lazy: async () => ({ Component: (await import("@/features/projects/projects-page")).ProjectsPage }),
           },
           {
@@ -125,6 +134,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "projets/:projectId",
+            handle: BARE,
             element: <ProjectProvider />,
             children: [
               {
@@ -195,6 +205,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 path: "niches",
+                handle: WIDE,
                 lazy: async () => ({ Component: (await import("@/features/niches/niches-page")).NichesPage }),
               },
               {
@@ -209,6 +220,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "admin",
+            handle: WIDE,
             lazy: async () => ({ Component: (await import("@/features/admin/admin-page")).AdminPage }),
           },
           {

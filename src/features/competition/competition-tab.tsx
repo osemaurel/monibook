@@ -22,7 +22,7 @@ export function CompetitionTab({ module }: { module: ProjectModule }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-lg bg-muted/60 p-3 text-sm">
+      <div className="rounded-lg bg-muted p-3 text-body">
         <p className="font-medium">{list.length > 0 ? "Ce module produit :" : "Ce module produira :"}</p>
         <p className="text-muted-foreground">{module.produces}</p>
       </div>
@@ -42,7 +42,7 @@ export function CompetitionTab({ module }: { module: ProjectModule }) {
           </ul>
         </section>
       )}
-      <Button size="lg" asChild>
+      <Button className="self-start" asChild>
         <Link to="concurrence">{list.length > 0 ? "Voir et analyser des publicités" : "Analyser une publicité"}</Link>
       </Button>
     </div>

@@ -32,7 +32,7 @@ export function VisualsTab({ module }: { module: ProjectModule }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-lg bg-muted/60 p-3 text-sm">
+      <div className="rounded-lg bg-muted p-3 text-body">
         <p className="font-medium">{total > 0 ? "Ce module produit :" : "Ce module produira :"}</p>
         <p className="text-muted-foreground">{module.produces}</p>
       </div>
@@ -47,7 +47,7 @@ export function VisualsTab({ module }: { module: ProjectModule }) {
           </div>
         </section>
       )}
-      <Button size="lg" asChild>
+      <Button className="self-start" asChild>
         <Link to="visuels">{total > 0 || active.length > 0 ? "Voir et créer des visuels" : "Créer des visuels"}</Link>
       </Button>
     </div>

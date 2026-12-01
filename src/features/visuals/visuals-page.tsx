@@ -1,8 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, ImagePlus, Plus, X } from "lucide-react";
+import { ImagePlus, Plus, X } from "lucide-react";
 import { type ChangeEvent, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link } from "react-router";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -318,9 +317,6 @@ export function VisualsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <Link to={`/projets/${project.id}?onglet=visuals`} className="flex items-center gap-1 text-sm text-muted-foreground">
-        <ArrowLeft className="size-4" /> {project.name}
-      </Link>
       <div>
         <h1 className="text-xl font-semibold">Visuels publicitaires</h1>
         <p className="text-sm text-muted-foreground">

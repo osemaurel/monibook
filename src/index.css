@@ -1,12 +1,32 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter/wght.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --color-canvas: var(--canvas);
+    --color-surface-dark: var(--surface-dark);
+    --color-surface-dark-foreground: var(--surface-dark-foreground);
+    --color-surface-floating: var(--surface-floating);
+    --color-surface-sunken: var(--surface-sunken);
+    --color-brand: var(--brand);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-brand-hover: var(--brand-hover);
+    --color-brand-solid: var(--brand-solid);
+    --color-brand-solid-foreground: var(--brand-solid-foreground);
+    --color-brand-solid-hover: var(--brand-solid-hover);
+    --color-brand-ink: var(--brand-ink);
+    --color-brand-tint: var(--brand-tint);
+    --color-ghost-hover: var(--ghost-hover);
+    --color-ghost-selected: var(--ghost-selected);
+    --color-success: var(--success);
+    --color-success-background: var(--success-background);
+    --color-warning: var(--warning);
+    --color-warning-background: var(--warning-background);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -38,82 +58,162 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
+    --radius-sm: calc(var(--radius) * 0.5);
+    --radius-md: calc(var(--radius) * 0.75);
     --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+    --radius-xl: calc(var(--radius) * 1.5);
+    --radius-2xl: calc(var(--radius) * 2);
+    --radius-3xl: calc(var(--radius) * 3);
+    --radius-4xl: calc(var(--radius) * 4);
+    --radius-card: var(--card-radius);
+    --shadow-affordance-raised: var(--affordance-raised);
+    --shadow-affordance-raised-hover: var(--affordance-raised-hover);
+    --shadow-affordance-press: var(--affordance-press);
+    --shadow-affordance-bordered: var(--affordance-bordered);
+    --shadow-affordance-bordered-hover: var(--affordance-bordered-hover);
+    --shadow-affordance-bordered-press: var(--affordance-bordered-press);
+    --shadow-affordance-brand: var(--affordance-brand);
+    --shadow-affordance-brand-hover: var(--affordance-brand-hover);
+    --shadow-control: var(--affordance-raised);
+    --shadow-raised: var(--elevation-3);
+    --shadow-floating: var(--elevation-diffuse);
+    /* Type scale of the reference: running text at 13 px. */
+    --text-sm: 0.8125rem;
+    --text-sm--line-height: 1.25rem;
+    --text-lg: 1rem;
+    --text-lg--line-height: 1.5rem;
+    --text-micro: 0.6875rem;
+    --text-micro--line-height: 1rem;
+    --text-caption: 0.75rem;
+    --text-caption--line-height: 1rem;
+    --text-body: 0.8125rem;
+    --text-body--line-height: 1.25rem;
+    --text-lead: 0.875rem;
+    --text-lead--line-height: 1.25rem;
+    --text-title: 1.25rem;
+    --text-title--line-height: 1.625rem;
+    --text-stat: 1.5rem;
+    --text-stat--line-height: 2rem;
+    --spacing-control-xs: 1.625rem;
+    --spacing-control-sm: 1.75rem;
+    --spacing-control-md: 2rem;
+    --spacing-control-lg: 2.25rem;
 }
 
+/*
+ * Layout, sizes, type scale and components follow the reference interface; only the colours are ours:
+ * electric blue, cool greys and night blue.
+ */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --background: #ffffff;
+    --canvas: #f5f5f5;
+    --foreground: #0f121e;
+    --card: #ffffff;
+    --card-foreground: #0f121e;
+    --popover: #ffffff;
+    --popover-foreground: #0f121e;
+    --primary: #0f121e;
+    --primary-foreground: #ffffff;
+    --secondary: #f4f7fc;
+    --secondary-foreground: #0f121e;
+    --muted: #f4f7fc;
+    --muted-foreground: #646a7a;
+    --accent: #f4f7fc;
+    --accent-foreground: #0f121e;
+    --destructive: #e5484d;
+    --border: #e6e8ef;
+    --input: #e6e8ef;
+    --ring: #0a6eff;
+    --ghost-hover: color-mix(in oklch, var(--foreground) 7%, transparent);
+    --ghost-selected: color-mix(in oklch, var(--foreground) 12%, transparent);
+    --surface-sunken: color-mix(in oklch, var(--foreground) 4.5%, transparent);
+    --tabs-bar-bg: #e9ecf2;
+    --tabs-pill-bg: var(--background);
+    --brand: #0a6eff;
+    --brand-foreground: #ffffff;
+    --brand-hover: #0a5cf0;
+    --brand-solid: #0a6eff;
+    --brand-solid-foreground: #ffffff;
+    --brand-solid-hover: #104cd9;
+    --brand-ink: #0a5ce0;
+    --brand-tint: #ebf3ff;
+    --surface-dark: #030828;
+    --surface-dark-foreground: #f5f7ff;
+    --surface-floating: #0e1638;
+    --success: #16a34a;
+    --success-background: #dcfce7;
+    --warning: #d97706;
+    --warning-background: #fef3c7;
+    --chart-1: #0a6eff;
+    --chart-2: #00aaff;
+    --chart-3: #4054cc;
+    --chart-4: #d97706;
+    --chart-5: #e5484d;
+    --elevation-3: 0 0 0 1px #0000000f, 0 4px 10px -4px #0000001a, 0 14px 34px -8px #0000002e;
+    --elevation-diffuse: 0 8px 24px -12px #00000024, 0 40px 120px -32px #00000038;
+    --affordance-raised: 0 0 0 1px #0000000f, 0 1px 2px -1px #00000014;
+    --affordance-raised-hover: 0 0 0 1px #00000017, 0 2px 4px -2px #0000001f;
+    --affordance-press: 0 0 0 1px #00000017, 0 1px 1px #0000000d;
+    --affordance-bordered: 0 1px 2px -1px #00000014;
+    --affordance-bordered-hover: 0 2px 4px -2px #0000001f;
+    --affordance-bordered-press: 0 1px 1px #0000000d;
+    --affordance-brand: inset 0 0 0 1px #0000000f;
+    --affordance-brand-hover: inset 0 0 0 1px #00000014, 0 1px 1px #00000014;
+    --radius: 0.5rem;
+    --card-radius: 1rem;
+    --sidebar: var(--surface-dark);
+    --sidebar-foreground: var(--surface-dark-foreground);
+    --sidebar-primary: var(--brand);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: rgb(255 255 255 / 0.08);
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgb(255 255 255 / 0.12);
+    --sidebar-ring: #0a6eff;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --background: #070b1a;
+    --canvas: #02030c;
+    --foreground: #f5f7ff;
+    --card: #0e1430;
+    --card-foreground: #f5f7ff;
+    --popover: #121a3a;
+    --popover-foreground: #f5f7ff;
+    --primary: #e6e8ef;
+    --primary-foreground: #0f121e;
+    --secondary: #141c3d;
+    --secondary-foreground: #f5f7ff;
+    --muted: #141c3d;
+    --muted-foreground: #9aa3b8;
+    --accent: #141c3d;
+    --accent-foreground: #f5f7ff;
+    --destructive: #ff6369;
+    --border: rgb(255 255 255 / 0.1);
+    --input: rgb(255 255 255 / 0.15);
+    --ring: #3b8bff;
+    --tabs-bar-bg: rgb(255 255 255 / 0.05);
+    --tabs-pill-bg: rgb(255 255 255 / 0.09);
+    --brand-solid: #0a6eff;
+    --brand-solid-foreground: #ffffff;
+    --brand-solid-hover: #2b80ff;
+    --brand-ink: #5c9dff;
+    --brand-tint: rgb(10 110 255 / 0.18);
+    --surface-dark: #030828;
+    --surface-floating: #0e1638;
+    --success: #4ade80;
+    --success-background: rgb(74 222 128 / 0.14);
+    --warning: #fbbf24;
+    --warning-background: rgb(251 191 36 / 0.14);
+    --chart-1: #3b8bff;
+    --chart-2: #38c6ff;
+    --chart-3: #8b9cff;
+    --chart-4: #fbbf24;
+    --chart-5: #ff6369;
+    --elevation-3: 0 0 0 1px #ffffff14, 0 8px 24px -8px #00000099;
+    --affordance-raised: 0 0 0 1px #ffffff14, 0 1px 2px -1px #00000080;
+    --affordance-raised-hover: 0 0 0 1px #ffffff1f, 0 2px 4px -2px #00000099;
+    --affordance-bordered: 0 1px 2px -1px #00000080;
+    --affordance-bordered-hover: 0 2px 4px -2px #00000099;
 }
 
 @layer base {
@@ -121,12 +221,23 @@
     @apply border-border outline-ring/50;
     }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
     }
   html {
     @apply font-sans;
     }
 }
+
+/* Small capitals that title a group (navigation, card sections). */
+@utility section-label {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
 /* Chapter preview in the ebook editor (same structure as the PDF). */
 @layer components {
   .ebook-prose { font-size: 0.95rem; line-height: 1.6; }

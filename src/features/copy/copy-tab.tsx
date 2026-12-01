@@ -22,7 +22,7 @@ export function CopyTab({ module }: { module: ProjectModule }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-lg bg-muted/60 p-3 text-sm">
+      <div className="rounded-lg bg-muted p-3 text-body">
         <p className="font-medium">{saved.length > 0 ? "Ce module produit :" : "Ce module produira :"}</p>
         <p className="text-muted-foreground">{module.produces}</p>
       </div>
@@ -44,7 +44,7 @@ export function CopyTab({ module }: { module: ProjectModule }) {
           </div>
         </section>
       )}
-      <Button size="lg" asChild>
+      <Button className="self-start" asChild>
         <Link to="textes">{saved.length > 0 ? "Voir et rédiger des textes" : "Rédiger des textes"}</Link>
       </Button>
     </div>

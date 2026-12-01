@@ -1,6 +1,4 @@
-import { ArrowLeft } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router";
 import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -61,9 +59,6 @@ export function VideosPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link to={`/projets/${project.id}?onglet=videos`} className="flex items-center gap-1 text-sm text-muted-foreground">
-        <ArrowLeft className="size-4" /> {project.name}
-      </Link>
       <div>
         <h1 className="text-xl font-semibold">Vidéos publicitaires</h1>
         <p className="text-sm text-muted-foreground">

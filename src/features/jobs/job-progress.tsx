@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 import { jobKindLabel } from "./job-kinds";
 import { isActive, type JobView } from "./jobs-cache";
 
-const STATUS: Record<JobView["status"], { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
+const STATUS: Record<JobView["status"], { label: string; variant: "default" | "success" | "destructive" | "outline" }> = {
   queued: { label: "En attente", variant: "outline" },
-  running: { label: "En cours", variant: "secondary" },
-  done: { label: "Terminé", variant: "default" },
+  running: { label: "En cours", variant: "default" },
+  done: { label: "Terminé", variant: "success" },
   failed: { label: "Échec", variant: "destructive" },
 };
 
@@ -35,7 +35,7 @@ export function JobProgress({ job, href, className }: { job: JobView; href?: str
   const active = isActive(job);
 
   return (
-    <div className={cn("flex flex-col gap-2 rounded-lg border p-3", className)} aria-live="polite">
+    <div className={cn("flex flex-col gap-2 rounded-xl border bg-card p-3.5", className)} aria-live="polite">
       <div className="flex items-start justify-between gap-2">
         <p className="min-w-0 font-medium">
           {href ? <Link to={href} className="underline-offset-4 hover:underline">{jobKindLabel(job.kind)}</Link> : jobKindLabel(job.kind)}

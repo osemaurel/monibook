@@ -20,14 +20,14 @@ export function EbookTab({ module }: { module: ProjectModule }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-lg bg-muted/60 p-3 text-sm">
+      <div className="rounded-lg bg-muted p-3 text-body">
         <p className="font-medium">{data?.written_at ? "Ce module produit :" : "Ce module produira :"}</p>
         <p className="text-muted-foreground">{module.produces}</p>
       </div>
 
       {!data
         ? (
-          <Button size="lg" asChild>
+          <Button className="self-start" asChild>
             <Link to="ebook">Commencer l'ebook</Link>
           </Button>
         )

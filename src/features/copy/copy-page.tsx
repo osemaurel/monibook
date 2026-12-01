@@ -400,9 +400,6 @@ function TypePicker({ project }: { project: Project }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <Link to={`/projets/${project.id}?onglet=texts`} className="flex items-center gap-1 text-sm text-muted-foreground">
-        <ArrowLeft className="size-4" /> {project.name}
-      </Link>
       <div>
         <h1 className="text-xl font-semibold">Textes de vente</h1>
         <p className="text-sm text-muted-foreground">

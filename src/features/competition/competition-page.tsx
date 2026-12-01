@@ -1,6 +1,5 @@
-import { ArrowLeft, ImagePlus, Link2, X } from "lucide-react";
+import { ImagePlus, Link2, X } from "lucide-react";
 import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
-import { Link } from "react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -257,9 +256,6 @@ export function CompetitionPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <Link to={`/projets/${project.id}?onglet=competition`} className="flex items-center gap-1 text-sm text-muted-foreground">
-        <ArrowLeft className="size-4" /> {project.name}
-      </Link>
       <div>
         <h1 className="text-xl font-semibold">Concurrence</h1>
         <p className="text-sm text-muted-foreground">
