@@ -16,6 +16,8 @@ restent les nôtres.
   `shadow-raised` (onglet actif, menus).
 - Couleurs : marque `#0A6EFF` (`bg-brand-solid`, texte bleu `text-brand-ink`), cadre et rail `#030828`
   (`bg-surface-dark`), fond gris `#F5F5F5` (`bg-canvas`), gris bleutés pour `muted` et les bordures.
+  Thème sombre : noir et gris neutres (cadre presque noir, panneaux `#161616`), le bleu reste pour les
+  actions ; jamais de bleu nuit en sombre.
 - `cn` (src/lib/utils.ts) connaît cette échelle : sans lui, `text-caption` et une couleur de texte
   s'annuleraient.
 

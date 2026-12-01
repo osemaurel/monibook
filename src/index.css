@@ -172,48 +172,55 @@
 }
 
 .dark {
-    --background: #0a1024;
-    --canvas: #02030c;
-    --foreground: #f5f7ff;
-    --card: #0f1733;
-    --card-foreground: #f5f7ff;
-    --popover: #141d40;
-    --popover-foreground: #f5f7ff;
-    --primary: #e6e8ef;
-    --primary-foreground: #0f121e;
-    --secondary: #16204a;
-    --secondary-foreground: #f5f7ff;
-    --muted: #16204a;
-    --muted-foreground: #9aa3b8;
-    --accent: #16204a;
-    --accent-foreground: #f5f7ff;
-    --destructive: #ff6369;
-    --border: rgb(255 255 255 / 0.1);
-    --input: rgb(255 255 255 / 0.15);
+    /* Black and neutral greys, as the reference dark theme; the blue stays for actions. */
+    --surface-dark: oklch(10.5% 0 0);
+    --canvas: oklch(10.5% 0 0);
+    --background: #161616;
+    --foreground: oklch(98.5% 0 0);
+    --card: oklch(20.5% 0 0);
+    --card-foreground: oklch(98.5% 0 0);
+    --popover: oklch(24.7% 0 0);
+    --popover-foreground: oklch(98.5% 0 0);
+    --primary: oklch(92.2% 0 0);
+    --primary-foreground: oklch(20.5% 0 0);
+    --secondary: oklch(26.9% 0 0);
+    --secondary-foreground: oklch(98.5% 0 0);
+    --muted: oklch(26.9% 0 0);
+    --muted-foreground: oklch(70.8% 0 0);
+    --accent: oklch(26.9% 0 0);
+    --accent-foreground: oklch(98.5% 0 0);
+    --destructive: oklch(70.4% 0.191 22.216);
+    --border: oklch(100% 0 0 / 0.1);
+    --input: oklch(100% 0 0 / 0.15);
     --ring: #3b8bff;
-    --tabs-bar-bg: rgb(255 255 255 / 0.05);
-    --tabs-pill-bg: rgb(255 255 255 / 0.09);
+    --ghost-hover: color-mix(in oklch, var(--foreground) 10%, transparent);
+    --tabs-bar-bg: oklch(22% 0 0);
+    --tabs-pill-bg: oklch(32% 0 0);
+    --surface-floating: #303035;
     --brand-solid: #0a6eff;
     --brand-solid-foreground: #ffffff;
     --brand-solid-hover: #2b80ff;
     --brand-ink: #5c9dff;
     --brand-tint: rgb(10 110 255 / 0.18);
-    --surface-dark: #02030c;
-    --surface-floating: #0e1638;
-    --success: #4ade80;
-    --success-background: rgb(74 222 128 / 0.14);
-    --warning: #fbbf24;
-    --warning-background: rgb(251 191 36 / 0.14);
+    --success: #22c55e;
+    --success-background: rgb(34 197 94 / 0.14);
+    --warning: #f59e0b;
+    --warning-background: rgb(245 158 11 / 0.14);
     --chart-1: #3b8bff;
     --chart-2: #38c6ff;
     --chart-3: #8b9cff;
-    --chart-4: #fbbf24;
+    --chart-4: #f59e0b;
     --chart-5: #ff6369;
-    --elevation-3: 0 0 0 1px #ffffff14, 0 8px 24px -8px #00000099;
-    --affordance-raised: 0 0 0 1px #ffffff14, 0 1px 2px -1px #00000080;
-    --affordance-raised-hover: 0 0 0 1px #ffffff1f, 0 2px 4px -2px #00000099;
-    --affordance-bordered: 0 1px 2px -1px #00000080;
-    --affordance-bordered-hover: 0 2px 4px -2px #00000099;
+    --elevation-3: inset 0 1px 0 #ffffff1a, 0 0 0 1px #ffffff1a, 0 6px 16px #00000080, 0 24px 56px -12px #000000b3;
+    --affordance-raised: inset 0 1px 0 #ffffff12, 0 0 0 1px #ffffff12, 0 2px 8px -3px #00000080;
+    --affordance-raised-hover: inset 0 1px 0 #ffffff1a, 0 0 0 1px #ffffff1a, 0 2px 8px -3px #00000080;
+    --affordance-bordered: 0 1px 2px #00000080, inset 0 1px 0 #ffffff0a;
+    --affordance-bordered-hover: 0 2px 4px -2px #00000099, inset 0 1px 0 #ffffff0a;
+    --sidebar: oklch(20.5% 0 0);
+    --sidebar-foreground: oklch(98.5% 0 0);
+    --sidebar-accent: oklch(26.9% 0 0);
+    --sidebar-accent-foreground: oklch(98.5% 0 0);
+    --sidebar-border: oklch(100% 0 0 / 0.1);
 }
 
 @layer base {

@@ -34,7 +34,7 @@ export function AuthLayout({
         <div className="absolute top-0 left-1/2 flex -translate-x-1/2">
           <BrandLogo className="text-[17px]" />
         </div>
-        <div className="grid min-h-[min(52rem,calc(100dvh-8rem))] w-full gap-4 rounded-[32px] bg-card p-4 lg:grid-cols-2">
+        <div className="grid min-h-[min(52rem,calc(100dvh-8rem))] w-full gap-4 rounded-[32px] bg-secondary p-4 lg:grid-cols-2">
           <div className="flex min-h-0 flex-col px-4 py-10 sm:px-10">
             <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 [&_[data-slot=button]]:rounded-lg [&_[data-slot=input]]:h-10 [&_[data-slot=input]]:rounded-lg [&_button[type=submit]]:w-full">
               <div className="flex flex-col gap-1.5">
