@@ -1,6 +1,9 @@
+import { ArrowLeft, PauseCircle, RotateCw, SearchX, WifiOff } from "lucide-react";
 import { createBrowserRouter, isRouteErrorResponse, Link, Outlet, useRouteError } from "react-router";
 import { AppShell, type RouteHandle } from "@/components/app-shell";
+import { StatusScreen } from "@/components/creation-kit";
 import { MemberShell } from "@/components/member-shell";
+import { Button } from "@/components/ui/button";
 import { RequireAccess, RequireAuth } from "@/features/auth/guards";
 import { LoginPage } from "@/features/auth/login-page";
 import { ProjectProvider } from "@/features/projects/project-context";
@@ -13,12 +16,19 @@ const HOME: RouteHandle = { wide: true, canvas: true };
 /** Screens with their own header bar and side panel. */
 const BARE: RouteHandle = { bare: true };
 
+function BackHome() {
+  return (
+    <Button asChild variant="secondary" size="sm">
+      <Link to="/"><ArrowLeft data-icon="inline-start" /> Retour à l'accueil</Link>
+    </Button>
+  );
+}
+
 function NotFound() {
   return (
-    <div className="flex flex-col gap-2">
-      <p>Cette page n'existe pas.</p>
-      <Link to="/" className="text-sm underline underline-offset-4">Retour au tableau de bord</Link>
-    </div>
+    <StatusScreen icon={SearchX} title="Cette page n'existe pas." action={<BackHome />}>
+      Le lien est peut-être incomplet, ou la page a été déplacée.
+    </StatusScreen>
   );
 }
 
@@ -27,10 +37,9 @@ function RequireModule({ module }: { module: ModuleKey }) {
   const switches = useModuleSwitches();
   if (!switches[module]) {
     return (
-      <div className="flex flex-col gap-2">
-        <p>Ce service est momentanément indisponible.</p>
-        <Link to="/" className="text-sm underline underline-offset-4">Retour au tableau de bord</Link>
-      </div>
+      <StatusScreen icon={PauseCircle} title="Ce service est momentanément indisponible." action={<BackHome />}>
+        Vos créations déjà terminées restent dans vos projets.
+      </StatusScreen>
     );
   }
   return <Outlet />;
@@ -41,13 +50,18 @@ function RouteError() {
   const error = useRouteError();
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-4 text-center">
-      <p className="max-w-sm">
-        {notFound ? "Cette page n'existe pas." : "Cette page n'a pas pu être chargée. Vérifiez votre connexion puis rechargez la page."}
-      </p>
-      <button type="button" className="rounded-lg border px-4 py-2 text-sm" onClick={() => window.location.reload()}>
-        Recharger la page
-      </button>
+    <div className="grid min-h-dvh place-items-center bg-background">
+      <StatusScreen
+        icon={notFound ? SearchX : WifiOff}
+        title={notFound ? "Cette page n'existe pas." : "Cette page n'a pas pu être chargée."}
+        action={
+          <Button variant="secondary" size="sm" onClick={() => window.location.reload()}>
+            <RotateCw data-icon="inline-start" /> Recharger la page
+          </Button>
+        }
+      >
+        {!notFound && "Vérifiez votre connexion puis rechargez la page."}
+      </StatusScreen>
     </div>
   );
 }

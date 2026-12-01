@@ -43,8 +43,9 @@ function ReadyVideo({ item, asset }: { item: VideoItem; asset: VideoAsset & { pa
   }
 
   return (
-    <article className="flex flex-col gap-3 rounded-lg border p-3">
-      <div className={cn("mx-auto w-full overflow-hidden rounded-md bg-black", format === "9:16" ? "max-w-60" : "")}>
+    <article className="flex flex-col gap-3 rounded-card border bg-card p-3 shadow-affordance-bordered">
+      <div className="rounded-lg bg-muted/60 p-3">
+      <div className={cn("mx-auto w-full overflow-hidden rounded-md bg-black shadow-raised", format === "9:16" ? "max-w-52" : "")}>
         <div className={VIDEO_FORMATS[format].aspect}>
           {video.data
             ? (
@@ -60,9 +61,10 @@ function ReadyVideo({ item, asset }: { item: VideoItem; asset: VideoAsset & { pa
             : <Skeleton className="size-full" />}
         </div>
       </div>
+      </div>
       <div className="flex flex-col gap-1">
         <div className="flex items-start justify-between gap-2">
-          <p className="min-w-0 text-sm font-medium">{asset.title}</p>
+          <p className="min-w-0 text-body font-semibold">{asset.title}</p>
           {demo && <Badge variant="outline" className="shrink-0">Démonstration</Badge>}
         </div>
         <p className="text-xs text-muted-foreground">
@@ -79,8 +81,8 @@ function ReadyVideo({ item, asset }: { item: VideoItem; asset: VideoAsset & { pa
           </p>
         )}
       </div>
-      <Button variant="outline" onClick={download} disabled={downloading}>
-        <Download /> {downloading ? "Préparation…" : "Télécharger en HD"}
+      <Button variant="secondary" onClick={download} disabled={downloading}>
+        <Download data-icon="inline-start" /> {downloading ? "Préparation…" : "Télécharger en HD"}
       </Button>
     </article>
   );

@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronRight, Copy, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronRight, Copy, Info, PenLine, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Chip, PageIntro } from "@/components/creation-kit";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -266,15 +267,18 @@ function GenerateCopy({ type, project }: { type: CopyTypeDefinition; project: Pr
 
   return (
     <div className="flex flex-col gap-3 rounded-card border bg-card p-3">
+      <div className="flex min-h-7 items-center gap-2 text-body text-muted-foreground">
+        <Sparkles className="size-4" aria-hidden /> {free ? "Votre demande" : "Nouvelle rédaction"}
+      </div>
       <Field>
-        <FieldLabel htmlFor="copy-request">{free ? "Votre demande" : "Précision (facultatif)"}</FieldLabel>
+        <FieldLabel htmlFor="copy-request" className="sr-only">{free ? "Votre demande" : "Précision (facultatif)"}</FieldLabel>
         <Textarea
           id="copy-request"
           rows={free ? 4 : 2}
           maxLength={free ? FREE_REQUEST_MAX_LENGTH : INSTRUCTIONS_MAX_LENGTH}
           placeholder={free
             ? "Ex. : un message WhatsApp pour relancer les clients qui ont demandé le prix sans acheter"
-            : "Ex. : insistez sur le prix de lancement"}
+            : "Précision facultative, ex. : insistez sur le prix de lancement"}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
@@ -284,12 +288,15 @@ function GenerateCopy({ type, project }: { type: CopyTypeDefinition; project: Pr
             : "Tout part de votre projet : promesse, public, prix, offre et contenu de l'ebook."}
         </FieldDescription>
       </Field>
-      <CreditCost check={check} />
-      <Button type="button" size="lg" onClick={launch} disabled={!valid || !check.affordable || createJob.isPending}>
-        {createJob.isPending
-          ? "Lancement…"
-          : `Écrire ${count} variations${check.cost !== undefined ? ` · ${formatCredits(check.cost)}` : ""}`}
-      </Button>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+        <CreditCost check={check} className="sm:w-auto" />
+        <Button type="button" onClick={launch} disabled={!valid || !check.affordable || createJob.isPending}>
+          <Sparkles data-icon="inline-start" />
+          {createJob.isPending
+            ? "Lancement…"
+            : `Écrire ${count} variations${check.cost !== undefined ? ` · ${formatCredits(check.cost)}` : ""}`}
+        </Button>
+      </div>
     </div>
   );
 }
@@ -362,13 +369,10 @@ function TypeView({ type, project }: { type: CopyTypeDefinition; project: Projec
       <Link to="?" className="flex items-center gap-1 text-sm text-muted-foreground">
         <ArrowLeft className="size-4" /> Tous les types de textes
       </Link>
-      <div>
-        <h1 className="text-stat font-semibold">{type.label}</h1>
-        <p className="text-sm text-muted-foreground">
-          {type.description}
-          {type.id !== "free" && " Quatre variations, une par angle : émotionnel, chiffré, témoignage, urgence."}
-        </p>
-      </div>
+      <PageIntro
+        title={type.label}
+        description={`${type.description}${type.id !== "free" ? " Quatre variations, une par angle : émotionnel, chiffré, témoignage, urgence." : ""}`}
+      />
       <GenerateCopy type={type} project={project} />
       <Generations type={type} project={project} />
       {saved.length > 0 && (
@@ -391,10 +395,13 @@ function MissingContextHint({ project }: { project: Project }) {
   if (missing.length === 0) return null;
   const list = new Intl.ListFormat("fr", { type: "conjunction" }).format(missing);
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-800 dark:bg-amber-950">
-      <p>Pour des textes plus justes, complétez {list} dans votre projet : tous les textes en dépendent.</p>
-      <Button size="sm" variant="outline" className="self-start" asChild>
-        <Link to={`/projets/${project.id}/modifier`}>Compléter le projet</Link>
+    <div className="flex flex-col gap-2 rounded-lg border bg-muted/50 px-4 py-2.5 sm:flex-row sm:items-center">
+      <Info className="hidden size-4 shrink-0 text-muted-foreground sm:block" aria-hidden />
+      <p className="flex-1 text-body text-muted-foreground">
+        Pour des textes plus justes, complétez {list} dans votre projet : tous les textes en dépendent.
+      </p>
+      <Button size="sm" className="self-start sm:self-center" asChild>
+        <Link to={`/projets/${project.id}/modifier`}>Compléter</Link>
       </Button>
     </div>
   );
@@ -408,18 +415,15 @@ function TypePicker({ project }: { project: Project }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="text-stat font-semibold">Textes de vente</h1>
-        <p className="text-sm text-muted-foreground">
-          Choisissez un type de texte. Chacun est écrit à partir de votre projet, en plusieurs variations aux angles
-          différents.
-        </p>
-      </div>
+      <PageIntro
+        title="Textes de vente"
+        description="Choisissez un type de texte. Chacun est écrit à partir de votre projet, en plusieurs variations aux angles différents."
+      />
       <MissingContextHint project={project} />
       {costs.isPending
         ? <Skeleton className="h-64 w-full" />
         : (
-          <nav aria-label="Types de textes" className="flex flex-col gap-2">
+          <nav aria-label="Types de textes" className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {COPY_TYPES.filter(priced).map((definition) => (
               <TypeLink key={definition.id} definition={definition} cost={costs.data![definition.kind]} saved={savedCount(definition.id)} />
             ))}
@@ -427,7 +431,7 @@ function TypePicker({ project }: { project: Project }) {
         )}
       {costs.data && priced(FREE_TYPE) && (
         <div className="flex flex-col gap-2 border-t pt-4">
-          <p className="text-sm text-muted-foreground">Besoin d'un autre texte ?</p>
+          <p className="section-label">Besoin d'un autre texte ?</p>
           <TypeLink definition={FREE_TYPE} cost={costs.data[FREE_TYPE.kind]} saved={savedCount("free")} subtle />
         </div>
       )}
@@ -449,12 +453,15 @@ function TypeLink({ definition, cost, saved, subtle }: {
         subtle && "border-dashed shadow-none",
       )}
     >
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
+        <PenLine className="size-4" aria-hidden />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-body font-semibold">{definition.label}</span>
-        <span className="text-xs text-muted-foreground">{definition.description}</span>
-        <span className="text-xs text-muted-foreground">
-          {formatCredits(cost)}
-          {saved > 0 && ` · ${saved} ${saved > 1 ? "textes enregistrés" : "texte enregistré"}`}
+        <span className="text-caption text-muted-foreground">{definition.description}</span>
+        <span className="flex flex-wrap gap-1">
+          <Chip>{formatCredits(cost)}</Chip>
+          {saved > 0 && <Chip className="text-muted-foreground">{saved} {saved > 1 ? "enregistrés" : "enregistré"}</Chip>}
         </span>
       </span>
       <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />

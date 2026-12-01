@@ -1,6 +1,7 @@
-import { Download } from "lucide-react";
+import { CalendarDays, Download, Frame, Palette } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Chip } from "@/components/creation-kit";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fileSlug } from "@/features/ebook/export-text";
@@ -13,6 +14,7 @@ import { cn } from "@/lib/utils";
 import type { VisualAsset, VisualBatch } from "./api";
 import { VISUAL_CONCEPTS, VISUAL_FORMATS, VISUAL_STYLES } from "./config";
 
+/** One visual: the image in a grey frame, its concept, a full-resolution download. */
 function VisualCard({ visual, headline }: { visual: VisualAsset; headline: string }) {
   const url = useSignedUrl(visual.path);
   const [downloading, setDownloading] = useState(false);
@@ -31,23 +33,28 @@ function VisualCard({ visual, headline }: { visual: VisualAsset; headline: strin
   }
 
   return (
-    <figure className="flex flex-col gap-1.5">
-      <div className={cn("overflow-hidden rounded-md border bg-muted", VISUAL_FORMATS[visual.format].aspect)}>
-        {url.data
-          ? <img src={url.data} alt={VISUAL_CONCEPTS[visual.concept]} loading="lazy" className="size-full object-cover" />
-          : <Skeleton className="size-full" />}
+    <figure className="flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-2">
+      <div className="rounded-lg bg-muted/60 p-2">
+        <div className={cn("overflow-hidden rounded-md bg-muted shadow-raised", VISUAL_FORMATS[visual.format].aspect)}>
+          {url.data
+            ? <img src={url.data} alt={VISUAL_CONCEPTS[visual.concept]} loading="lazy" className="size-full object-cover" />
+            : <Skeleton className="size-full" />}
+        </div>
       </div>
-      <figcaption className="text-xs text-muted-foreground">{VISUAL_CONCEPTS[visual.concept]}</figcaption>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        onClick={download}
-        disabled={downloading}
-        aria-label={`Télécharger le visuel ${visual.variation} en haute résolution`}
-      >
-        <Download /> {downloading ? "Préparation…" : "Télécharger"}
-      </Button>
+      <div className="flex items-center gap-2 px-1 pb-0.5">
+        <figcaption className="min-w-0 flex-1 truncate text-caption font-medium">{VISUAL_CONCEPTS[visual.concept]}</figcaption>
+        <Button
+          type="button"
+          variant="secondary"
+          size="icon-sm"
+          onClick={download}
+          disabled={downloading}
+          aria-label={`Télécharger le visuel ${visual.variation} en haute résolution`}
+          title="Télécharger en haute résolution"
+        >
+          <Download />
+        </Button>
+      </div>
     </figure>
   );
 }
@@ -57,17 +64,19 @@ export function VisualBatchCard({ batch }: { batch: VisualBatch }) {
   const { job, input, visuals } = batch;
   const format = VISUAL_FORMATS[input.format];
   return (
-    <article className="flex flex-col gap-3 rounded-lg border p-3">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <p className="font-medium">
-          {format.label} · {VISUAL_STYLES[input.style].label}
-        </p>
-        <p className="text-xs text-muted-foreground">{formatDateTime(job.created_at)}</p>
+    <article className="flex flex-col gap-3 rounded-card border bg-card p-3">
+      <header className="flex min-w-0 flex-wrap items-center gap-1.5">
+        <Chip><Frame className="size-3.5 text-muted-foreground" aria-hidden /> {format.label} · {format.ratio}</Chip>
+        <Chip><Palette className="size-3.5 text-muted-foreground" aria-hidden /> {VISUAL_STYLES[input.style].label}</Chip>
+        <Chip className="text-muted-foreground">
+          <CalendarDays className="size-3.5" aria-hidden /> {formatDateTime(job.created_at)}
+        </Chip>
+        <span className="ml-auto min-w-0 truncate text-body font-medium">{input.headline}</span>
       </header>
       {isActive(job) && <LiveJobProgress job={job} />}
       {job.status === "failed" && <JobProgress job={job} />}
       {job.status === "done" && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className={cn("grid gap-3", input.format === "square" ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-2 sm:grid-cols-4")}>
           {visuals.map((visual) => <VisualCard key={visual.id} visual={visual} headline={input.headline} />)}
         </div>
       )}

@@ -1,6 +1,7 @@
-import { ImagePlus, Mic } from "lucide-react";
+import { ImagePlus, Mic, UserRound } from "lucide-react";
 import { type ChangeEvent, useState } from "react";
 import { toast } from "sonner";
+import { StickyActions } from "@/components/creation-kit";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -70,8 +71,8 @@ function CreateAvatarPanel({ projectId }: { projectId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-3">
-      <p className="text-sm font-medium">Créer un avatar depuis une photo</p>
+    <div className="flex flex-col gap-3 rounded-xl border border-dashed bg-muted/40 p-3">
+      <p className="text-body font-semibold">Créer un avatar depuis une photo</p>
       <LatestProgress projectId={projectId} kind={AVATAR_CREATE_JOB_KIND} />
       <Field>
         <FieldLabel htmlFor="avatar-name">Nom de l'avatar</FieldLabel>
@@ -88,7 +89,7 @@ function CreateAvatarPanel({ projectId }: { projectId: string }) {
         <FieldDescription>De face, bien éclairée, visage dégagé. Compressée avant l'envoi.</FieldDescription>
       </Field>
       <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" className="mt-0.5 size-4" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <input type="checkbox" className="mt-0.5 size-4 accent-[var(--brand)]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>Cette photo me représente, ou la personne photographiée a donné son accord.</span>
       </label>
       <CreditCost check={check} />
@@ -142,8 +143,8 @@ function CloneVoicePanel({ projectId }: { projectId: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border p-3">
-      <p className="text-sm font-medium">Cloner votre voix</p>
+    <div className="flex flex-col gap-3 rounded-xl border border-dashed bg-muted/40 p-3">
+      <p className="text-body font-semibold">Cloner votre voix</p>
       <LatestProgress projectId={projectId} kind={VOICE_CLONE_JOB_KIND} />
       <Field>
         <FieldLabel htmlFor="voice-name">Nom de la voix</FieldLabel>
@@ -160,7 +161,7 @@ function CloneVoicePanel({ projectId }: { projectId: string }) {
         <FieldDescription>De 30 secondes à 2 minutes, au calme, en parlant naturellement. 10 Mo maximum.</FieldDescription>
       </Field>
       <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" className="mt-0.5 size-4" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <input type="checkbox" className="mt-0.5 size-4 accent-[var(--brand)]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>
           Cette voix est la mienne, ou son propriétaire m'a autorisé à la cloner. Je ne l'utiliserai pas pour me faire
           passer pour quelqu'un d'autre.
@@ -226,20 +227,20 @@ export function AvatarForm({ projectId, language, catalog, avatars, clones, scri
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <p className="text-sm text-muted-foreground">
+    <div className="flex flex-col gap-4">
+      <p className="text-body text-muted-foreground">
         Un présentateur lit la voix off de votre script, face caméra. Les textes à l'écran ne sont pas utilisés.
       </p>
       {simulated && (
-        <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+        <p className="rounded-lg border bg-muted/50 px-4 py-2.5 text-body text-muted-foreground">
           Démonstration : le service de présentateurs n'est pas encore activé. Les présentateurs et les voix proposés
           sont des exemples et la vidéo obtenue est une courte vidéo de test.
         </p>
       )}
       <FormatPicker value={format} onChange={setFormat} />
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">Présentateur</legend>
+      <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
+        <legend className="float-left mb-1 w-full text-body text-muted-foreground">Présentateur</legend>
         <div role="radiogroup" aria-label="Présentateur" className="grid grid-cols-3 gap-2">
           {avatars.map((a) => (
             <Choice key={a.id} selected={avatar === `photo:${a.id}`} onSelect={() => setAvatar(`photo:${a.id}`)} className="items-center text-center">
@@ -270,16 +271,17 @@ export function AvatarForm({ projectId, language, catalog, avatars, clones, scri
         {extra === "voice" && <CloneVoicePanel projectId={projectId} />}
       </div>
 
-      <div className="flex flex-col gap-2">
-        <CreditCost check={check} />
-        <Button type="button" size="lg" disabled={pending || !avatar || !voice || !check.affordable} onClick={launch}>
+      <p className="text-caption text-muted-foreground">
+        Vidéo HD sans filigrane. La création prend quelques minutes ; vos crédits sont débités seulement si la vidéo
+        est livrée.
+      </p>
+      <StickyActions>
+        <CreditCost check={check} className="w-auto flex-1 sm:flex-none" />
+        <Button type="button" disabled={pending || !avatar || !voice || !check.affordable} onClick={launch}>
+          <UserRound data-icon="inline-start" />
           {pending ? "Lancement…" : `Créer la vidéo avatar${check.cost !== undefined ? ` · ${formatCredits(check.cost)}` : ""}`}
         </Button>
-        <p className="text-xs text-muted-foreground">
-          Vidéo HD sans filigrane. La création prend quelques minutes ; vos crédits sont débités seulement si la vidéo
-          est livrée.
-        </p>
-      </div>
+      </StickyActions>
     </div>
   );
 }

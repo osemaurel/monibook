@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { CreatorMedia, StockVoice } from "./api";
@@ -12,6 +13,7 @@ export function voiceInput(value: VoiceValue): { kind: "stock" | "clone"; id: st
   return { kind: kind as "stock" | "clone", id };
 }
 
+/** A choice among options, with the look of the creation screens' option cards. */
 export function Choice({ selected, onSelect, children, className }: {
   selected: boolean;
   onSelect(): void;
@@ -24,17 +26,30 @@ export function Choice({ selected, onSelect, children, className }: {
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={cn("flex flex-col gap-1 rounded-lg border p-3 text-left", selected && "border-foreground bg-muted/50", className)}
+      className={cn(
+        "relative flex flex-col gap-1 rounded-xl border bg-card p-3 pr-8 text-left transition-[border-color,box-shadow] hover:border-foreground/35 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
+        selected && "border-brand ring-1 ring-brand",
+        className,
+      )}
     >
       {children}
+      <span
+        className={cn(
+          "absolute top-3 right-3 grid size-4 place-items-center rounded-full border bg-background text-white",
+          selected && "border-brand bg-brand",
+        )}
+        aria-hidden
+      >
+        {selected && <Check className="size-2.5" strokeWidth={3} />}
+      </span>
     </button>
   );
 }
 
 export function FormatPicker({ value, onChange }: { value: VideoFormat; onChange(value: VideoFormat): void }) {
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">Format</legend>
+    <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
+      <legend className="float-left mb-1 w-full text-body text-muted-foreground">Format</legend>
       <div role="radiogroup" aria-label="Format" className="grid grid-cols-2 gap-2">
         {(Object.keys(VIDEO_FORMATS) as VideoFormat[]).map((format) => (
           <Choice key={format} selected={value === format} onSelect={() => onChange(format)} className="flex-row items-center gap-3">
@@ -63,8 +78,8 @@ export function VoicePicker({ value, onChange, voices, clones, allowNone }: {
   allowNone: boolean;
 }) {
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">Voix off</legend>
+    <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
+      <legend className="float-left mb-1 w-full text-body text-muted-foreground">Voix off</legend>
       <div role="radiogroup" aria-label="Voix off" className="grid grid-cols-2 gap-2">
         {allowNone && (
           <Choice selected={value === "none"} onSelect={() => onChange("none")}>

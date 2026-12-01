@@ -1,9 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ImagePlus, Plus, X } from "lucide-react";
+import { Frame, ImagePlus, Images, Palette, Plus, Sparkles, TextCursorInput, X } from "lucide-react";
 import { type ChangeEvent, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { OptionCard, PageIntro, Panel, StickyActions } from "@/components/creation-kit";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -173,137 +174,134 @@ function VisualsForm({ project, ebookTitle, onLaunched }: {
   const price = digitsOnly(form.watch("price") ?? "");
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">Format</legend>
-        <div role="radiogroup" aria-label="Format" className="grid grid-cols-2 gap-2">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <Panel icon={Frame} title="Format">
+        <div role="radiogroup" aria-label="Format" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {(Object.keys(VISUAL_FORMATS) as VisualFormat[]).map((value) => (
-            <button
+            <OptionCard
               key={value}
-              type="button"
-              role="radio"
-              aria-checked={format === value}
-              onClick={() => form.setValue("format", value)}
-              className={cn(
-                "flex items-center gap-3 rounded-lg border p-3 text-left",
-                format === value && "border-foreground bg-muted/50",
-              )}
-            >
-              <span
-                aria-hidden
-                className={cn("shrink-0 rounded-sm border-2 border-current", value === "square" ? "size-7" : "h-9 w-5")}
-              />
-              <span className="flex flex-col">
-                <span className="text-sm font-medium">{VISUAL_FORMATS[value].label} · {VISUAL_FORMATS[value].ratio}</span>
-                <span className="text-xs text-muted-foreground">{VISUAL_FORMATS[value].use}</span>
-              </span>
-            </button>
+              name="visual-format"
+              value={value}
+              checked={format === value}
+              onChange={() => form.setValue("format", value)}
+              leading={
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted" aria-hidden>
+                  <span className={cn("rounded-[3px] border-2 border-current text-muted-foreground", value === "square" ? "size-5" : "h-6 w-3.5")} />
+                </span>
+              }
+              title={`${VISUAL_FORMATS[value].label} · ${VISUAL_FORMATS[value].ratio}`}
+              description={VISUAL_FORMATS[value].use}
+            />
           ))}
         </div>
-      </fieldset>
+      </Panel>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">Style</legend>
-        <div role="radiogroup" aria-label="Style" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <Panel icon={Palette} title="Style">
+        <div role="radiogroup" aria-label="Style" className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {(Object.keys(VISUAL_STYLES) as VisualStyle[]).map((value) => (
-            <button
+            <OptionCard
               key={value}
-              type="button"
-              role="radio"
-              aria-checked={style === value}
-              onClick={() => form.setValue("style", value)}
-              className={cn(
-                "flex flex-col gap-1.5 rounded-lg border p-3 text-left",
-                style === value && "border-foreground bg-muted/50",
-              )}
-            >
-              <span className="flex gap-1" aria-hidden>
-                {VISUAL_STYLES[value].swatch.map((color) => (
-                  <span key={color} className="size-4 rounded-full border" style={{ backgroundColor: color }} />
-                ))}
-              </span>
-              <span className="text-sm font-medium">{VISUAL_STYLES[value].label}</span>
-              <span className="text-xs text-muted-foreground">{VISUAL_STYLES[value].description}</span>
-            </button>
+              name="visual-style"
+              value={value}
+              checked={style === value}
+              onChange={() => form.setValue("style", value)}
+              leading={
+                <span className="grid size-9 shrink-0 grid-cols-2 gap-0.5 rounded-lg bg-muted p-1.5" aria-hidden>
+                  {VISUAL_STYLES[value].swatch.slice(0, 4).map((color) => (
+                    <span key={color} className="rounded-full ring-1 ring-black/10" style={{ backgroundColor: color }} />
+                  ))}
+                </span>
+              }
+              title={VISUAL_STYLES[value].label}
+              description={VISUAL_STYLES[value].description}
+            />
           ))}
         </div>
-      </fieldset>
+      </Panel>
 
-      <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium">Textes du visuel</p>
-        <p className="text-xs text-muted-foreground">
+      <Panel icon={TextCursorInput} title="Textes du visuel">
+        <p className="-mt-1 text-caption text-muted-foreground">
           Pré-remplis depuis votre projet. Ce que vous ajoutez ici est aussi enregistré dans le projet ; les autres
           modifications ne valent que pour ce lot.
         </p>
-      </div>
-      <FieldGroup>
-        <Field data-invalid={!!errors.headline}>
-          <FieldLabel htmlFor="headline">Titre affiché</FieldLabel>
-          <Input id="headline" aria-invalid={!!errors.headline} {...form.register("headline")} />
-          <FieldError errors={[errors.headline]} />
-        </Field>
-        <Field data-invalid={!!errors.promise}>
-          <FieldLabel htmlFor="promise">Promesse</FieldLabel>
-          <Textarea id="promise" rows={2} {...form.register("promise")} />
-          <FieldError errors={[errors.promise]} />
-        </Field>
-        <Field data-invalid={!!errors.price}>
-          <FieldLabel htmlFor="price">Prix (FCFA)</FieldLabel>
-          <Input id="price" inputMode="numeric" placeholder="Ex. : 5000" {...form.register("price")} />
-          {!errors.price && /^\d+$/.test(price) && <FieldDescription>Affiché : {formatFcfa(Number(price))}</FieldDescription>}
-          <FieldError errors={[errors.price]} />
-        </Field>
-        <Field data-invalid={!!errors.benefits}>
-          <FieldLabel htmlFor="benefits">Bénéfices</FieldLabel>
-          <Textarea id="benefits" rows={3} placeholder="Un bénéfice par ligne" {...form.register("benefits")} />
-          <FieldDescription>Un par ligne. Les {BENEFITS_ON_VISUAL} premiers apparaissent sur le visuel « Bénéfices ».</FieldDescription>
-          <FieldError errors={[errors.benefits]} />
-        </Field>
-        <Field data-invalid={!!errors.call_to_action}>
-          <FieldLabel htmlFor="call_to_action">Appel à l'action</FieldLabel>
-          <Input
-            id="call_to_action"
-            placeholder="Ex. : Je commande"
-            aria-invalid={!!errors.call_to_action}
-            {...form.register("call_to_action")}
-          />
-          <FieldError errors={[errors.call_to_action]} />
-        </Field>
-        <Field data-invalid={!!errors.guarantee}>
-          <FieldLabel htmlFor="guarantee">Garantie</FieldLabel>
-          <Input id="guarantee" placeholder="Ex. : Satisfait ou remboursé pendant 7 jours" {...form.register("guarantee")} />
-          <FieldError errors={[errors.guarantee]} />
-        </Field>
+        <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field data-invalid={!!errors.headline} className="sm:col-span-2">
+            <FieldLabel htmlFor="headline">Titre affiché</FieldLabel>
+            <Input id="headline" aria-invalid={!!errors.headline} {...form.register("headline")} />
+            <FieldError errors={[errors.headline]} />
+          </Field>
+          <Field data-invalid={!!errors.promise} className="sm:col-span-2">
+            <FieldLabel htmlFor="promise">Promesse</FieldLabel>
+            <Textarea id="promise" rows={2} {...form.register("promise")} />
+            <FieldError errors={[errors.promise]} />
+          </Field>
+          <Field data-invalid={!!errors.price}>
+            <FieldLabel htmlFor="price">Prix (FCFA)</FieldLabel>
+            <Input id="price" inputMode="numeric" placeholder="Ex. : 5000" {...form.register("price")} />
+            {!errors.price && /^\d+$/.test(price) && <FieldDescription>Affiché : {formatFcfa(Number(price))}</FieldDescription>}
+            <FieldError errors={[errors.price]} />
+          </Field>
+          <Field data-invalid={!!errors.call_to_action}>
+            <FieldLabel htmlFor="call_to_action">Appel à l'action</FieldLabel>
+            <Input
+              id="call_to_action"
+              placeholder="Ex. : Je commande"
+              aria-invalid={!!errors.call_to_action}
+              {...form.register("call_to_action")}
+            />
+            <FieldError errors={[errors.call_to_action]} />
+          </Field>
+          <Field data-invalid={!!errors.benefits} className="sm:col-span-2">
+            <FieldLabel htmlFor="benefits">Bénéfices</FieldLabel>
+            <Textarea id="benefits" rows={3} placeholder="Un bénéfice par ligne" {...form.register("benefits")} />
+            <FieldDescription>Un par ligne. Les {BENEFITS_ON_VISUAL} premiers apparaissent sur le visuel « Bénéfices ».</FieldDescription>
+            <FieldError errors={[errors.benefits]} />
+          </Field>
+          <Field data-invalid={!!errors.guarantee} className="sm:col-span-2">
+            <FieldLabel htmlFor="guarantee">Garantie</FieldLabel>
+            <Input id="guarantee" placeholder="Ex. : Satisfait ou remboursé pendant 7 jours" {...form.register("guarantee")} />
+            <FieldError errors={[errors.guarantee]} />
+          </Field>
+        </FieldGroup>
+      </Panel>
 
-        <Field data-invalid={!!referenceError}>
-          <FieldLabel>Référence visuelle (facultatif)</FieldLabel>
-          <div className="flex items-center gap-3">
-            {previewUrl && <img src={previewUrl} alt="Référence choisie" className="size-16 rounded-md border object-cover" />}
-            <Button type="button" variant="outline" asChild>
-              <label htmlFor="reference-input" className="cursor-pointer">
-                <ImagePlus /> {reference ? "Changer l'image" : "Ajouter une image"}
-              </label>
-            </Button>
-            {reference && (
-              <Button type="button" variant="ghost" size="icon" aria-label="Retirer la référence" onClick={() => setReference(null)}>
-                <X />
-              </Button>
+      <Panel icon={ImagePlus} title="Référence visuelle (facultatif)">
+        <div className="flex items-center gap-3 rounded-lg border border-dashed p-3">
+          {previewUrl
+            ? <img src={previewUrl} alt="Référence choisie" className="size-14 shrink-0 rounded-md border object-cover" />
+            : (
+              <span className="grid size-14 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
+                <ImagePlus className="size-5" aria-hidden />
+              </span>
             )}
-            <input id="reference-input" type="file" accept={ACCEPTED_COVER_TYPES} className="sr-only" onChange={pickReference} />
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <p className="text-body font-medium">{reference ? reference.name : "Un style qui vous plaît"}</p>
+            <p className="text-caption text-muted-foreground">
+              Des couleurs ou une ambiance à suivre. JPEG, PNG ou WebP, compressée avant l'envoi.
+            </p>
           </div>
-          <FieldDescription>Un style, des couleurs ou une ambiance qui vous plaisent. Compressée avant l'envoi.</FieldDescription>
-          {referenceError && <FieldError>{referenceError}</FieldError>}
-        </Field>
-      </FieldGroup>
+          <Button type="button" variant="secondary" size="sm" asChild>
+            <label htmlFor="reference-input" className="cursor-pointer">{reference ? "Changer" : "Ajouter"}</label>
+          </Button>
+          {reference && (
+            <Button type="button" variant="ghost" size="icon-xs" aria-label="Retirer la référence" onClick={() => setReference(null)}>
+              <X />
+            </Button>
+          )}
+          <input id="reference-input" type="file" accept={ACCEPTED_COVER_TYPES} className="sr-only" onChange={pickReference} />
+        </div>
+        {referenceError && <p className="text-caption text-destructive">{referenceError}</p>}
+      </Panel>
 
-      <div className="flex flex-col gap-2">
-        <CreditCost check={check} />
-        <Button type="submit" size="lg" disabled={pending || !check.affordable}>
+      <StickyActions>
+        <CreditCost check={check} className="w-auto flex-1 sm:flex-none" />
+        <Button type="submit" disabled={pending || !check.affordable}>
+          <Sparkles data-icon="inline-start" />
           {pending
             ? "Lancement…"
             : `Générer ${VARIATIONS_PER_BATCH} visuels${check.cost !== undefined ? ` · ${formatCredits(check.cost)}` : ""}`}
         </Button>
-      </div>
+      </StickyActions>
     </form>
   );
 }
@@ -313,46 +311,35 @@ export function VisualsPage() {
   const ebookTitle = useEbookTitle(project.id);
   const batches = useVisualBatches(project.id);
   const [formOpen, setFormOpen] = useState<boolean | null>(null);
-  const open = formOpen ?? batches.data?.length === 0;
+  const count = batches.data?.length ?? 0;
+  const open = formOpen ?? count === 0;
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="text-stat font-semibold">Visuels publicitaires</h1>
-        <p className="text-sm text-muted-foreground">
-          Chaque lot donne {VARIATIONS_PER_BATCH} visuels aux concepts différents : produit en vedette, bénéfices,
-          promesse et offre.
-        </p>
-      </div>
+      <PageIntro
+        title="Visuels publicitaires"
+        description={`Chaque lot donne ${VARIATIONS_PER_BATCH} visuels aux concepts différents : produit en vedette, bénéfices, promesse et offre.`}
+        action={count > 0 && (
+          open
+            ? <Button type="button" variant="secondary" onClick={() => setFormOpen(false)}>Fermer le formulaire</Button>
+            : <Button type="button" onClick={() => setFormOpen(true)}><Plus data-icon="inline-start" /> Nouveau lot</Button>
+        )}
+      />
 
       {batches.isPending || ebookTitle.isPending
-        ? <Skeleton className="h-64 w-full" />
-        : open
-        ? (
-          <section className="flex flex-col gap-4 rounded-card border bg-card p-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lead font-medium">Nouveau lot</h2>
-              {(batches.data?.length ?? 0) > 0 && (
-                <Button type="button" variant="ghost" size="sm" onClick={() => setFormOpen(false)}>Fermer</Button>
-              )}
-            </div>
-            <VisualsForm project={project} ebookTitle={ebookTitle.data ?? null} onLaunched={() => setFormOpen(false)} />
-          </section>
-        )
-        : (
-          <Button type="button" size="lg" onClick={() => setFormOpen(true)}>
-            <Plus /> Créer un nouveau lot
-          </Button>
-        )}
+        ? <Skeleton className="h-64 w-full rounded-card" />
+        : open && <VisualsForm project={project} ebookTitle={ebookTitle.data ?? null} onLaunched={() => setFormOpen(false)} />}
 
-      {(batches.data?.length ?? 0) > 0 && (
+      {count > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-lead font-medium">Vos lots</h2>
+          <h2 className="flex items-center gap-2 text-body text-muted-foreground">
+            <Images className="size-4" aria-hidden /> Vos lots <span className="tabular-nums">{count}</span>
+          </h2>
           {batches.data!.map((batch) => <VisualBatchCard key={batch.job.id} batch={batch} />)}
         </section>
       )}
       {batches.isError && (
-        <p className="text-sm text-destructive">Vos visuels n'ont pas pu être chargés. Vérifiez votre connexion.</p>
+        <p className="text-body text-destructive">Vos visuels n'ont pas pu être chargés. Vérifiez votre connexion.</p>
       )}
     </div>
   );

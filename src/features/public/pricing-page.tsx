@@ -34,15 +34,16 @@ export function PricingPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Tarifs</h1>
-        <p className="text-muted-foreground">Un accès payé une fois, puis des crédits consommés à chaque génération.</p>
+      <div className="flex flex-col items-center gap-3 text-center">
+        <p className="text-caption font-medium tracking-[0.12em] text-brand-ink uppercase">[ Tarifs ]</p>
+        <h1 className="text-[28px] leading-tight font-semibold tracking-tight sm:text-[40px]">Un accès, sans abonnement</h1>
+        <p className="max-w-lg text-body text-muted-foreground">Un accès payé une fois, puis des crédits consommés à chaque génération.</p>
       </div>
 
       {offers.isPending && <Skeleton className="h-48 w-full" />}
       {offers.data && (
         <>
-          <Card>
+          <Card className="border-brand ring-1 ring-brand">
             <CardHeader>
               <CardTitle>Accès à Monibook · {formatFcfa(offers.data.access.price_fcfa)}</CardTitle>
               <CardDescription>Paiement unique, sans abonnement.</CardDescription>
@@ -57,12 +58,13 @@ export function PricingPage() {
 
           {offers.data.packs.length > 0 && (
             <section className="flex flex-col gap-3">
-              <h2 className="text-lg font-semibold">Packs de crédits</h2>
+              <h2 className="text-lead font-semibold">Packs de crédits</h2>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {offers.data.packs.map((pack) => (
-                  <li key={pack.id} className="rounded-lg border p-4">
-                    <p className="font-medium">{pack.label}</p>
-                    <p className="text-sm text-muted-foreground">{formatCredits(pack.credits)} · {formatFcfa(pack.price_fcfa)}</p>
+                  <li key={pack.id} className="flex flex-col gap-1 rounded-card border bg-card p-4">
+                    <p className="text-caption text-muted-foreground">{pack.label}</p>
+                    <p className="text-stat font-semibold tabular-nums">{formatFcfa(pack.price_fcfa)}</p>
+                    <p className="text-body text-muted-foreground">{formatCredits(pack.credits)}</p>
                   </li>
                 ))}
               </ul>
@@ -74,7 +76,7 @@ export function PricingPage() {
 
       {groups.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">Coût de chaque génération</h2>
+          <h2 className="text-lead font-semibold">Coût de chaque génération</h2>
           <p className="text-sm text-muted-foreground">
             Le coût est rappelé avant chaque lancement. Les crédits sont réservés au lancement, débités si la
             génération réussit et rendus si elle échoue.
@@ -82,7 +84,7 @@ export function PricingPage() {
           {groups.map((group) => (
             <div key={group.key} className="flex flex-col gap-1">
               <h3 className="text-sm font-medium">{MODULE_LABELS[group.key]}</h3>
-              <ul className="divide-y rounded-lg border text-sm">
+              <ul className="divide-y rounded-xl border bg-card text-body">
                 {group.rows.map((row) => (
                   <li key={row.kind} className="flex items-center justify-between gap-3 px-3 py-2">
                     <span>{shortLabel(row.kind)}</span>

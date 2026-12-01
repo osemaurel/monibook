@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 import {
@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { PageIntro } from "@/components/creation-kit";
 import { Button } from "@/components/ui/button";
 import { useCurrentProject } from "./project-context";
 import { ProjectForm } from "./project-form";
@@ -29,11 +30,14 @@ export function NewProjectPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link to="/projets" className="flex items-center gap-1 text-sm text-muted-foreground">
+    <div className="flex flex-col gap-5">
+      <Link to="/projets" className="flex items-center gap-1 text-body text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> Mes projets
       </Link>
-      <h1 className="text-stat font-semibold">Nouveau projet</h1>
+      <PageIntro
+        title="Nouveau projet"
+        description="Un projet réunit votre ebook, vos visuels, vos vidéos et vos textes de vente. Tout peut être complété plus tard."
+      />
       <ProjectForm submitLabel="Créer le projet" onSaved={saved} />
     </div>
   );
@@ -61,19 +65,21 @@ export function EditProjectPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-stat font-semibold">Modifier le projet</h1>
+    <div className="flex flex-col gap-5">
+      <PageIntro title="Modifier le projet" description="Ces informations nourrissent toutes les créations du projet." />
       {/* key: a fresh form when the context delivers a newer version of the project */}
       <ProjectForm key={project.updated_at} project={project} submitLabel="Enregistrer" onSaved={saved} />
 
-      <section className="mt-6 flex flex-col gap-2 rounded-card border border-destructive/30 p-4">
-        <h2 className="text-lead font-medium">Supprimer le projet</h2>
+      <section className="mt-2 flex flex-col gap-2 rounded-card border border-destructive/30 bg-destructive/5 p-3">
+        <h2 className="flex items-center gap-2 text-body font-semibold text-destructive">
+          <Trash2 className="size-4" aria-hidden /> Supprimer le projet
+        </h2>
         {project.active_jobs > 0
           ? <p className="text-sm text-muted-foreground">Une génération est en cours sur ce projet : attendez qu'elle se termine pour le supprimer.</p>
           : <p className="text-sm text-muted-foreground">Le projet disparaîtra de vos listes. L'historique de vos crédits est conservé.</p>}
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="destructive" disabled={project.active_jobs > 0 || remove.isPending}>
+            <Button variant="destructive" className="self-start" disabled={project.active_jobs > 0 || remove.isPending}>
               Supprimer le projet
             </Button>
           </AlertDialogTrigger>

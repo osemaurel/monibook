@@ -18,9 +18,12 @@ const CRON_LABELS: Record<string, string> = {
 
 function Stat({ label, value, alert = false }: { label: string; value: number | string; alert?: boolean }) {
   return (
-    <div className="flex flex-col rounded-lg border p-3">
-      <span className={cn("text-xl font-semibold tabular-nums", alert && "text-destructive")}>{value}</span>
-      <span className="text-xs text-muted-foreground">{label}</span>
+    <div className="flex flex-col gap-0.5 rounded-xl border bg-card p-3">
+      <span className="flex items-center gap-1.5 text-caption font-medium">
+        <span className={cn("size-1.5 rounded-full", alert ? "bg-destructive" : "bg-success")} aria-hidden />
+        {label}
+      </span>
+      <span className={cn("text-lg font-semibold tabular-nums", alert && "text-destructive")}>{value}</span>
     </div>
   );
 }
@@ -29,7 +32,7 @@ function Section({ title, description, children }: { title: string; description?
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle>{title}</CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
       <CardContent className="flex flex-col gap-3">{children}</CardContent>

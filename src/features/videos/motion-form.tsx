@@ -1,5 +1,7 @@
+import { Clapperboard } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { StickyActions } from "@/components/creation-kit";
 import { Button } from "@/components/ui/button";
 import { CreditCost } from "@/features/credits/credit-cost";
 import { useCreditCheck } from "@/features/credits/use-credits";
@@ -61,11 +63,11 @@ export function MotionForm({ projectId, language, catalog, clones, script, ensur
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <FormatPicker value={format} onChange={setFormat} />
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">Gabarit animé</legend>
+      <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
+        <legend className="float-left mb-1 w-full text-body text-muted-foreground">Gabarit animé</legend>
         <div role="radiogroup" aria-label="Gabarit animé" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {(Object.keys(MOTION_STYLES) as MotionStyle[]).map((value) => (
             <Choice key={value} selected={style === value} onSelect={() => setStyle(value)}>
@@ -81,8 +83,8 @@ export function MotionForm({ projectId, language, catalog, clones, script, ensur
         </div>
       </fieldset>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-sm font-medium">Musique</legend>
+      <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
+        <legend className="float-left mb-1 w-full text-body text-muted-foreground">Musique</legend>
         <div role="radiogroup" aria-label="Musique" className="grid grid-cols-2 gap-2">
           {(Object.keys(MUSICS) as Music[]).map((value) => (
             <Choice key={value} selected={music === value} onSelect={() => setMusic(value)}>
@@ -90,19 +92,19 @@ export function MotionForm({ projectId, language, catalog, clones, script, ensur
             </Choice>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">Composée pour chaque vidéo : libre de droits.</p>
+        <p className="text-caption text-muted-foreground">Composée pour chaque vidéo : libre de droits.</p>
       </fieldset>
 
       <VoicePicker value={voice} onChange={setVoice} voices={voices} clones={clones} allowNone />
       {voicesSimulated && voice !== "none" && (
-        <p className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+        <p className="rounded-lg border bg-muted/50 px-4 py-2.5 text-body text-muted-foreground">
           Démonstration : le service de voix n'est pas encore activé, la voix sera silencieuse. Le texte et la musique
           restent bien présents.
         </p>
       )}
 
-      <label className="flex items-start gap-3 rounded-lg border p-3 text-sm">
-        <input type="checkbox" className="mt-0.5 size-4" checked={useVisuals} onChange={(e) => setUseVisuals(e.target.checked)} />
+      <label className="flex cursor-pointer items-start gap-3 rounded-card border bg-card p-3 text-body transition-[border-color] hover:border-foreground/35">
+        <input type="checkbox" className="mt-0.5 size-4 accent-[var(--brand)]" checked={useVisuals} onChange={(e) => setUseVisuals(e.target.checked)} />
         <span className="flex flex-col">
           <span className="font-medium">Utiliser les visuels du projet</span>
           <span className="text-xs text-muted-foreground">
@@ -111,13 +113,14 @@ export function MotionForm({ projectId, language, catalog, clones, script, ensur
         </span>
       </label>
 
-      <div className="flex flex-col gap-2">
-        <CreditCost check={check} />
-        <Button type="button" size="lg" disabled={pending || !check.affordable} onClick={launch}>
+      <StickyActions>
+        <p className="mr-auto hidden text-caption text-muted-foreground lg:block">Full HD, sans filigrane, téléchargeable dès qu'elle est prête.</p>
+        <CreditCost check={check} className="w-auto flex-1 sm:flex-none" />
+        <Button type="button" disabled={pending || !check.affordable} onClick={launch}>
+          <Clapperboard data-icon="inline-start" />
           {pending ? "Lancement…" : `Créer la vidéo${check.cost !== undefined ? ` · ${formatCredits(check.cost)}` : ""}`}
         </Button>
-        <p className="text-xs text-muted-foreground">Vidéo en Full HD, sans filigrane, téléchargeable dès qu'elle est prête.</p>
-      </div>
+      </StickyActions>
     </div>
   );
 }

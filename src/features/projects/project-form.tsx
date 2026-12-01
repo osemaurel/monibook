@@ -1,7 +1,9 @@
+import { FolderOpen, Gift, ImageIcon } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type ChangeEvent, useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
+import { Panel, StickyActions } from "@/components/creation-kit";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -121,146 +123,152 @@ export function ProjectForm({ project, submitLabel, onSaved }: {
   const hasCover = cover.type === "replace" || (cover.type === "keep" && !!project?.cover_path);
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
-      <FieldGroup>
-        <Field data-invalid={!!errors.name}>
-          <FieldLabel htmlFor="name">Nom du projet</FieldLabel>
-          <Input id="name" autoComplete="off" aria-invalid={!!errors.name} {...form.register("name")} />
-          <FieldError errors={[errors.name]} />
-        </Field>
-
-        <Field data-invalid={!!errors.niche}>
-          <FieldLabel htmlFor="niche">Niche</FieldLabel>
-          <Input id="niche" placeholder="Ex. : cuisine rapide pour étudiants" {...form.register("niche")} />
-          <FieldError errors={[errors.niche]} />
-        </Field>
-
-        <Field data-invalid={!!errors.angle}>
-          <FieldLabel htmlFor="angle">Angle</FieldLabel>
-          <Textarea id="angle" rows={2} placeholder="Ce qui rend votre produit différent" {...form.register("angle")} />
-          <FieldError errors={[errors.angle]} />
-        </Field>
-
-        <Field data-invalid={!!errors.audience}>
-          <FieldLabel htmlFor="audience">Audience</FieldLabel>
-          <Textarea id="audience" rows={2} placeholder="À qui s'adresse ce produit" {...form.register("audience")} />
-          <FieldError errors={[errors.audience]} />
-        </Field>
-
-        <Field data-invalid={!!errors.promise}>
-          <FieldLabel htmlFor="promise">Promesse</FieldLabel>
-          <Textarea id="promise" rows={2} placeholder="Le résultat que l'acheteur obtiendra" {...form.register("promise")} />
-          <FieldError errors={[errors.promise]} />
-        </Field>
-
-        <Field data-invalid={!!errors.price}>
-          <FieldLabel htmlFor="price">Prix envisagé (FCFA)</FieldLabel>
-          <Input id="price" inputMode="numeric" placeholder="Ex. : 5000" {...form.register("price")} />
-          {!errors.price && /^\d+$/.test(price) && <FieldDescription>Soit {formatFcfa(Number(price))}</FieldDescription>}
-          <FieldError errors={[errors.price]} />
-        </Field>
-
-        <div className="flex flex-col gap-1 border-t pt-4">
-          <p className="font-medium">Offre</p>
-          <p className="text-sm text-muted-foreground">Reprise par les visuels et les textes de vente.</p>
-        </div>
-
-        <Field data-invalid={!!errors.benefits}>
-          <FieldLabel htmlFor="benefits">Bénéfices</FieldLabel>
-          <Textarea
-            id="benefits"
-            rows={4}
-            placeholder={"Un bénéfice par ligne, par exemple :\nDes repas prêts en 15 minutes\nMoins de 2 000 FCFA par jour"}
-            aria-invalid={!!errors.benefits}
-            {...form.register("benefits")}
-          />
-          <FieldDescription>Un par ligne, {MAX_BENEFITS} au maximum.</FieldDescription>
-          <FieldError errors={[errors.benefits]} />
-        </Field>
-
-        <Field data-invalid={!!errors.call_to_action}>
-          <FieldLabel htmlFor="call_to_action">Appel à l'action</FieldLabel>
-          <Input id="call_to_action" placeholder="Ex. : Je commande maintenant" {...form.register("call_to_action")} />
-          <FieldError errors={[errors.call_to_action]} />
-        </Field>
-
-        <Field data-invalid={!!errors.guarantee}>
-          <FieldLabel htmlFor="guarantee">Garantie</FieldLabel>
-          <Input id="guarantee" placeholder="Ex. : Satisfait ou remboursé pendant 7 jours" {...form.register("guarantee")} />
-          <FieldError errors={[errors.guarantee]} />
-        </Field>
-
-        <div className="grid grid-cols-2 gap-3">
-          <Field>
-            <FieldLabel htmlFor="language">Langue</FieldLabel>
-            <Controller
-              control={form.control}
-              name="language"
-              render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger id="language" className="w-full"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(LANGUAGE_LABELS).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>{label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
+    <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+      <Panel icon={FolderOpen} title="Le produit">
+        <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field data-invalid={!!errors.name}>
+            <FieldLabel htmlFor="name">Nom du projet</FieldLabel>
+            <Input id="name" autoComplete="off" aria-invalid={!!errors.name} {...form.register("name")} />
+            <FieldError errors={[errors.name]} />
           </Field>
-          <Field>
-            <FieldLabel htmlFor="status">Statut</FieldLabel>
-            <Controller
-              control={form.control}
-              name="status"
-              render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger id="status" className="w-full"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(PROJECT_STATUS_LABELS).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>{label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </Field>
-        </div>
 
-        <Field data-invalid={!!coverError}>
-          <FieldLabel>Couverture</FieldLabel>
-          <div className="flex items-end gap-3">
+          <Field data-invalid={!!errors.niche}>
+            <FieldLabel htmlFor="niche">Niche</FieldLabel>
+            <Input id="niche" placeholder="Ex. : cuisine rapide pour étudiants" {...form.register("niche")} />
+            <FieldError errors={[errors.niche]} />
+          </Field>
+
+          <Field data-invalid={!!errors.angle} className="sm:col-span-2">
+            <FieldLabel htmlFor="angle">Angle</FieldLabel>
+            <Textarea id="angle" rows={2} placeholder="Ce qui rend votre produit différent" {...form.register("angle")} />
+            <FieldError errors={[errors.angle]} />
+          </Field>
+
+          <Field data-invalid={!!errors.audience} className="sm:col-span-2">
+            <FieldLabel htmlFor="audience">Audience</FieldLabel>
+            <Textarea id="audience" rows={2} placeholder="À qui s'adresse ce produit" {...form.register("audience")} />
+            <FieldError errors={[errors.audience]} />
+          </Field>
+
+          <Field data-invalid={!!errors.promise} className="sm:col-span-2">
+            <FieldLabel htmlFor="promise">Promesse</FieldLabel>
+            <Textarea id="promise" rows={2} placeholder="Le résultat que l'acheteur obtiendra" {...form.register("promise")} />
+            <FieldError errors={[errors.promise]} />
+          </Field>
+
+          <Field data-invalid={!!errors.price}>
+            <FieldLabel htmlFor="price">Prix envisagé (FCFA)</FieldLabel>
+            <Input id="price" inputMode="numeric" placeholder="Ex. : 5000" {...form.register("price")} />
+            {!errors.price && /^\d+$/.test(price) && <FieldDescription>Soit {formatFcfa(Number(price))}</FieldDescription>}
+            <FieldError errors={[errors.price]} />
+          </Field>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Field>
+              <FieldLabel htmlFor="language">Langue</FieldLabel>
+              <Controller
+                control={form.control}
+                name="language"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger id="language" className="w-full"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(LANGUAGE_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>{label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="status">Statut</FieldLabel>
+              <Controller
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger id="status" className="w-full"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(PROJECT_STATUS_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>{label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+            </Field>
+          </div>
+        </FieldGroup>
+      </Panel>
+
+      <Panel icon={Gift} title="L'offre" aside={<span className="text-caption text-muted-foreground">Reprise par les visuels et les textes de vente</span>}>
+        <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field data-invalid={!!errors.benefits} className="sm:col-span-2">
+            <FieldLabel htmlFor="benefits">Bénéfices</FieldLabel>
+            <Textarea
+              id="benefits"
+              rows={4}
+              placeholder={"Un bénéfice par ligne, par exemple :\nDes repas prêts en 15 minutes\nMoins de 2 000 FCFA par jour"}
+              aria-invalid={!!errors.benefits}
+              {...form.register("benefits")}
+            />
+            <FieldDescription>Un par ligne, {MAX_BENEFITS} au maximum.</FieldDescription>
+            <FieldError errors={[errors.benefits]} />
+          </Field>
+
+          <Field data-invalid={!!errors.call_to_action}>
+            <FieldLabel htmlFor="call_to_action">Appel à l'action</FieldLabel>
+            <Input id="call_to_action" placeholder="Ex. : Je commande maintenant" {...form.register("call_to_action")} />
+            <FieldError errors={[errors.call_to_action]} />
+          </Field>
+
+          <Field data-invalid={!!errors.guarantee}>
+            <FieldLabel htmlFor="guarantee">Garantie</FieldLabel>
+            <Input id="guarantee" placeholder="Ex. : Satisfait ou remboursé pendant 7 jours" {...form.register("guarantee")} />
+            <FieldError errors={[errors.guarantee]} />
+          </Field>
+        </FieldGroup>
+      </Panel>
+
+      <Panel icon={ImageIcon} title="Couverture">
+        <div className="flex items-center gap-4 rounded-lg border border-dashed p-3">
+          <span className="rounded-lg bg-muted/60 p-2">
             <ProjectCover
               path={cover.type === "remove" ? null : project?.cover_path ?? null}
               previewUrl={previewUrl}
-              className="w-24 shrink-0"
+              className="w-16 shrink-0 shadow-raised"
             />
-            <div className="flex flex-col gap-2">
-              <Button type="button" variant="outline" asChild>
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <p className="text-caption text-muted-foreground">JPEG, PNG ou WebP. L'image est compressée avant l'envoi.</p>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="secondary" size="sm" asChild>
                 <label htmlFor="cover-input" className="cursor-pointer">
                   {hasCover ? "Changer l'image" : "Choisir une image"}
                 </label>
               </Button>
               {hasCover && (
-                <Button type="button" variant="ghost" onClick={() => setCover({ type: "remove" })}>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setCover({ type: "remove" })}>
                   Retirer
                 </Button>
               )}
             </div>
-            <input id="cover-input" type="file" accept={ACCEPTED_COVER_TYPES} className="sr-only" onChange={pickCover} />
           </div>
-          <FieldDescription>JPEG, PNG ou WebP. L'image est compressée avant l'envoi.</FieldDescription>
-          {coverError && <FieldError>{coverError}</FieldError>}
-        </Field>
-      </FieldGroup>
+          <input id="cover-input" type="file" accept={ACCEPTED_COVER_TYPES} className="sr-only" onChange={pickCover} />
+        </div>
+        {coverError && <p className="text-caption text-destructive">{coverError}</p>}
+      </Panel>
 
       {save.isError && (
-        <p className="text-sm text-destructive">Le projet n'a pas pu être enregistré. Vérifiez votre connexion et réessayez.</p>
+        <p className="text-body text-destructive">Le projet n'a pas pu être enregistré. Vérifiez votre connexion et réessayez.</p>
       )}
 
-      <Button type="submit" size="lg" disabled={save.isPending}>
-        {save.isPending ? "Enregistrement…" : submitLabel}
-      </Button>
+      <StickyActions>
+        <Button type="submit" disabled={save.isPending}>
+          {save.isPending ? "Enregistrement…" : submitLabel}
+        </Button>
+      </StickyActions>
     </form>
   );
 }

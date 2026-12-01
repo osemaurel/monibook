@@ -222,8 +222,8 @@ export function ProjectFrame({ project, children }: { project: Project; children
           <ProjectCover path={project.cover_path} className="w-7 rounded-[3px]" />
         </span>
         <span className="grid min-w-0">
-          <span className="flex items-center gap-1.5">
-            <Link to={base} className="truncate text-lead font-semibold">{project.name}</Link>
+          <span className="flex min-w-0 items-center gap-1.5">
+            <Link to={base} className="min-w-0 truncate text-lead font-semibold">{project.name}</Link>
             <span className="hidden h-5 shrink-0 items-center rounded-md border px-1.5 text-micro text-muted-foreground sm:inline-flex">
               {PROJECT_STATUS_LABELS[project.status]}
             </span>

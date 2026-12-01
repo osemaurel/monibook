@@ -66,7 +66,7 @@ export function PaymentReturnPage() {
 
   if (p.status === "paid") {
     return (
-      <Outcome icon={<CheckCircle2 className="size-8 text-emerald-600" />} title="Paiement confirmé">
+      <Outcome icon={<CheckCircle2 className="size-8 text-success" />} title="Paiement confirmé">
         {summary}
         <p>
           {p.grants_access ? "Votre accès à Monibook est actif." : "Votre solde est rechargé."}
@@ -125,7 +125,7 @@ export function PaymentReturnPage() {
 
 function Outcome({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <Card className="mx-auto w-full max-w-md">
+    <Card className="mx-auto w-full max-w-md py-6">
       <CardHeader className="items-center text-center">
         {icon}
         <CardTitle className="text-lg">{title}</CardTitle>

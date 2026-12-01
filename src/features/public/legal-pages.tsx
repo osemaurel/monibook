@@ -9,8 +9,8 @@ import { usePageMeta } from "./public-layout";
 
 function Article({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <article className="flex flex-col gap-6 text-sm leading-relaxed [&_h2]:text-base [&_h2]:font-semibold [&_p]:text-muted-foreground [&_li]:text-muted-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_section]:flex [&_section]:flex-col [&_section]:gap-2">
-      <h1 className="text-2xl font-semibold">{title}</h1>
+    <article className="flex flex-col gap-6 rounded-[24px] border bg-background p-6 text-body leading-relaxed sm:p-10 [&_h2]:text-lead [&_h2]:font-semibold [&_p]:text-muted-foreground [&_li]:text-muted-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_section]:flex [&_section]:flex-col [&_section]:gap-2">
+      <h1 className="text-[28px] leading-tight font-semibold tracking-tight">{title}</h1>
       {children}
     </article>
   );
@@ -20,7 +20,7 @@ function Identity({ legal, fields }: { legal: Legal; fields: LegalKey[] }) {
   const rows = LEGAL_FIELDS.filter(({ key }) => fields.includes(key) && legal[key]);
   if (rows.length === 0) return null;
   return (
-    <dl className="grid gap-x-4 gap-y-1 rounded-lg border p-4 sm:grid-cols-[auto_1fr]">
+    <dl className="grid gap-x-4 gap-y-1 rounded-xl border bg-muted/40 p-4 sm:grid-cols-[auto_1fr]">
       {rows.map(({ key, label }) => (
         <div key={key} className="contents">
           <dt className="font-medium">{label}</dt>

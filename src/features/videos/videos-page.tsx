@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Film } from "lucide-react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { EmptyArea, PageIntro } from "@/components/creation-kit";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCreditCosts } from "@/features/credits/use-credits";
@@ -13,6 +15,15 @@ import { type ScriptDraft, ScriptSection } from "./script-section";
 import { VideoCard } from "./video-card";
 
 const same = (a: ScriptDraft | null, b: ScriptDraft | null) => JSON.stringify(a) === JSON.stringify(b);
+
+function SectionTitle({ number, children }: { number: number; children: ReactNode }) {
+  return (
+    <h2 className="flex items-center gap-2.5 text-lead font-semibold">
+      <span className="grid size-6 place-items-center rounded-full bg-foreground text-micro font-bold text-background">{number}</span>
+      {children}
+    </h2>
+  );
+}
 
 export function VideosPage() {
   const project = useCurrentProject();
@@ -59,15 +70,13 @@ export function VideosPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-stat font-semibold">Vidéos publicitaires</h1>
-        <p className="text-sm text-muted-foreground">
-          Un script tiré de votre ebook, puis une vidéo en motion design ou avec un présentateur, en 9:16 ou 16:9.
-        </p>
-      </div>
+      <PageIntro
+        title="Vidéos publicitaires"
+        description="Un script tiré de votre ebook, puis une vidéo en motion design ou avec un présentateur, en 9:16 ou 16:9."
+      />
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-lead font-medium">1. Le script</h2>
+        <SectionTitle number={1}>Le script</SectionTitle>
         {script.isPending
           ? <Skeleton className="h-40 w-full" />
           : (
@@ -86,20 +95,20 @@ export function VideosPage() {
 
       {draft && (
         <section className="flex flex-col gap-3">
-          <h2 className="text-lead font-medium">2. La vidéo</h2>
+          <SectionTitle number={2}>La vidéo</SectionTitle>
           {catalog.isPending || avatars.isPending || clones.isPending
             ? <Skeleton className="h-64 w-full" />
             : (
               <Tabs defaultValue="standard">
                 {premium && (
-                  <TabsList className="grid h-auto w-full grid-cols-2">
-                    <TabsTrigger value="standard" className="flex-col py-1.5">
+                  <TabsList className="grid h-auto w-full grid-cols-2 rounded-xl">
+                    <TabsTrigger value="standard" className="flex-col rounded-lg! py-1.5">
                       <span>Standard</span>
                       <span className="text-xs font-normal text-muted-foreground">
                         Motion design{costs.data?.[MOTION_JOB_KIND] ? ` · ${formatCredits(costs.data[MOTION_JOB_KIND])}` : ""}
                       </span>
                     </TabsTrigger>
-                    <TabsTrigger value="premium" className="flex-col py-1.5">
+                    <TabsTrigger value="premium" className="flex-col rounded-lg! py-1.5">
                       <span>Premium</span>
                       <span className="text-xs font-normal text-muted-foreground">
                         Présentateur · {formatCredits(costs.data![AVATAR_JOB_KIND])}
@@ -138,13 +147,17 @@ export function VideosPage() {
       )}
 
       <section ref={listRef} className="flex scroll-mt-4 flex-col gap-3">
-        <h2 className="text-lead font-medium">Vos vidéos</h2>
+        <h2 className="flex items-center gap-2 text-body text-muted-foreground">
+          <Film className="size-4" aria-hidden /> Vos vidéos {items.length > 0 && <span className="tabular-nums">{items.length}</span>}
+        </h2>
         {videos.isPending && <Skeleton className="h-24 w-full" />}
         {videos.isError && <p className="text-sm text-destructive">Vos vidéos n'ont pas pu être chargées.</p>}
         {videos.isSuccess && items.length === 0 && (
-          <p className="text-sm text-muted-foreground">Aucune vidéo pour l'instant. Elles s'afficheront ici.</p>
+          <EmptyArea>Aucune vidéo pour l'instant. Elles s'afficheront ici.</EmptyArea>
         )}
-        {items.map((item) => <VideoCard key={item.job.id} item={item} />)}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {items.map((item) => <VideoCard key={item.job.id} item={item} />)}
+        </div>
       </section>
     </div>
   );
