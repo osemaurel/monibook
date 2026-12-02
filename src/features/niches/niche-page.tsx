@@ -100,7 +100,9 @@ function ScoreOverview({ niche }: { niche: Niche }) {
   const reason = (source: ScoreReason["source"]) => niche.reasons.find((r) => r.source === source);
   const ads = niche.signals?.ads ?? null;
   const trends = niche.signals?.trends ?? null;
-  const change = trends?.changePct ?? null;
+  const measured = trends?.status === "ok" ? trends : null;
+  const change = measured?.changePct ?? null;
+  const fewSearches = trends?.status === "insufficient";
 
   return (
     <section className="flex flex-col gap-4 rounded-card border bg-card p-4" aria-label="Score de la niche">
@@ -132,7 +134,11 @@ function ScoreOverview({ niche }: { niche: Niche }) {
               <Meter value={niche.score ?? 0} max={100} className={TONE_BAR[level.tone]} />
             </div>
           ) : (
-            <p className="text-caption text-muted-foreground">À analyser : le score apparaîtra après la prochaine collecte.</p>
+            <p className="text-caption text-muted-foreground">
+              {fewSearches
+                ? "À analyser : trop peu de recherches dans ce pays pour mesurer une tendance avec ces mots-clés."
+                : "À analyser : le score apparaîtra après la prochaine collecte."}
+            </p>
           )}
         </div>
 
@@ -151,8 +157,8 @@ function ScoreOverview({ niche }: { niche: Niche }) {
             reason={reason("trends")}
             figure={change === null ? null : `${change > 0 ? "+" : change < 0 ? "−" : ""}${Math.abs(change)} %`}
             figureClass={change === null ? undefined : change <= -10 ? "text-destructive" : change >= 10 ? "text-success" : undefined}
-            caption={trends ? "d'intérêt sur 12 mois" : "pas encore mesurées"}
-            footnote={trends ? `Niveau moyen ${trends.average}/100` : undefined}
+            caption={measured ? "d'intérêt sur 12 mois" : fewSearches ? "trop peu de recherches dans ce pays" : "pas encore mesurées"}
+            footnote={measured ? `Niveau moyen ${measured.average}/100` : undefined}
           />
         </div>
       </div>

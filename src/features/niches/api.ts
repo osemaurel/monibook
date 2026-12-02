@@ -15,8 +15,11 @@ export interface ScoreReason {
 export interface NicheSignals {
   /** Null until a collection covered the niche's keywords in its market. */
   ads: { totalAds: number; durableAds: number; advertisers: number; days: number } | null;
-  /** Null while the search trend is missing or too thin to read. */
-  trends: { average: number; changePct: number } | null;
+  /** Null until the search trend was asked for; « insufficient » when the market has too few searches. */
+  trends:
+    | { status: "ok"; average: number; changePct: number }
+    | { status: "insufficient" | "error" }
+    | null;
 }
 
 export interface Niche {
@@ -84,9 +87,11 @@ function toSignals(ads: Json | null | undefined, trends: Json | null | undefined
         days: num(a.long_running_days) ?? 0,
       }
       : null,
-    trends: t && t.status === "ok" && num(t.average) !== null && num(t.change_pct) !== null
-      ? { average: num(t.average)!, changePct: num(t.change_pct)! }
-      : null,
+    trends: !t
+      ? null
+      : t.status === "ok" && num(t.average) !== null && num(t.change_pct) !== null
+      ? { status: "ok", average: num(t.average)!, changePct: num(t.change_pct)! }
+      : { status: t.status === "insufficient" ? "insufficient" : "error" },
   };
 }
 
