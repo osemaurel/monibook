@@ -36,6 +36,17 @@ Coût mesuré par génération (tokens relevés dans les journaux, tarifs public
 
 Saisir ces coûts dans le **simulateur de marge** avant de fixer les prix des packs.
 
+**Veille (publicités et tendances) : branchée (SearchApi, clé `SEARCHAPI_API_KEY`), testée en production
+le 01/12/2026.** Source « Service connecté » dans `/admin` ; 200 vraies publicités collectées sur les
+4 mots-clés du catalogue (Sénégal, Côte d'Ivoire), créatives copiées dans `ad-creatives`.
+
+- [ ] 🟠 Suivre la consommation SearchApi : environ 3 appels par mot-clé et par jour (24 h entre deux
+      collectes, 3 pages au plus), plus 1 appel de tendances par niche et par semaine.
+- [ ] 🟠 Choisir des mots-clés que les gens tapent vraiment dans chaque pays : la recherche de la
+      bibliothèque publicitaire est large (des publicités sans rapport remontent), et Google n'a souvent
+      pas assez de recherches au Sénégal ou en Côte d'Ivoire pour une tendance. La niche reste alors
+      « à analyser » (trop peu de recherches) : c'est voulu, jamais un score inventé.
+
 ## 2. Paiement SasPay 🔴
 
 - [ ] Compte marchand SasPay validé (KYC) et passé en production.

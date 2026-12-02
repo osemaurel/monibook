@@ -15,6 +15,8 @@ import type { TrendsResult } from "./model.ts";
 
 const ENDPOINT = "https://www.searchapi.io/api/v1/search";
 const MAX_CREATIVES = 4;
+/** The trends engine's answer when a market has too few searches for the keywords. */
+const NOT_ENOUGH_DATA = /doesn.t have enough data/i;
 
 type Fetch = typeof fetch;
 
@@ -221,15 +223,25 @@ export function createSearchApiAdapter(options: { apiKey?: string; fetch?: Fetch
       return null;
     },
     async searchTrends(request: ValidTrendsRequest): Promise<TrendsResult> {
-      const body = await call({
-        engine: "google_trends",
-        data_type: "TIMESERIES",
-        q: request.keywords.join(","),
-        // Always the targeted market: without geo the source answers for the whole world.
-        geo: request.geo,
-        time: { "3m": "today 3-m", "12m": "today 12-m", "5y": "today 5-y" }[request.period],
-        tz: "0",
-      });
+      let body: Record<string, unknown>;
+      try {
+        body = await call({
+          engine: "google_trends",
+          data_type: "TIMESERIES",
+          q: request.keywords.join(","),
+          // Always the targeted market: without geo the source answers for the whole world.
+          geo: request.geo,
+          time: { "3m": "today 3-m", "12m": "today 12-m", "5y": "today 5-y" }[request.period],
+          tz: "0",
+        });
+      } catch (error) {
+        // Too few searches in this market for these keywords: an answer with nothing to read, not a
+        // failure. The niche then says « trop peu de recherches » instead of « pas encore mesurées ».
+        if (error instanceof ServiceError && NOT_ENOUGH_DATA.test(error.message)) {
+          return { geo: request.geo, points: [] };
+        }
+        throw error;
+      }
       const interest = body.interest_over_time as
         | {
           timeline_data?: { timestamp?: string; values?: { query?: string; extracted_value?: number }[] }[];

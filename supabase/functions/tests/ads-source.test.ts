@@ -179,6 +179,28 @@ Deno.test("trends: always asked for the targeted market, never a default region"
   assertEquals((await service.searchTrends({ keywords: ["x"], geo: "CI" })).geo, "CI");
 });
 
+Deno.test("trends: too few searches in the market is an empty answer, not a failure", async () => {
+  const { fetch } = recordingFetch({ error: "Your search doesn't have enough data to show here" });
+  const trends = await createSearchApiAdapter({ apiKey: "k", fetch }).searchTrends({
+    keywords: ["retouche vêtement"],
+    geo: "SN",
+    period: "12m",
+  });
+  assertEquals(trends, { geo: "SN", points: [] });
+
+  // Any other error of the source still fails.
+  const other = recordingFetch({ error: "Something else went wrong" });
+  await assertRejects(
+    () =>
+      createSearchApiAdapter({ apiKey: "k", fetch: other.fetch }).searchTrends({
+        keywords: ["x"],
+        geo: "SN",
+        period: "12m",
+      }),
+    ServiceError,
+  );
+});
+
 Deno.test("ad source: missing key, refused key and overload map to stable errors", async () => {
   const noKey = await assertRejects(
     () =>
