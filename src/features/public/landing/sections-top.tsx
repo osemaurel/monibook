@@ -375,16 +375,15 @@ function Bubble({ x, y, children, phone }: { x: number; y: number; children: str
 
 export function Workspace() {
   return (
-    <section className="chero night">
+    <section className="chero cream">
       <div className="stage d-only" aria-hidden>
-        <div className="abs chero-bg" style={ab(0, 0, 1440, 824)} data-a={90} />
         <Circ x={-250} y={210} s={400} color="rgb(181,167,85)" opacity={0.3} d={0} />
         <Circ x={1290} y={110} s={400} color="rgb(191,217,245)" opacity={0.3} d={0} />
         <svg className="abs fadein-slow conn-svg" style={ab(188, 213, 440, 74)} viewBox="0 0 440 74" fill="none">
-          <path d="M2 70C40 24 110 2 192 8C268 14 330 58 438 56" stroke="rgba(206,202,255,.75)" strokeWidth="1.6" />
+          <path d="M2 70C40 24 110 2 192 8C268 14 330 58 438 56" stroke="rgba(124,111,224,.55)" strokeWidth="1.6" />
         </svg>
         <svg className="abs fadein-slow conn-svg" style={ab(765, 289, 487, 131)} viewBox="0 0 487 131" fill="none">
-          <path d="M2 2C120 0 196 40 262 84C318 120 400 128 485 96" stroke="rgba(206,202,255,.75)" strokeWidth="1.6" />
+          <path d="M2 2C120 0 196 40 262 84C318 120 400 128 485 96" stroke="rgba(124,111,224,.55)" strokeWidth="1.6" />
         </svg>
         <div className="cluster" data-a={700} data-dur={1680} data-o="">
           <Circ x={229} y={80} s={300} color="rgb(163,160,255)" opacity={0.3} />
@@ -415,19 +414,17 @@ export function Workspace() {
             <p className="wc-s"><span className="tile"><ChefHat size={12} strokeWidth={2.2} /></span><span>Recettes express</span></p>
           </div>
         </div>
-        <div className="abs slight" style={ab(395, 532, 650, 210)} />
       </div>
 
       <div className="stage-m m-only" aria-hidden>
-        <div className="abs chero-bg" style={ab(0, -21, 390, 340)} data-a={90} />
         <div className="abs circ" style={ab(-40, 109, 150, 150, { background: "rgb(181,167,85)", opacity: 0.5 })} />
         <div className="abs circ" style={ab(95, 49, 200, 200, { background: "rgb(163,160,255)", opacity: 0.5 })} />
         <div className="abs circ" style={ab(280, 104, 150, 150, { background: "rgb(191,217,245)", opacity: 0.5 })} />
         <svg className="abs fadein-slow conn-svg" style={ab(37, 144, 110, 23)} viewBox="0 0 110 23" fill="none">
-          <path d="M1 21C26 4 60 0 109 12" stroke="rgba(206,202,255,.75)" strokeWidth="1.2" />
+          <path d="M1 21C26 4 60 0 109 12" stroke="rgba(124,111,224,.55)" strokeWidth="1.2" />
         </svg>
         <svg className="abs fadein-slow conn-svg" style={ab(245, 153, 110, 20)} viewBox="0 0 110 20" fill="none">
-          <path d="M1 2C40 0 70 18 109 16" stroke="rgba(206,202,255,.75)" strokeWidth="1.2" />
+          <path d="M1 2C40 0 70 18 109 16" stroke="rgba(124,111,224,.55)" strokeWidth="1.2" />
         </svg>
         <div className="cluster" data-a={700} data-dur={1680} data-o="">
           <div className="abs circ" style={ab(29, 88, 120, 120, { background: "rgb(163,160,255)", opacity: 0.3 })} />
@@ -456,23 +453,22 @@ export function Workspace() {
           <p className="wcm-t" style={{ top: 72 }}>Votre projet</p>
           <p className="wcm-s" style={{ top: 89 }}><span className="tile"><ChefHat size={7} strokeWidth={2.4} /></span><span>Recettes express</span></p>
         </div>
-        <div className="abs slight" style={ab(15, 280, 360, 178)} />
       </div>
 
       <div className="chero-copy">
-        <h2 className="d-only"><Letters lines={["Lancez sans vous éparpiller"]} className="serif64 white" delays={[150]} /></h2>
-        <h2 className="m-only"><Letters lines={["Lancez sans vous", "éparpiller"]} className="serif64 white" delays={[150, 200]} /></h2>
-        <p className="lead white80" data-a={30}>
+        <h2 className="d-only"><Letters lines={["Lancez sans vous éparpiller"]} className="serif64" delays={[150]} /></h2>
+        <h2 className="m-only"><Letters lines={["Lancez sans vous", "éparpiller"]} className="serif64" delays={[150, 200]} /></h2>
+        <p className="lead" data-a={30}>
           Niche, ebook, visuels, vidéos et textes vivent dans un seul projet. Chaque création repart de ce que vous
           avez déjà validé.
         </p>
-        <div data-a={60}><Link className="btn btn-lg btn-white chero-btn" to="/inscription">Démarrer mon projet</Link></div>
+        <div data-a={60}><Link className="btn btn-lg btn-black chero-btn" to="/inscription">Démarrer mon projet</Link></div>
       </div>
     </section>
   );
 }
 
-/* ---------------------------------------------------------------- dark: deliverables and example hooks */
+/* ---------------------------------------------------------------- deliverables and example hooks */
 
 function deliverableRows(sw: ModuleSwitches): Word[][] {
   const a: Word[] = [];
@@ -560,24 +556,24 @@ export function Deliverables({ switches }: { switches: ModuleSwitches }) {
   const speeds = [65, 35];
   const ads = switches.visuals || switches.videos;
   return (
-    <section className="companies night">
-      <h2 className="h48 w650 white" data-a={0}>Tout ce que vous créez, prêt à publier</h2>
+    <section className="companies cream">
+      <h2 className="h48 w650" data-a={0}>Tout ce que vous créez, prêt à publier</h2>
       <div className="mq-rows comp-rows" data-a={30}>
         {rows.map((row, i) => (
           <Marquee key={i} speed={speeds[i]} className="mq-comp">
-            {row.map((w) => <Wordmark key={w.label} {...w} color="#fff" />)}
+            {row.map((w) => <Wordmark key={w.label} {...w} color="#181229" />)}
           </Marquee>
         ))}
       </div>
       {ads && (
         <>
-          <p className="small white80 backed" data-a={60}>Pensé pour vos canaux de vente</p>
+          <p className="small backed" data-a={60}>Pensé pour vos canaux de vente</p>
           <Marquee speed={50} className="mq-inv d-only" data-a={60}>
-            {CHANNELS.map((w) => <Wordmark key={w.label} {...w} color="rgba(255,255,255,.55)" />)}
+            {CHANNELS.map((w) => <Wordmark key={w.label} {...w} color="rgba(37,23,42,.5)" />)}
           </Marquee>
           <div className="inv-m m-only" data-a={60}>
-            {CHANNELS.slice(0, 3).map((w) => <Wordmark key={w.label} {...w} color="rgba(255,255,255,.55)" />)}
-            <Wordmark label="WhatsApp" color="rgba(255,255,255,.55)" />
+            {CHANNELS.slice(0, 3).map((w) => <Wordmark key={w.label} {...w} color="rgba(37,23,42,.5)" />)}
+            <Wordmark label="WhatsApp" color="rgba(37,23,42,.5)" />
           </div>
         </>
       )}

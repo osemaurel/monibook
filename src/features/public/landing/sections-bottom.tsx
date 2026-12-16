@@ -58,7 +58,7 @@ function Step({ n, title, phoneTitle, text, media, side, titleWidth, wide, extra
     <div className={cn("step", wide && "g20", side)} data-a={0}>
       <div className="st-txt">
         {n ? <div className="num"><span>{n}</span></div> : null}
-        <h3 className="h35 white d-only" style={{ maxWidth: titleWidth }}>{title}</h3>
+        <h3 className="h35 d-only" style={{ maxWidth: titleWidth }}>{title}</h3>
         <p className="st-mt m-only">{phoneTitle ?? title}</p>
         <p className="st-p">{text}</p>
         {extra}
@@ -80,9 +80,9 @@ export function Steps({ switches: sw }: { switches: ModuleSwitches }) {
     ...(sw.copy ? ["Accroches", "Page de vente", "E-mails", "Légendes"] : []),
   ];
   return (
-    <section className="hiring night" id="etapes">
-      <h2 className="h48 white hiring-h" data-a={0}>Comment ça marche</h2>
-      <p className="lead white80 w804 hiring-p d-only" data-a={30}>
+    <section className="hiring cream" id="etapes">
+      <h2 className="h48 hiring-h" data-a={0}>Comment ça marche</h2>
+      <p className="lead w804 hiring-p d-only" data-a={30}>
         Vous apportez l’idée et vos choix. Monibook fait le gros du travail, étape par étape, et vous validez le
         résultat.
       </p>
@@ -130,9 +130,9 @@ export function Steps({ switches: sw }: { switches: ModuleSwitches }) {
           media={<ReadyCard />}
           side="img-r nh"
           titleWidth={430}
-          extra={<Link className="btn btn-sm btn-white st-btn d-only" to="/inscription">Créer mon compte</Link>}
+          extra={<Link className="btn btn-sm btn-black st-btn d-only" to="/inscription">Créer mon compte</Link>}
         />
-        <Link className="btn btn-sm btn-white m-only m-wide st-btn-m" to="/inscription">Créer mon compte</Link>
+        <Link className="btn btn-sm btn-black m-only m-wide st-btn-m" to="/inscription">Créer mon compte</Link>
       </div>
     </section>
   );
@@ -333,7 +333,7 @@ export function FinalCta({ offers, switches }: { offers: Offers | null; switches
             </span>
             <span className="cta-tx">{text}</span>
           </div>
-          <Link className="btn btn-lg btn-white cta-btn" to="/inscription">Créer mon compte et commencer</Link>
+          <Link className="btn btn-lg btn-black cta-btn" to="/inscription">Créer mon compte et commencer</Link>
         </div>
       </div>
     </section>
