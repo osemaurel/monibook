@@ -326,7 +326,7 @@ export function FinalCta({ offers, switches }: { offers: Offers | null; switches
       <div className="cta-card" data-a={0}>
         <div className="cta-bg" />
         <div className="cta-in">
-          <h2 className="serif48">Votre prochain produit commence aujourd’hui.</h2>
+          <h2 className="disp48">Votre prochain produit commence aujourd’hui.</h2>
           <div className="cta-row">
             <span className="minis" aria-hidden>
               {minis.map(({ icon: Icon, bg }, i) => <span key={i} className="mini" style={bg ? { background: bg } : undefined}><Icon size={14} strokeWidth={2.2} /></span>)}
@@ -436,8 +436,8 @@ export function Footer({ legal, offers }: { legal: Legal; offers: Offers | null 
     <footer className="foot cream">
       <div className="foot-grad" aria-hidden><div /></div>
       <div className="foot-cta">
-        <h2 className="d-only"><Letters lines={["Votre idée mérite", "d’être vendue."]} className="serif80" delays={[0, 60]} /></h2>
-        <h2 className="serif32 m-only" data-a={0}>Votre idée mérite d’être vendue.</h2>
+        <h2 className="d-only"><Letters lines={["Votre idée mérite", "d’être vendue."]} className="disp80" delays={[0, 60]} /></h2>
+        <h2 className="disp32 m-only" data-a={0}>Votre idée mérite d’être vendue.</h2>
         <div data-a={60}><Link className="btn btn-lg btn-black foot-btn" to="/inscription">Créer mon compte</Link></div>
       </div>
       <div className="foot-main w1100">

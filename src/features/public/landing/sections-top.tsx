@@ -130,10 +130,10 @@ export function Hero() {
 
       <div className="hero-copy">
         <h1 className="d-only">
-          <Letters lines={["Créez votre produit digital,", "de l’idée jusqu’à la vente."]} className="serif64" delays={[0, 50]} />
+          <Letters lines={["Créez votre produit digital,", "de l’idée jusqu’à la vente."]} className="disp64" delays={[0, 50]} />
         </h1>
         <h1 className="m-only">
-          <Letters lines={["Créez votre produit", "digital, de l’idée", "jusqu’à la vente."]} className="serif64" delays={[0, 50, 100]} />
+          <Letters lines={["Créez votre produit", "digital, de l’idée", "jusqu’à la vente."]} className="disp64" delays={[0, 50, 100]} />
         </h1>
         <p className="lead d-only" data-a={30}>Niche, ebook, visuels, vidéos et textes de vente : tout votre lancement au même endroit.</p>
         <p className="lead m-only" data-a={30}>Tout votre lancement, au même endroit.</p>
@@ -456,8 +456,8 @@ export function Workspace() {
       </div>
 
       <div className="chero-copy">
-        <h2 className="d-only"><Letters lines={["Lancez sans vous éparpiller"]} className="serif64" delays={[150]} /></h2>
-        <h2 className="m-only"><Letters lines={["Lancez sans vous", "éparpiller"]} className="serif64" delays={[150, 200]} /></h2>
+        <h2 className="d-only"><Letters lines={["Lancez sans vous éparpiller"]} className="disp64" delays={[150]} /></h2>
+        <h2 className="m-only"><Letters lines={["Lancez sans vous", "éparpiller"]} className="disp64" delays={[150, 200]} /></h2>
         <p className="lead" data-a={30}>
           Niche, ebook, visuels, vidéos et textes vivent dans un seul projet. Chaque création repart de ce que vous
           avez déjà validé.
