@@ -92,8 +92,10 @@
     --text-lead--line-height: 1.25rem;
     --text-title: 1.25rem;
     --text-title--line-height: 1.625rem;
+    --text-title--letter-spacing: -0.03em;
     --text-stat: 1.5rem;
     --text-stat--line-height: 2rem;
+    --text-stat--letter-spacing: -0.03em;
     --spacing-control-xs: 1.625rem;
     --spacing-control-sm: 1.75rem;
     --spacing-control-md: 2rem;
@@ -101,78 +103,78 @@
 }
 
 /*
- * Layout, sizes, type scale and components follow the reference interface; only the colours are ours:
- * electric blue, cool greys and night blue.
+ * Layout, sizes, type scale and components follow the reference interface; the colours are those of the
+ * home page: cream background, ink text and actions, lavender accents, warm shadows.
  */
 :root {
     --background: #ffffff;
-    --canvas: #f5f5f5;
-    --foreground: #0f121e;
+    --canvas: #fffbf4;
+    --foreground: #181229;
     --card: #ffffff;
-    --card-foreground: #0f121e;
+    --card-foreground: #181229;
     --popover: #ffffff;
-    --popover-foreground: #0f121e;
-    --primary: #0f121e;
+    --popover-foreground: #181229;
+    --primary: #181229;
     --primary-foreground: #ffffff;
-    --secondary: #f4f7fc;
-    --secondary-foreground: #0f121e;
-    --muted: #f4f7fc;
-    --muted-foreground: #646a7a;
-    --accent: #f4f7fc;
-    --accent-foreground: #0f121e;
+    --secondary: #f7f2ec;
+    --secondary-foreground: #181229;
+    --muted: #f7f2ec;
+    --muted-foreground: #6e6573;
+    --accent: #f7f2ec;
+    --accent-foreground: #181229;
     --destructive: #e5484d;
-    --border: #e6e8ef;
-    --input: #e6e8ef;
-    --ring: #0a6eff;
-    --ghost-hover: color-mix(in oklch, var(--foreground) 7%, transparent);
-    --ghost-selected: color-mix(in oklch, var(--foreground) 12%, transparent);
-    --surface-sunken: color-mix(in oklch, var(--foreground) 4.5%, transparent);
-    --tabs-bar-bg: #e9ecf2;
+    --border: #ece6df;
+    --input: #e5ded6;
+    --ring: #8e88f0;
+    --ghost-hover: color-mix(in oklch, var(--foreground) 6%, transparent);
+    --ghost-selected: color-mix(in oklch, var(--foreground) 10%, transparent);
+    --surface-sunken: color-mix(in oklch, var(--foreground) 4%, transparent);
+    --tabs-bar-bg: #f2ece5;
     --tabs-pill-bg: var(--background);
-    --brand: #0a6eff;
+    --brand: #8e88f0;
     --brand-foreground: #ffffff;
-    --brand-hover: #0a5cf0;
-    --brand-solid: #0a6eff;
+    --brand-hover: #7c76e6;
+    --brand-solid: #181229;
     --brand-solid-foreground: #ffffff;
-    --brand-solid-hover: #104cd9;
-    --brand-ink: #0a5ce0;
-    --brand-tint: #ebf3ff;
-    --surface-dark: #030828;
-    --surface-dark-foreground: #f5f7ff;
-    --surface-floating: #0e1638;
+    --brand-solid-hover: #2e2650;
+    --brand-ink: #5b54d6;
+    --brand-tint: #f0efff;
+    --surface-dark: #181229;
+    --surface-dark-foreground: #f7f4ff;
+    --surface-floating: #221a35;
     --success: #16a34a;
     --success-background: #dcfce7;
     --warning: #d97706;
     --warning-background: #fef3c7;
-    --chart-1: #0a6eff;
-    --chart-2: #00aaff;
-    --chart-3: #4054cc;
-    --chart-4: #d97706;
-    --chart-5: #e5484d;
-    --elevation-3: 0 0 0 1px #0000000f, 0 4px 10px -4px #0000001a, 0 14px 34px -8px #0000002e;
-    --elevation-diffuse: 0 8px 24px -12px #00000024, 0 40px 120px -32px #00000038;
-    --affordance-raised: 0 0 0 1px #0000000f, 0 1px 2px -1px #00000014;
-    --affordance-raised-hover: 0 0 0 1px #00000017, 0 2px 4px -2px #0000001f;
-    --affordance-press: 0 0 0 1px #00000017, 0 1px 1px #0000000d;
-    --affordance-bordered: 0 1px 2px -1px #00000014;
-    --affordance-bordered-hover: 0 2px 4px -2px #0000001f;
-    --affordance-bordered-press: 0 1px 1px #0000000d;
-    --affordance-brand: inset 0 0 0 1px #0000000f;
-    --affordance-brand-hover: inset 0 0 0 1px #00000014, 0 1px 1px #00000014;
+    --chart-1: #8e88f0;
+    --chart-2: #ff8a3a;
+    --chart-3: #b5a755;
+    --chart-4: #f5a524;
+    --chart-5: #f7655f;
+    --elevation-3: 0 0 0 1px #25172a0f, 0 4px 10px -4px #25172a1a, 0 14px 34px -8px #25172a26;
+    --elevation-diffuse: 0 8px 24px -12px #25172a24, 0 40px 120px -32px #25172a30;
+    --affordance-raised: 0 0 0 1px #25172a12, 0 1px 2px -1px #25172a14;
+    --affordance-raised-hover: 0 0 0 1px #25172a1a, 0 2px 4px -2px #25172a1f;
+    --affordance-press: 0 0 0 1px #25172a1a, 0 1px 1px #25172a0d;
+    --affordance-bordered: 0 1px 2px -1px #25172a12;
+    --affordance-bordered-hover: 0 2px 4px -2px #25172a1f;
+    --affordance-bordered-press: 0 1px 1px #25172a0d;
+    --affordance-brand: inset 0 0 0 1px #ffffff14;
+    --affordance-brand-hover: inset 0 0 0 1px #ffffff1f, 0 1px 1px #25172a14;
     --radius: 0.5rem;
     --card-radius: 1rem;
-    --sidebar: var(--surface-dark);
-    --sidebar-foreground: var(--surface-dark-foreground);
+    --sidebar: var(--canvas);
+    --sidebar-foreground: var(--foreground);
     --sidebar-primary: var(--brand);
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: rgb(255 255 255 / 0.08);
-    --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: rgb(255 255 255 / 0.12);
-    --sidebar-ring: #0a6eff;
+    --sidebar-accent: var(--ghost-hover);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
 }
 
 .dark {
-    /* Black and neutral greys, as the reference dark theme; the blue stays for actions. */
+    /* Black and neutral greys, as the reference dark theme; actions in light lavender, never navy. */
     --surface-dark: oklch(10.5% 0 0);
     --canvas: oklch(10.5% 0 0);
     --background: #161616;
@@ -192,23 +194,24 @@
     --destructive: oklch(70.4% 0.191 22.216);
     --border: oklch(100% 0 0 / 0.1);
     --input: oklch(100% 0 0 / 0.15);
-    --ring: #3b8bff;
+    --ring: #a3a0ff;
     --ghost-hover: color-mix(in oklch, var(--foreground) 10%, transparent);
     --tabs-bar-bg: oklch(22% 0 0);
     --tabs-pill-bg: oklch(32% 0 0);
     --surface-floating: #303035;
-    --brand-solid: #0a6eff;
-    --brand-solid-foreground: #ffffff;
-    --brand-solid-hover: #2b80ff;
-    --brand-ink: #5c9dff;
-    --brand-tint: rgb(10 110 255 / 0.18);
+    --brand: #a3a0ff;
+    --brand-solid: #ecebff;
+    --brand-solid-foreground: #181229;
+    --brand-solid-hover: #d9d7ff;
+    --brand-ink: #b9b5ff;
+    --brand-tint: rgb(163 160 255 / 0.16);
     --success: #22c55e;
     --success-background: rgb(34 197 94 / 0.14);
     --warning: #f59e0b;
     --warning-background: rgb(245 158 11 / 0.14);
-    --chart-1: #3b8bff;
-    --chart-2: #38c6ff;
-    --chart-3: #8b9cff;
+    --chart-1: #a3a0ff;
+    --chart-2: #ff9d5c;
+    --chart-3: #cfc27a;
     --chart-4: #f59e0b;
     --chart-5: #ff6369;
     --elevation-3: inset 0 1px 0 #ffffff1a, 0 0 0 1px #ffffff1a, 0 6px 16px #00000080, 0 24px 56px -12px #000000b3;
@@ -216,7 +219,9 @@
     --affordance-raised-hover: inset 0 1px 0 #ffffff1a, 0 0 0 1px #ffffff1a, 0 2px 8px -3px #00000080;
     --affordance-bordered: 0 1px 2px #00000080, inset 0 1px 0 #ffffff0a;
     --affordance-bordered-hover: 0 2px 4px -2px #00000099, inset 0 1px 0 #ffffff0a;
-    --sidebar: oklch(20.5% 0 0);
+    --affordance-brand: inset 0 0 0 1px #00000014;
+    --affordance-brand-hover: inset 0 0 0 1px #0000001f, 0 1px 1px #00000033;
+    --sidebar: oklch(10.5% 0 0);
     --sidebar-foreground: oklch(98.5% 0 0);
     --sidebar-accent: oklch(26.9% 0 0);
     --sidebar-accent-foreground: oklch(98.5% 0 0);

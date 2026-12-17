@@ -129,7 +129,7 @@ export function NichesPage() {
           <div className="absolute right-5 hidden md:block"><CreditsButton /></div>
         </div>
         <div className="flex justify-center px-5 py-3 max-sm:py-2">
-          <label className="relative flex h-[34px] w-full max-w-md items-center gap-1 rounded-xl bg-input p-0.5">
+          <label className="relative flex h-[34px] w-full max-w-md items-center gap-1 rounded-xl border bg-background p-0.5 shadow-affordance-bordered">
             <span className="grid size-7 shrink-0 place-items-center text-muted-foreground">
               <Search className="size-4" aria-hidden />
             </span>

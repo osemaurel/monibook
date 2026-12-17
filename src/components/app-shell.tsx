@@ -39,7 +39,7 @@ const NAV: NavItem[] = [
 export interface RouteHandle {
   wide?: boolean;
   bare?: boolean;
-  /** On phones, the page lies on the grey canvas instead of a white panel. */
+  /** On phones, the page lies on the cream canvas instead of a white panel. */
   canvas?: boolean;
 }
 
@@ -70,7 +70,7 @@ function NavIcon({ icon: Icon, active, surface }: { icon: LucideIcon; active: bo
       className={cn(
         "size-5",
         active && "fill-brand",
-        active && (surface === "rail" ? "text-surface-dark" : "text-canvas"),
+        active && (surface === "rail" ? "text-background" : "text-canvas"),
       )}
     />
   );
@@ -79,7 +79,7 @@ function NavIcon({ icon: Icon, active, surface }: { icon: LucideIcon; active: bo
 function Rail({ nav, unread }: { nav: NavItem[]; unread: number }) {
   const profile = useProfile();
   return (
-    <aside className="hidden w-20 shrink-0 flex-col text-surface-dark-foreground md:flex" aria-label="Navigation principale">
+    <aside className="hidden w-20 shrink-0 flex-col text-foreground md:flex" aria-label="Navigation principale">
       <div className="flex h-[60px] shrink-0 items-center justify-center">
         <Link to="/" aria-label="Monibook, accueil" className="flex size-9 items-center justify-center rounded-lg">
           <BrandMark className="size-8" />
@@ -88,14 +88,16 @@ function Rail({ nav, unread }: { nav: NavItem[]; unread: number }) {
       <nav className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto pt-5">
         <ul className="flex w-full flex-col items-center gap-3">
           {nav.map(({ to, label, icon, end }) => (
-            <li key={to} className="w-full px-0.5">
+            <li key={to} className="w-full px-2">
               <NavLink
                 to={to}
                 end={end}
                 className={({ isActive }) =>
                   cn(
-                    "flex h-[60px] w-full flex-col items-center justify-center gap-1 rounded-2xl transition-colors",
-                    isActive ? "text-white" : "text-white/66 hover:bg-white/5 hover:text-white",
+                    "flex h-[60px] w-full flex-col items-center justify-center gap-1 rounded-2xl transition-[background-color,color,box-shadow]",
+                    isActive
+                      ? "bg-background text-foreground shadow-affordance-raised"
+                      : "text-muted-foreground hover:bg-ghost-hover hover:text-foreground",
                   )}
               >
                 {({ isActive }) => (
@@ -110,19 +112,19 @@ function Rail({ nav, unread }: { nav: NavItem[]; unread: number }) {
         </ul>
       </nav>
       <div className="flex flex-col items-center gap-2 pb-1">
-        <span className="h-px w-10 bg-white/12" />
+        <span className="h-px w-10 bg-border" />
         <Link
           to="/notifications"
           aria-label={unread > 0 ? `Notifications (${unread} non lues)` : "Notifications"}
-          className="relative flex size-10 items-center justify-center rounded-lg text-white/62 transition-colors hover:bg-white/8 hover:text-white"
+          className="relative flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-ghost-hover hover:text-foreground"
         >
           <Bell className="size-4" aria-hidden />
           <CountBadge count={unread} className="top-0 right-0" />
         </Link>
-        <ThemeToggle className="size-10 justify-center rounded-lg text-white/62 transition-colors hover:bg-white/8 hover:text-white" />
+        <ThemeToggle className="size-10 justify-center rounded-lg text-muted-foreground transition-colors hover:bg-ghost-hover hover:text-foreground" />
         <AccountMenu>
           <button type="button" aria-label="Mon compte" className="flex h-14 w-[72px] items-center justify-center rounded-full">
-            <span className="flex size-8 items-center justify-center rounded-full bg-white/8 text-caption font-extrabold text-white/66">
+            <span className="flex size-8 items-center justify-center rounded-full bg-background text-caption font-extrabold text-foreground shadow-affordance-raised">
               {initials(profile.data?.display_name)}
             </span>
           </button>
@@ -241,13 +243,13 @@ export function AppShell() {
 
   return (
     <SecondaryPanelSlot.Provider value={panelSlot}>
-      <div className="flex min-h-dvh w-full bg-canvas md:h-dvh md:bg-surface-dark md:py-2 md:pr-2">
+      <div className="flex min-h-dvh w-full bg-canvas md:h-dvh md:py-2 md:pr-2">
         <Rail nav={nav} unread={unread} />
         <div ref={setPanelSlot} className="hidden md:contents" />
         <main className="flex min-w-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 flex-col md:overflow-hidden md:rounded-card md:border md:bg-background">
+          <div className="flex min-h-0 flex-1 flex-col md:overflow-hidden md:rounded-card md:border md:bg-background md:shadow-affordance-bordered">
             <div id={PAGE_SCROLL_ID} className="relative flex min-h-0 flex-1 flex-col pt-14 pb-[60px] md:overflow-auto md:p-0">
-              {/* On phones, pages sit in a white panel on the grey canvas, except the home page. */}
+              {/* On phones, pages sit in a white panel on the cream canvas, except the home page. */}
               <div className={cn("flex flex-1 flex-col", !handle.canvas && "mx-2 mb-2 rounded-xl bg-background md:m-0 md:rounded-none")}>
                 {handle.bare
                   ? <Outlet />

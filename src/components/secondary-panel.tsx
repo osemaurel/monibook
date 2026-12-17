@@ -12,7 +12,7 @@ export function SecondaryPanel({ children, label, width = "w-[232px]" }: { child
   return createPortal(
     <aside
       aria-label={label}
-      className={cn("mr-2 flex shrink-0 flex-col overflow-y-auto rounded-card border bg-background", width)}
+      className={cn("mr-2 flex shrink-0 flex-col overflow-y-auto rounded-card border bg-background shadow-affordance-bordered", width)}
     >
       {children}
     </aside>,

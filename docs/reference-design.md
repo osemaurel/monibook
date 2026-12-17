@@ -2,8 +2,8 @@
 
 L'interface de Monibook reprend celle de TrendTrack, relevée le 1er décembre 2026 sur un compte d'essai :
 disposition, menus adaptés à nos écrans, composants, tailles, police, style des icônes. Seules les
-couleurs changent : bleu électrique, gris bleutés et bleu nuit (palette Appxo). Nom, logo et illustrations
-restent les nôtres.
+couleurs changent : celles de notre page d'accueil (fond crème, encre, accents lavande). Nom, logo et
+illustrations restent les nôtres.
 
 ## Réglages (src/index.css)
 
@@ -14,10 +14,12 @@ restent les nôtres.
   et menus, 16 px (`rounded-card`) pour cartes et panneaux. Boutons, champs, puces de filtre : pilule.
 - Ombres : `shadow-affordance-raised` (bouton secondaire), `shadow-affordance-bordered` (carte, champ),
   `shadow-raised` (onglet actif, menus).
-- Couleurs : marque `#0A6EFF` (`bg-brand-solid`, texte bleu `text-brand-ink`), cadre et rail `#030828`
-  (`bg-surface-dark`), fond gris `#F5F5F5` (`bg-canvas`), gris bleutés pour `muted` et les bordures.
-  Thème sombre : noir et gris neutres (cadre presque noir, panneaux `#161616`), le bleu reste pour les
-  actions ; jamais de bleu nuit en sombre.
+- Couleurs (celles de la page d'accueil) : actions en encre `#181229` (`bg-brand-solid`), accents
+  lavande `#8E88F0` (`bg-brand`, points, sélections) et texte lavande `#5B54D6` (`text-brand-ink`),
+  cadre et rail sur le fond crème `#FFFBF4` (`bg-canvas`), panneaux blancs, gris chauds pour `muted` et
+  les bordures, ombres teintées d'encre. L'accueil connecté reprend le halo pastel de la page publique.
+  Thème sombre : noir et gris neutres (cadre presque noir, panneaux `#161616`), actions lavande très
+  claire ; jamais de bleu nuit ni de violet en fond.
 - `cn` (src/lib/utils.ts) connaît cette échelle : sans lui, `text-caption` et une couleur de texte
   s'annuleraient.
 - Icônes : lucide, trait fin, aucune icône de livre (`Book*`, `Library`, `Notebook*`) ni d'étincelle
@@ -30,14 +32,14 @@ restent les nôtres.
 
 ## Structure
 
-- Rail sombre de 80 px : Accueil, Niches, Projets, Crédits, Aide ; en bas notifications, thème, compte
-  (menu sombre : solde, thème, achat de crédits si le paiement est ouvert, administration, aide,
-  déconnexion).
+- Rail de 80 px sur le fond crème : Accueil, Niches, Projets, Crédits, Aide (l'entrée active est une
+  pastille blanche) ; en bas notifications, thème, compte (menu clair : solde, thème, achat de crédits si
+  le paiement est ouvert, administration, aide, déconnexion).
 - Contenu dans un panneau blanc arrondi. Les écrans qui ont leur barre d'en-tête et leur panneau latéral
   (`handle: { bare: true }`) : liste des projets (modèle « Dossiers »), projet (modèle « fiche
   boutique »), niches (modèle « Explorateur »). Panneau latéral : `SecondaryPanel`.
 - Téléphone : barre du haut (compte, notifications, aide), barre du bas, pages dans un panneau blanc
-  sur fond gris ; l'accueil reste sur le fond gris (`canvas`).
+  sur fond crème ; l'accueil reste sur le fond crème (`canvas`).
 
 ## Correspondances
 
