@@ -1,7 +1,8 @@
 import { Clapperboard, Compass, FileText, ImageIcon, type LucideIcon, PenLine, Search } from "lucide-react";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { BrandLogo } from "@/components/brand-mark";
+import { HOME_GLOW, HOME_PALETTE } from "@/components/home-look";
 import { type ModuleKey, useModuleSwitches } from "@/features/settings/public-settings";
 import { useImposeTheme } from "@/lib/forced-theme";
 
@@ -14,31 +15,6 @@ const TOOLS: { module: ModuleKey; icon: LucideIcon; label: string; detail: strin
   { module: "copy", icon: PenLine, label: "Rédiger vos textes de vente", detail: "Accroches, page de vente et e-mails", tone: "#D8CB86, #9F9658" },
   { module: "competition", icon: Search, label: "Analyser une pub concurrente", detail: "Depuis un lien ou une capture", tone: "#2E2650, #181229" },
 ];
-
-/** The home page palette, given to the shared form components through their tokens. */
-const PALETTE = {
-  "--background": "#ffffff",
-  "--foreground": "#181229",
-  "--muted-foreground": "#6E6573",
-  "--border": "rgba(37, 23, 42, 0.1)",
-  "--input": "rgba(37, 23, 42, 0.14)",
-  "--ring": "#8E88F0",
-  "--secondary": "#F7F1F0",
-  "--muted": "#F7F1F0",
-  "--brand-solid": "#181229",
-  "--brand-solid-hover": "#2E2650",
-  "--brand-solid-foreground": "#ffffff",
-  "--brand-ink": "#181229",
-} as CSSProperties;
-
-/** The pastel glow of the home page hero, behind the side panel. */
-const PANEL_GLOW = [
-  "radial-gradient(60% 45% at 0% 100%, rgba(255,136,30,.55), rgba(255,136,30,0))",
-  "radial-gradient(55% 40% at 100% 100%, rgba(158,150,255,.7), rgba(158,150,255,0))",
-  "radial-gradient(50% 35% at 100% 0%, rgba(191,217,245,.85), rgba(191,217,245,0))",
-  "radial-gradient(45% 35% at 0% 0%, rgba(216,203,134,.55), rgba(216,203,134,0))",
-  "linear-gradient(180deg, #FFFFFF, #FBF6EF)",
-].join(", ");
 
 /**
  * Frame shared by the sign-in, sign-up and password screens, in the look of the home page: cream background,
@@ -64,7 +40,7 @@ export function AuthLayout({
 
   return (
     <main
-      style={PALETTE}
+      style={HOME_PALETTE}
       className="flex min-h-dvh flex-col bg-[#FFFBF4] px-4 pt-4 pb-6 text-[#181229] tracking-[-0.03em] sm:px-6 lg:pb-6"
     >
       <header className="flex h-12 items-center">
@@ -89,7 +65,7 @@ export function AuthLayout({
 
         <section
           className="relative hidden overflow-hidden rounded-[30px] shadow-[inset_0_0_0_1px_rgba(37,23,42,0.06)] lg:flex"
-          style={{ background: PANEL_GLOW }}
+          style={{ background: HOME_GLOW }}
           aria-label="Ce que vous créez avec Monibook"
         >
           <div className="relative flex flex-1 flex-col justify-center gap-8 p-10 xl:p-14">

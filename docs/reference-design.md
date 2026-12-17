@@ -40,6 +40,12 @@ illustrations restent les nôtres.
   boutique »), niches (modèle « Explorateur »). Panneau latéral : `SecondaryPanel`.
 - Téléphone : barre du haut (compte, notifications, aide), barre du bas, pages dans un panneau blanc
   sur fond crème ; l'accueil reste sur le fond crème (`canvas`).
+- Création d'un projet (`/projets/nouveau`) : plein écran hors du cadre, au style de la page publique
+  (`src/components/home-look.ts`, thème clair imposé), une question par écran façon formulaire
+  conversationnel : barre de progression, « Question n sur 11 », Entrée pour avancer, « Passer » sur
+  les questions facultatives (seul le nom est obligatoire), niches du catalogue qui pré-remplissent les
+  réponses vides, récapitulatif modifiable, brouillon gardé dans le navigateur, projet créé à la fin.
+  La modification d'un projet garde le formulaire complet.
 
 ## Correspondances
 

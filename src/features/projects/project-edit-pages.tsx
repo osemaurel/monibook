@@ -1,5 +1,5 @@
-import { ArrowLeft, Trash2 } from "lucide-react";
-import { Link, useNavigate } from "react-router";
+import { Trash2 } from "lucide-react";
+import { useNavigate } from "react-router";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -19,29 +19,6 @@ import { ProjectForm } from "./project-form";
 import { type SaveProjectResult, useDeleteProject } from "./use-projects";
 
 const COVER_FAILED = "Le projet est enregistré, mais la couverture n'a pas pu être envoyée. Réessayez depuis « Modifier ».";
-
-export function NewProjectPage() {
-  const navigate = useNavigate();
-
-  function saved({ projectId, coverFailed }: SaveProjectResult) {
-    if (coverFailed) toast.warning(COVER_FAILED);
-    else toast.success("Projet créé.");
-    navigate(`/projets/${projectId}`);
-  }
-
-  return (
-    <div className="flex flex-col gap-5">
-      <Link to="/projets" className="flex items-center gap-1 text-body text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Mes projets
-      </Link>
-      <PageIntro
-        title="Nouveau projet"
-        description="Un projet réunit votre ebook, vos visuels, vos vidéos et vos textes de vente. Tout peut être complété plus tard."
-      />
-      <ProjectForm submitLabel="Créer le projet" onSaved={saved} />
-    </div>
-  );
-}
 
 export function EditProjectPage() {
   const project = useCurrentProject();

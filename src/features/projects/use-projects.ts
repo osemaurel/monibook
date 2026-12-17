@@ -54,6 +54,8 @@ export function useProjectsInProgressCount() {
 export interface ProjectFields {
   name: string;
   niche: string | null;
+  /** The catalogue niche a new project starts from; left out when a project is edited. */
+  niche_id?: string | null;
   angle: string | null;
   audience: string | null;
   promise: string | null;

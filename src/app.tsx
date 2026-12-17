@@ -130,6 +130,10 @@ export const router = createBrowserRouter([
     }, {
       element: <RequireAccess />,
       children: [{
+        // Creating a project: one question per screen, full screen, in the look of the home page.
+        path: "projets/nouveau",
+        lazy: async () => ({ Component: (await import("@/features/projects/new-project/new-project-flow")).NewProjectFlow }),
+      }, {
         element: <AppShell />,
         children: [
           {
@@ -141,10 +145,6 @@ export const router = createBrowserRouter([
             path: "projets",
             handle: BARE,
             lazy: async () => ({ Component: (await import("@/features/projects/projects-page")).ProjectsPage }),
-          },
-          {
-            path: "projets/nouveau",
-            lazy: async () => ({ Component: (await import("@/features/projects/project-edit-pages")).NewProjectPage }),
           },
           {
             path: "projets/:projectId",
