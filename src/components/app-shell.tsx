@@ -149,12 +149,12 @@ function MobileTopBar({ unread }: { unread: number }) {
         <Link
           to="/notifications"
           aria-label={unread > 0 ? `Notifications (${unread} non lues)` : "Notifications"}
-          className="relative flex size-11 items-center justify-center rounded-lg text-muted-foreground"
+          className="relative flex size-11 items-center justify-center rounded-lg text-foreground"
         >
           <Bell className="size-4" aria-hidden />
           <CountBadge count={unread} className="top-1 right-1" />
         </Link>
-        <Link to="/support" aria-label="Aide et support" className="flex size-11 items-center justify-center rounded-lg text-muted-foreground">
+        <Link to="/support" aria-label="Aide et support" className="flex size-11 items-center justify-center rounded-lg text-foreground">
           <CircleHelp className="size-4" aria-hidden />
         </Link>
       </div>
@@ -176,7 +176,7 @@ function MobileBottomBar({ nav }: { nav: NavItem[] }) {
           className={({ isActive }) =>
             cn(
               "flex h-[52px] flex-1 flex-col items-center justify-center gap-1 text-micro",
-              isActive ? "font-medium text-brand-ink" : "text-muted-foreground",
+              isActive ? "font-medium text-brand-ink" : "text-foreground",
             )}
         >
           {({ isActive }) => (
