@@ -97,7 +97,7 @@ function Rail({ nav, unread }: { nav: NavItem[]; unread: number }) {
                     "flex h-[60px] w-full flex-col items-center justify-center gap-1 rounded-2xl transition-[background-color,color,box-shadow]",
                     isActive
                       ? "bg-background text-foreground shadow-affordance-raised"
-                      : "text-muted-foreground hover:bg-ghost-hover hover:text-foreground",
+                      : "text-foreground hover:bg-ghost-hover",
                   )}
               >
                 {({ isActive }) => (
@@ -116,12 +116,12 @@ function Rail({ nav, unread }: { nav: NavItem[]; unread: number }) {
         <Link
           to="/notifications"
           aria-label={unread > 0 ? `Notifications (${unread} non lues)` : "Notifications"}
-          className="relative flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-ghost-hover hover:text-foreground"
+          className="relative flex size-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-ghost-hover"
         >
           <Bell className="size-4" aria-hidden />
           <CountBadge count={unread} className="top-0 right-0" />
         </Link>
-        <ThemeToggle className="size-10 justify-center rounded-lg text-muted-foreground transition-colors hover:bg-ghost-hover hover:text-foreground" />
+        <ThemeToggle className="size-10 justify-center rounded-lg text-foreground transition-colors hover:bg-ghost-hover" />
         <AccountMenu>
           <button type="button" aria-label="Mon compte" className="flex h-14 w-[72px] items-center justify-center rounded-full">
             <span className="flex size-8 items-center justify-center rounded-full bg-background text-caption font-extrabold text-foreground shadow-affordance-raised">
