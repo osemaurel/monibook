@@ -114,6 +114,7 @@ export type Database = {
         Row: {
           ads_new: number
           ads_rechecked: number
+          ads_sorted: number
           ads_updated: number
           creatives_copied: number
           creatives_failed: number
@@ -121,6 +122,7 @@ export type Database = {
           finished_at: string | null
           id: string
           keywords_collected: number
+          niches_proposed: number
           niches_refreshed: number
           source: string
           started_at: string
@@ -130,6 +132,7 @@ export type Database = {
         Insert: {
           ads_new?: number
           ads_rechecked?: number
+          ads_sorted?: number
           ads_updated?: number
           creatives_copied?: number
           creatives_failed?: number
@@ -137,6 +140,7 @@ export type Database = {
           finished_at?: string | null
           id?: string
           keywords_collected?: number
+          niches_proposed?: number
           niches_refreshed?: number
           source: string
           started_at?: string
@@ -146,6 +150,7 @@ export type Database = {
         Update: {
           ads_new?: number
           ads_rechecked?: number
+          ads_sorted?: number
           ads_updated?: number
           creatives_copied?: number
           creatives_failed?: number
@@ -153,6 +158,7 @@ export type Database = {
           finished_at?: string | null
           id?: string
           keywords_collected?: number
+          niches_proposed?: number
           niches_refreshed?: number
           source?: string
           started_at?: string
@@ -269,6 +275,7 @@ export type Database = {
           price_fcfa: number | null
           product_type: string | null
           relevant: boolean | null
+          sort_attempts: number
           source: string
           source_ref: string
           source_url: string | null
@@ -301,6 +308,7 @@ export type Database = {
           price_fcfa?: number | null
           product_type?: string | null
           relevant?: boolean | null
+          sort_attempts?: number
           source: string
           source_ref: string
           source_url?: string | null
@@ -333,6 +341,7 @@ export type Database = {
           price_fcfa?: number | null
           product_type?: string | null
           relevant?: boolean | null
+          sort_attempts?: number
           source?: string
           source_ref?: string
           source_url?: string | null
@@ -867,6 +876,7 @@ export type Database = {
           recheck_batch: number
           run_requested_at: string | null
           source_paused_until: string | null
+          sort_paused_until: string | null
           trends_every_hours: number
           updated_at: string
           video_max_mb: number
@@ -884,6 +894,7 @@ export type Database = {
           recheck_batch?: number
           run_requested_at?: string | null
           source_paused_until?: string | null
+          sort_paused_until?: string | null
           trends_every_hours?: number
           updated_at?: string
           video_max_mb?: number
@@ -901,6 +912,7 @@ export type Database = {
           recheck_batch?: number
           run_requested_at?: string | null
           source_paused_until?: string | null
+          sort_paused_until?: string | null
           trends_every_hours?: number
           updated_at?: string
           video_max_mb?: number
@@ -1558,6 +1570,7 @@ export type Database = {
           price_fcfa: number | null
           product_type: string | null
           relevant: boolean | null
+          sort_attempts: number | null
           source: string | null
           source_ref: string | null
           source_url: string | null
@@ -1591,6 +1604,7 @@ export type Database = {
           price_fcfa?: number | null
           product_type?: string | null
           relevant?: boolean | null
+          sort_attempts?: number | null
           source?: string | null
           source_ref?: string | null
           source_url?: string | null
@@ -1624,6 +1638,7 @@ export type Database = {
           price_fcfa?: number | null
           product_type?: string | null
           relevant?: boolean | null
+          sort_attempts?: number | null
           source?: string | null
           source_ref?: string | null
           source_url?: string | null
@@ -1758,6 +1773,14 @@ export type Database = {
       admin_set_blocked: {
         Args: { p_blocked: boolean; p_reason: string; p_user_id: string }
         Returns: undefined
+      }
+      admin_watch_keyword_stats: {
+        Args: never
+        Returns: {
+          ads: number
+          keyword: string
+          kept: number
+        }[]
       }
       admin_update_setting: {
         Args: { p_key: string; p_value: Json }

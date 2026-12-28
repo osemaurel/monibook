@@ -1,6 +1,6 @@
 import type { AdRecord } from "../services/ads/index.ts";
 import type { BinaryFile } from "../services/types.ts";
-import type { AdRow, CreativesStatus, MarketStore, StoredAd, StoredCreative } from "./types.ts";
+import type { AdKind, AdRow, CreativesStatus, MarketGroup, MarketStore, StoredAd, StoredCreative } from "./types.ts";
 
 const IMAGE_MAX_BYTES = 10 * 1024 * 1024;
 const EXTENSIONS: Record<string, string> = {
@@ -28,7 +28,15 @@ function laterDate(a: string | null | undefined, b: string | null | undefined): 
 export function mergeAd(
   existing: StoredAd | null,
   record: AdRecord,
-  context: { source: string; observedAt: string; country: string | null; keyword: string | null },
+  context: {
+    source: string;
+    observedAt: string;
+    country: string | null;
+    keyword: string | null;
+    /** Market and kind of the keyword that found it; the first one stays. */
+    market: MarketGroup | null;
+    kind: AdKind | null;
+  },
 ): AdRow {
   const keywords = new Set(existing?.keywords ?? []);
   if (context.keyword) keywords.add(context.keyword.trim().toLowerCase());
@@ -50,6 +58,8 @@ export function mergeAd(
     last_seen_active_at: record.running === true ? context.observedAt : existing?.last_seen_active_at ?? null,
     stopped: record.running === false ? true : record.running === true ? false : existing?.stopped ?? false,
     country: existing?.country ?? context.country,
+    market: existing?.market ?? context.market,
+    kind: existing?.kind ?? context.kind,
     keywords: [...keywords],
     last_checked_at: context.observedAt,
   };

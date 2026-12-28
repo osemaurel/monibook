@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -14,19 +14,19 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
+import { FilterPills } from "@/components/filters";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { MARKET_CODES, marketName } from "@/features/market/markets";
+import { MARKET_CODES, MARKET_GROUPS, marketName } from "@/features/market/markets";
 import type { Niche } from "@/features/niches/api";
 import { ScoreBadge, ScoreReasons } from "@/features/niches/score";
 import { LANGUAGE_LABELS } from "@/features/projects/project";
-import { formatFcfaRange } from "@/lib/format";
-import { useAdminNiches, useDeleteNiche, useSaveNiche } from "./api";
+import { formatFcfaRange, formatInteger } from "@/lib/format";
+import { type AdminNiche, useAdminNiches, useDeleteNiche, useSaveNiche, useSetNicheStatus } from "./api";
 import { MAX_KEYWORDS, nicheDefaults, NicheFormSchema, type NicheFormValues, toNicheFields } from "./niche-form";
 
 function NicheForm({ niche, onDone }: { niche?: Niche; onDone(): void }) {
@@ -42,7 +42,7 @@ function NicheForm({ niche, onDone }: { niche?: Niche; onDone(): void }) {
       onSuccess: () => {
         toast.success(
           remeasured
-            ? "Niche enregistrée. Ses mots-clés ont changé : elle sera mesurée de nouveau à la prochaine collecte."
+            ? "Niche enregistrée. Ses recherches ont changé : elles seront mesurées de nouveau à la prochaine collecte."
             : "Niche enregistrée.",
         );
         onDone();
@@ -66,7 +66,7 @@ function NicheForm({ niche, onDone }: { niche?: Niche; onDone(): void }) {
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field data-invalid={!!errors.market}>
-            <FieldLabel htmlFor="niche-market">Marché visé</FieldLabel>
+            <FieldLabel htmlFor="niche-market">Pays des recherches</FieldLabel>
             <Controller
               control={form.control}
               name="market"
@@ -79,7 +79,7 @@ function NicheForm({ niche, onDone }: { niche?: Niche; onDone(): void }) {
                 </Select>
               )}
             />
-            <FieldDescription>Publicités et tendances sont mesurées dans ce pays.</FieldDescription>
+            <FieldDescription>La tendance des recherches est mesurée dans ce pays.</FieldDescription>
             <FieldError errors={[errors.market]} />
           </Field>
           <Field>
@@ -101,7 +101,7 @@ function NicheForm({ niche, onDone }: { niche?: Niche; onDone(): void }) {
           </Field>
         </div>
         <Field data-invalid={!!errors.keywords}>
-          <FieldLabel htmlFor="niche-keywords">Mots-clés</FieldLabel>
+          <FieldLabel htmlFor="niche-keywords">Recherches mesurées</FieldLabel>
           <Textarea id="niche-keywords" rows={3} placeholder="Un mot-clé par ligne" {...form.register("keywords")} />
           <FieldDescription>
             {MAX_KEYWORDS} au maximum, tels qu'on les cherche dans ce pays. Ils sont suivis dans la veille.
@@ -135,10 +135,6 @@ function NicheForm({ niche, onDone }: { niche?: Niche; onDone(): void }) {
             <FieldError errors={[errors.price_max]} />
           </Field>
         </div>
-        <label className="flex items-center gap-3 text-sm">
-          <input type="checkbox" className="size-4" {...form.register("published")} />
-          Publiée : visible par les créateurs
-        </label>
       </FieldGroup>
       <div className="flex flex-col gap-2 sm:flex-row-reverse">
         <Button type="submit" disabled={save.isPending}>{save.isPending ? "Enregistrement…" : "Enregistrer la niche"}</Button>
@@ -148,83 +144,147 @@ function NicheForm({ niche, onDone }: { niche?: Niche; onDone(): void }) {
   );
 }
 
-function NicheItem({ niche, onEdit }: { niche: Niche; onEdit(): void }) {
+type NicheStatus = "proposed" | "published" | "dismissed" | "former";
+
+function statusOf(niche: AdminNiche): NicheStatus {
+  if (!niche.marketGroup) return "former";
+  if (niche.dismissedAt) return "dismissed";
+  return niche.published ? "published" : "proposed";
+}
+
+const STATUS_OPTIONS: { value: NicheStatus; label: string }[] = [
+  { value: "proposed", label: "À valider" },
+  { value: "published", label: "Publiées" },
+  { value: "dismissed", label: "Écartées" },
+  { value: "former", label: "Ancien catalogue" },
+];
+
+function NicheItem({ niche, onEdit }: { niche: AdminNiche; onEdit(): void }) {
+  const setStatus = useSetNicheStatus();
   const remove = useDeleteNiche();
-  const price = formatFcfaRange(niche.priceMin, niche.priceMax);
+  const status = statusOf(niche);
+  const w = niche.watch;
+  const change = (next: "published" | "proposed" | "dismissed", done: string) =>
+    setStatus.mutate({ id: niche.id, status: next }, {
+      onSuccess: () => toast.success(done),
+      onError: () => toast.error("La niche n'a pas pu être mise à jour."),
+    });
+  const facts = [
+    niche.marketGroup ? MARKET_GROUPS[niche.marketGroup] : marketName(niche.market),
+    w ? `${formatInteger(w.ads)} publicités, ${formatInteger(w.advertisers)} annonceurs` : null,
+    w ? `${formatInteger(w.durableAds)} qui durent, ${formatInteger(w.newAds)} nouvelles en 30 j` : null,
+    formatFcfaRange(w?.priceMin ?? niche.priceMin, w?.priceMax ?? niche.priceMax),
+    `Recherches : ${niche.keywords.join(", ")} (${marketName(niche.market)})`,
+  ].filter(Boolean);
+
   return (
     <li className="flex flex-col gap-3 rounded-card border bg-card shadow-card p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="font-medium">{niche.name}</p>
-            <Badge variant={niche.published ? "default" : "outline"}>{niche.published ? "Publiée" : "Brouillon"}</Badge>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            {marketName(niche.market)} · {niche.keywords.join(", ")}
-            {price && ` · ${price}`}
-          </p>
+          <p className="font-medium">{niche.name}</p>
+          <p className="text-xs text-muted-foreground">{facts.join(" · ")}</p>
         </div>
         <ScoreBadge niche={niche} className="shrink-0" />
       </div>
       <ScoreReasons niche={niche} />
-      <div className="flex gap-2">
-        <Button type="button" variant="outline" size="sm" onClick={onEdit}><Pencil /> Modifier</Button>
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button type="button" variant="ghost" size="sm" disabled={remove.isPending}><Trash2 /> Supprimer</Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Supprimer « {niche.name} » ?</AlertDialogTitle>
-              <AlertDialogDescription>
-                La niche disparaît du catalogue. Les projets créés depuis elle sont conservés, et ses mots-clés restent
-                suivis dans la veille.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Annuler</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={() =>
-                  remove.mutate(niche.id, {
-                    onSuccess: () => toast.success("Niche supprimée."),
-                    onError: () => toast.error("La niche n'a pas pu être supprimée."),
-                  })}
-              >
-                Supprimer
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+      <div className="flex flex-wrap gap-2">
+        {status === "proposed" && (
+          <>
+            <Button type="button" size="sm" disabled={setStatus.isPending} onClick={() => change("published", "Niche publiée.")}>
+              <Check /> Publier
+            </Button>
+            <Button type="button" variant="outline" size="sm" disabled={setStatus.isPending} onClick={() => change("dismissed", "Niche écartée : elle ne sera plus proposée.")}>
+              <X /> Écarter
+            </Button>
+          </>
+        )}
+        {status === "published" && (
+          <Button type="button" variant="outline" size="sm" disabled={setStatus.isPending} onClick={() => change("proposed", "Niche retirée : elle revient dans les niches à valider.")}>
+            Retirer
+          </Button>
+        )}
+        {status === "dismissed" && (
+          <Button type="button" variant="outline" size="sm" disabled={setStatus.isPending} onClick={() => change("proposed", "Niche remise dans les niches à valider.")}>
+            Remettre à valider
+          </Button>
+        )}
+        <Button type="button" variant="ghost" size="sm" onClick={onEdit}><Pencil /> Modifier</Button>
+        {status === "former" && (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button type="button" variant="ghost" size="sm" disabled={remove.isPending}><Trash2 /> Supprimer</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Supprimer « {niche.name} » ?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  La niche disparaît. Les projets créés depuis elle sont conservés.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Annuler</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() =>
+                    remove.mutate(niche.id, {
+                      onSuccess: () => toast.success("Niche supprimée."),
+                      onError: () => toast.error("La niche n'a pas pu être supprimée."),
+                    })}
+                >
+                  Supprimer
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
       </div>
     </li>
   );
 }
 
-/** The curated catalogue: drafts and published niches, each with its score and reasons. */
+/** Niches found by the watch: proposed ones to validate, published ones, turned down ones. */
 export function NichesPanel() {
   const niches = useAdminNiches();
-  // null: list only; "new": creating; an id: editing that niche.
+  const [status, setStatus] = useState<NicheStatus>("proposed");
+  // null: list only; an id: editing that niche.
   const [editing, setEditing] = useState<string | null>(null);
   const current = niches.data?.find((n) => n.id === editing);
 
   if (niches.isPending) return <Skeleton className="h-64 w-full" />;
-  if (niches.isError) return <p className="text-sm text-destructive">Le catalogue n'a pas pu être chargé.</p>;
+  if (niches.isError) return <p className="text-sm text-destructive">Les niches n'ont pas pu être chargées.</p>;
 
-  if (editing) {
+  if (current) {
     return (
       <section className="flex flex-col gap-4 rounded-card border bg-card shadow-card p-3">
-        <h3 className="font-medium">{current ? `Modifier « ${current.name} »` : "Nouvelle niche"}</h3>
-        <NicheForm key={editing} niche={current} onDone={() => setEditing(null)} />
+        <h3 className="font-medium">Modifier « {current.name} »</h3>
+        <NicheForm key={current.id} niche={current} onDone={() => setEditing(null)} />
       </section>
     );
   }
 
+  const counts = new Map<NicheStatus, number>();
+  for (const niche of niches.data) counts.set(statusOf(niche), (counts.get(statusOf(niche)) ?? 0) + 1);
+  // The most measured first: those are the ones worth deciding on.
+  const shown = niches.data
+    .filter((n) => statusOf(n) === status)
+    .sort((a, b) => (b.watch?.ads ?? 0) - (a.watch?.ads ?? 0) || (b.score ?? -1) - (a.score ?? -1));
+  const options = STATUS_OPTIONS
+    .filter((o) => o.value !== "former" || counts.has("former"))
+    .map((o) => ({ value: o.value, label: `${o.label} (${formatInteger(counts.get(o.value) ?? 0)})` }));
+
   return (
     <div className="flex flex-col gap-4">
-      <Button type="button" onClick={() => setEditing("new")}><Plus /> Nouvelle niche</Button>
-      {niches.data.length === 0 && <p className="text-sm text-muted-foreground">Le catalogue est vide.</p>}
+      <p className="text-xs text-muted-foreground">
+        Les niches viennent des publicités de la veille : chaque niche trouvée est proposée ici. Publiée, elle apparaît aux
+        créateurs ; écartée, elle n'est plus proposée.
+      </p>
+      <FilterPills<NicheStatus> label="Statut" value={status} options={options} onChange={(v) => v && setStatus(v)} />
+      {shown.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          {status === "proposed" ? "Aucune niche à valider pour le moment." : "Aucune niche ici."}
+        </p>
+      )}
       <ul className="flex flex-col gap-3">
-        {niches.data.map((niche) => <NicheItem key={niche.id} niche={niche} onEdit={() => setEditing(niche.id)} />)}
+        {shown.map((niche) => <NicheItem key={niche.id} niche={niche} onEdit={() => setEditing(niche.id)} />)}
       </ul>
     </div>
   );

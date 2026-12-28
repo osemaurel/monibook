@@ -157,6 +157,8 @@ Deno.test("analysis: dates come from the start and end of delivery, the status i
     last_seen_active_at: "2026-10-30T09:00:00.000Z",
     stopped: false,
     country: "CI",
+    market: "fr_africa",
+    kind: "digital",
     keywords: [],
     last_checked_at: "2026-10-30T09:00:00.000Z",
   });

@@ -43,7 +43,7 @@ export function pointsMax(reasons: ScoreReason[]): number {
 }
 
 /** Every score comes with what each source measured. */
-export function ScoreReasons({ niche, compact = false }: { niche: Pick<Niche, "reasons">; compact?: boolean }) {
+export function ScoreReasons({ niche, compact = false }: { niche: Pick<Niche, "reasons" | "score">; compact?: boolean }) {
   if (niche.reasons.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -59,7 +59,9 @@ export function ScoreReasons({ niche, compact = false }: { niche: Pick<Niche, "r
           <span className="flex items-baseline justify-between gap-2">
             <span className="font-medium">{SOURCE_LABELS[reason.source]}</span>
             <span className={cn("shrink-0 text-xs tabular-nums", reason.points === null && "text-muted-foreground")}>
-              {reason.points === null ? "à analyser" : `${reason.points}/${pointsMax(niche.reasons)}`}
+              {reason.points === null
+                ? niche.score === null ? "à analyser" : "hors score"
+                : `${reason.points}/${pointsMax(niche.reasons)}`}
             </span>
           </span>
           <span className={cn("text-muted-foreground", compact && "line-clamp-2")}>{reason.text}</span>

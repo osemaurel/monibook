@@ -45,6 +45,9 @@ async function resolveLink(ctx: JobContext, url: string): Promise<StoredAd> {
       observedAt: new Date().toISOString(),
       country: existing?.country ?? null,
       keyword: null,
+      // A pasted link is not a watch keyword's find: it stays out of the watch unless it already was in.
+      market: existing?.market ?? null,
+      kind: existing?.kind ?? null,
     }),
   );
   await copyCreatives(saved, record, {

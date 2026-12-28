@@ -9,10 +9,10 @@ export { durationDays } from "./model.ts";
 
 const Country = z.string().regex(/^[A-Z]{2}$/);
 
-/** Ads published in the ad library of a market, for a keyword. */
+/** Ads published in the ad library of a country ('ALL': the whole library), for a keyword. */
 export const AdsSearchRequest = z.object({
   query: z.string().trim().min(1).max(200),
-  country: Country,
+  country: z.string().regex(/^([A-Z]{2}|ALL)$/),
   status: z.enum(["active", "inactive", "all"]).default("all"),
   pageToken: z.string().max(20_000).optional(),
 });

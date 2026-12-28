@@ -157,8 +157,9 @@ describe("niche form (admin)", () => {
       keywords: ["couture"],
       price_min_fcfa: 2000,
       price_max_fcfa: null,
-      published: false,
     });
+    // Publishing is a decision of its own (« Publier », « Écarter »), never a side effect of editing.
+    expect(toNicheFields(parsed)).not.toHaveProperty("published");
   });
 });
 

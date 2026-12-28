@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { NICHE_COLUMNS, nicheKeys, toNiche } from "@/features/niches/api";
+import { type Niche, NICHE_COLUMNS, nicheKeys, toNiche } from "@/features/niches/api";
 import type { Tables, TablesInsert, TablesUpdate } from "@/lib/database.types";
 import { supabase } from "@/lib/supabase";
 
@@ -98,6 +98,9 @@ export interface WatchKeywordRow {
   id: string;
   keyword: string;
   country: string;
+  /** Null for the keywords of the former hand-made niches. */
+  market: string | null;
+  kind: string;
   active: boolean;
   last_collected_at: string | null;
   last_result_count: number | null;
@@ -112,8 +115,8 @@ export function useWatchKeywords() {
     queryFn: async (): Promise<WatchKeywordRow[]> => {
       const { data, error } = await supabase
         .from("ad_watch_keywords")
-        .select("id, keyword, country, active, last_collected_at, last_result_count, last_error, last_source, niche:niches(name)")
-        .order("country")
+        .select("id, keyword, country, market, kind, active, last_collected_at, last_result_count, last_error, last_source, niche:niches(name)")
+        .order("market", { nullsFirst: false })
         .order("keyword");
       if (error) throw error;
       return data as unknown as WatchKeywordRow[];
@@ -128,8 +131,9 @@ function isDuplicate(error: { code?: string } | null) {
 export function useAddWatchKeyword() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (row: Pick<TablesInsert<"ad_watch_keywords">, "keyword" | "country">) => {
-      const { error } = await supabase.from("ad_watch_keywords").insert(row);
+    mutationFn: async (row: Pick<TablesInsert<"ad_watch_keywords">, "keyword" | "market" | "kind">) => {
+      // Target keywords search the whole library; the market is given to the ads they find.
+      const { error } = await supabase.from("ad_watch_keywords").insert({ ...row, country: "ALL" });
       if (isDuplicate(error)) throw new Error("Ce mot-clé est déjà suivi sur ce marché.");
       if (error) throw error;
     },
@@ -159,15 +163,50 @@ export function useDeleteWatchKeyword() {
   });
 }
 
-/** The whole catalogue, drafts included (the database only shows drafts to admins). */
+/** Ads found and ads kept by the sorting, per keyword (source in use). */
+export function useWatchKeywordStats() {
+  return useQuery({
+    queryKey: [...adminKeys.keywords, "stats"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_watch_keyword_stats");
+      if (error) throw error;
+      return new Map((data ?? []).map((row) => [row.keyword, { ads: row.ads, kept: row.kept }]));
+    },
+  });
+}
+
+export type AdminNiche = Niche & { dismissedAt: string | null };
+
+/** Every niche, proposed and turned down ones included (the database only shows them to admins). */
 export function useAdminNiches() {
   return useQuery({
     queryKey: adminKeys.niches,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("niches").select(NICHE_COLUMNS).order("created_at", { ascending: false });
+    queryFn: async (): Promise<AdminNiche[]> => {
+      const { data, error } = await supabase
+        .from("niches")
+        .select(`${NICHE_COLUMNS}, dismissed_at`)
+        .order("created_at", { ascending: false });
       if (error) throw error;
-      return data.map(toNiche);
+      return data.map((row) => ({ ...toNiche(row), dismissedAt: row.dismissed_at }));
     },
+  });
+}
+
+/** Publishes a proposed niche, takes it back, turns it down or brings it back to the proposals. */
+export function useSetNicheStatus() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (args: { id: string; status: "published" | "proposed" | "dismissed" }) => {
+      const { error } = await supabase
+        .from("niches")
+        .update({
+          published: args.status === "published",
+          dismissed_at: args.status === "dismissed" ? new Date().toISOString() : null,
+        })
+        .eq("id", args.id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: nicheKeys.all }),
   });
 }
 
@@ -183,7 +222,6 @@ export type NicheFields = Pick<
   | "promise"
   | "price_min_fcfa"
   | "price_max_fcfa"
-  | "published"
 >;
 
 export function useSaveNiche() {

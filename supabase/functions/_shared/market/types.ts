@@ -15,12 +15,25 @@ export interface WatchConfig {
   run_requested_at: string | null;
   /** Set when the source refused more requests: no run before then, unless an admin asks for one. */
   source_paused_until?: string | null;
+  /** Set when the text service could not sort: no sorting before then. */
+  sort_paused_until?: string | null;
 }
+
+export const MARKET_GROUPS = ["fr_africa", "en_africa", "international"] as const;
+export type MarketGroup = (typeof MARKET_GROUPS)[number];
+export const AD_KINDS = ["digital", "saas"] as const;
+export type AdKind = (typeof AD_KINDS)[number];
+export const PRODUCT_TYPES = ["ebook", "formation", "coaching", "template", "logiciel", "abonnement", "autre"] as const;
+export type ProductType = (typeof PRODUCT_TYPES)[number];
 
 export interface WatchKeyword {
   id: string;
   keyword: string;
+  /** A country, or 'ALL' for the whole library. */
   country: string;
+  /** Given to the ads the keyword finds. */
+  market: MarketGroup | null;
+  kind: AdKind;
 }
 
 export interface StoredCreative {
@@ -52,6 +65,8 @@ export interface StoredAd {
   last_seen_active_at: string | null;
   stopped: boolean;
   country: string | null;
+  market: MarketGroup | null;
+  kind: AdKind | null;
   keywords: string[];
   creatives: StoredCreative[];
   creatives_status: CreativesStatus;
@@ -60,23 +75,40 @@ export interface StoredAd {
 
 export type AdRow = Omit<StoredAd, "id" | "creatives" | "creatives_status">;
 
+/** A niche found in the watch: proposed by the sorting step, published by an admin. */
 export interface NicheRow {
   id: string;
   name: string;
+  market_group: MarketGroup;
+  /** Country its search trends are measured in. */
   market: string;
+  language: "fr" | "en";
+  /** Searches whose trend is measured. */
   keywords: string[];
+  published: boolean;
+  watch_signal: WatchSignal | null;
   trends_signal: TrendsSignal | null;
   trends_checked_at: string | null;
+  scored_at: string | null;
 }
 
-export interface AdsSignal {
-  /** False until a collection covered at least one keyword of the niche in its market. */
-  measured: boolean;
-  total_ads: number;
+/** Measured on the ads of the niche that were seen running lately. */
+export interface WatchSignal {
+  /** Advertisers with at least one of those ads. */
+  advertisers: number;
+  ads: number;
+  /** Delivered for `long_running_days` days or more. */
   long_running_ads: number;
   long_running_advertisers: number;
   long_running_days: number;
-  computed_at: string;
+  /** First delivered in the last 30 days. */
+  new_ads_30d: number;
+  /** Ads per kind of product. */
+  product_types: Partial<Record<ProductType, number>>;
+  /** Prices the ads state in FCFA; null when none does. */
+  price_min_fcfa: number | null;
+  price_max_fcfa: number | null;
+  measured_at: string;
 }
 
 export interface TrendsSignal {
@@ -94,10 +126,31 @@ export interface TrendsSignal {
 }
 
 export interface ScoreReason {
-  source: "ads" | "trends";
-  /** Points this source brings (out of 50), or null when it is still to be analysed. */
+  source: "advertisers" | "durable" | "momentum" | "trends";
+  /** Points this indicator brings (out of 25), or null when it does not count (yet). */
   points: number | null;
   text: string;
+}
+
+/** What the sorting step decided about one ad. */
+export interface AdSorting {
+  id: string;
+  relevant: boolean;
+  niche_id: string | null;
+  product_type: ProductType | null;
+  price_fcfa: number | null;
+}
+
+/** What the sorting step reads of an ad. */
+export interface AdToSort {
+  id: string;
+  advertiser_name: string;
+  body: string | null;
+  title: string | null;
+  cta_text: string | null;
+  landing_url: string | null;
+  market: MarketGroup | null;
+  kind: AdKind | null;
 }
 
 export interface RunStats {
@@ -107,6 +160,8 @@ export interface RunStats {
   ads_rechecked: number;
   creatives_copied: number;
   creatives_failed: number;
+  ads_sorted: number;
+  niches_proposed: number;
   niches_refreshed: number;
 }
 
@@ -137,6 +192,8 @@ export interface MarketStore {
   kick(): Promise<void>;
   /** No run before this time (the source refused more requests). */
   pauseSource(until: string): Promise<void>;
+  /** No sorting before this time (the text service could not answer). */
+  pauseSorting(until: string): Promise<void>;
   /** Also records the source in use, so the screens only list its ads. */
   startRun(trigger: "schedule" | "admin", source: string): Promise<string>;
   finishRun(
@@ -157,16 +214,19 @@ export interface MarketStore {
   markChecked(adId: string): Promise<void>;
   uploadCreative(path: string, file: BinaryFile): Promise<number>;
   downloadCreative(path: string): Promise<BinaryFile | null>;
-  /** Trends never measured by this source, or measured too long ago. */
-  nichesDue(config: WatchConfig, limit: number, source: string): Promise<NicheRow[]>;
-  nichesWithKeywords(keywords: string[], country: string): Promise<NicheRow[]>;
-  /**
-   * Counts on the ads of this source for the niche's keywords and market; measured=false until this
-   * source collected one of them.
-   */
-  nicheAdsSignal(niche: NicheRow, longRunningDays: number, source: string): Promise<AdsSignal>;
+  /** Unsorted ads of this source (each gets a few attempts), oldest first. */
+  adsToSort(source: string, limit: number): Promise<AdToSort[]>;
+  saveSorting(results: AdSorting[]): Promise<void>;
+  /** The sorting failed for these ads: one attempt less. */
+  sortFailed(ids: string[]): Promise<void>;
+  /** The niches of the watch, dismissed ones included (they are never proposed again). */
+  watchNiches(): Promise<(NicheRow & { dismissed: boolean })[]>;
+  /** A niche the sorting step found: not published until an admin validates it. */
+  proposeNiche(niche: Pick<NicheRow, "name" | "market_group" | "market" | "language" | "keywords">): Promise<string>;
+  /** Counts on the relevant ads of this source in the niche seen running since `activeSince`. */
+  nicheWatchSignal(nicheId: string, longRunningDays: number, source: string, activeSince: string): Promise<WatchSignal>;
   saveNicheScore(id: string, patch: {
-    ads_signal: AdsSignal;
+    watch_signal: WatchSignal;
     trends_signal: TrendsSignal | null;
     trends_checked_at?: string;
     score: number | null;

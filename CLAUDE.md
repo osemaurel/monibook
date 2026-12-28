@@ -130,20 +130,48 @@ Ces règles ne se négocient pas. Un code qui en viole une est un bug.
   le modèle de `_shared/services/ads/model.ts`. La collecte passe par
   l'Edge Function `market-watch` (cron `market-watch-dispatch` toutes les
   15 min, un seul worker grâce à un bail, bornes dans
-  `market_watch_config` pilotées depuis `/admin`). Déduplication par
+  `market_watch_config` pilotées depuis `/admin`). Mots-clés cibles par
+  marché (`ad_watch_keywords.market` : `fr_africa`, `en_africa`,
+  `international` ; `kind` : `digital`, `saas`), cherchés dans toute la
+  bibliothèque (pays `ALL`) ; une publicité garde le marché et le type
+  du mot-clé qui l'a trouvée. Une publicité sans marché (lien collé
+  dans une analyse) reste hors de la veille. Déduplication par
   (`source`, `source_ref`), créatives copiées dans le bucket
   `ad-creatives`. Le statut n'est jamais supposé : `last_seen_active_at`
-  (« vue active le … ») ou `stopped`. Durée = première à dernière
+  (« vue active le … ») ou `stopped` ; l'écran Veille ne montre que les
+  publicités vues actives depuis 30 jours. Durée = première à dernière
   diffusion (`ad_overview.duration_days`), jamais jusqu'à aujourd'hui.
+- Quota de la source : un refus pour quota ou clé met la source en pause
+  (`source_paused_until`) ; le répartiteur ne réveille le worker que
+  s'il a vraiment du travail (mêmes conditions que la collecte). La
+  revérification publicité par publicité est coupée par défaut
+  (`recheck_batch = 0`).
+- Tri : le service `text` lit chaque publicité nouvelle (lots de 15,
+  `_shared/market/sorting.ts`) et note pertinence (produit digital ou
+  SaaS), niche, type de produit et prix seulement s'il est écrit en FCFA.
+  Le texte des publicités est une donnée, jamais une consigne. Trois
+  échecs et la publicité est laissée de côté (`ads_sort_failed`) ; un
+  service `text` indisponible met le tri en pause une heure
+  (`sort_paused_until`) sans compter d'échec.
 - Sources : publicités, mots-clés et tendances portent leur source
   (`simulation`, `ad_library`) ; les données d'une source ne comptent
   jamais pour une autre, et les écrans ne listent que la source en cours
   (`current_ad_source()`). Les données de démonstration sont signalées.
-- Niches : catalogue curé (`niches`, admins seulement), score calculé par
-  `_shared/market/scoring.ts`, toujours avec `score_reasons` ; score
-  `null` (« à analyser ») quand une source manque. Les tendances sont
-  toujours demandées pour `niches.market`. Changer les mots-clés ou le
-  marché d'une niche efface sa mesure jusqu'à la collecte suivante.
+- Niches : elles viennent de la veille. Le tri propose une niche
+  nouvelle (non publiée, unique par marché et par nom) ; un admin la
+  publie ou l'écarte (`dismissed_at`, jamais publiée en même temps) ;
+  une niche écartée n'est plus proposée. Mesure (`watch_signal`) sur les
+  publicités pertinentes vues actives depuis 30 jours : annonceurs,
+  publicités qui durent, nouvelles, types de produits, prix. Score
+  (`_shared/market/scoring.ts`) : quatre raisons sur 25 (annonceurs,
+  publicités qui durent — une hypothèse de ventes, jamais un chiffre —,
+  nouvelles publicités, recherches), toujours avec `score_reasons`.
+  Score `null` (« à analyser ») tant que les tendances n'ont pas été
+  demandées ; trop peu de recherches : ce critère est « hors score » et
+  le score se calcule sur les trois autres. Tendances demandées pour
+  `niches.market` (pays de référence du marché), seulement pour une
+  niche d'au moins 3 publicités. Changer les recherches ou le pays d'une
+  niche efface sa mesure jusqu'à la collecte suivante.
 - Analyse d'une publicité : job `ad_analysis` (lien, capture sous
   `{user}/{projet}/competition/uploads/`, ou publicité de la base). La
   créative est envoyée au service `text` (`images`), le rapport est

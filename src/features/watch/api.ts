@@ -20,6 +20,15 @@ export interface WatchFilters {
 }
 
 export const PAGE_SIZE = 24;
+/** Ads seen running in the last 30 days, as the niches count them (`ACTIVE_WINDOW_DAYS` on the server). */
+export const ACTIVE_WINDOW_DAYS = 30;
+
+/** Start of the window, rounded to the day so every page of a list uses the same bound. */
+export function activeSince(now = new Date()): string {
+  const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  day.setUTCDate(day.getUTCDate() - ACTIVE_WINDOW_DAYS);
+  return day.toISOString();
+}
 
 /** The filters live in the address, so that a filtered list can be shared and comes back on « retour ». */
 export function filtersFromParams(params: URLSearchParams): WatchFilters {
@@ -65,7 +74,9 @@ export function useWatchAds(filters: WatchFilters, source: string | null | undef
         .from("ad_overview")
         .select(AD_COLUMNS, { count: "exact" })
         .eq("relevant", true)
-        .eq("stopped", false);
+        .eq("stopped", false)
+        // Seen running within the month: an ad not seen since is no longer shown as running.
+        .gte("last_seen_active_at", activeSince());
       if (source) query = query.eq("source", source);
       if (filters.market) query = query.eq("market", filters.market);
       if (filters.kind) query = query.eq("kind", filters.kind);

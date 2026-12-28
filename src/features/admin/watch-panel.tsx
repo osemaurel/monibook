@@ -8,8 +8,8 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/c
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { isDemoSource } from "@/features/market/ads";
-import { inMarket, MARKET_CODES, marketName } from "@/features/market/markets";
+import { AD_KINDS, type AdKind, isDemoSource } from "@/features/market/ads";
+import { MARKET_GROUP_KEYS, MARKET_GROUPS, type MarketGroup, marketName } from "@/features/market/markets";
 import { formatDateTime, formatInteger } from "@/lib/format";
 import {
   adminKeys,
@@ -20,10 +20,12 @@ import {
   useUpdateWatchConfig,
   useWatchConfig,
   useWatchKeywords,
+  useWatchKeywordStats,
   useWatchRuns,
   WATCH_BOUNDS,
   type WatchBoundKey,
   type WatchConfig,
+  type WatchKeywordRow,
   type WatchRun,
 } from "./api";
 
@@ -99,10 +101,12 @@ function RunItem({ run }: { run: WatchRun }) {
     plural(run.keywords_collected, "mot-clé collecté", "mots-clés collectés"),
     plural(run.ads_new, "nouvelle publicité", "nouvelles publicités"),
     plural(run.ads_updated, "mise à jour", "mises à jour"),
-    plural(run.ads_rechecked, "revérifiée", "revérifiées"),
+    ...(run.ads_rechecked > 0 ? [plural(run.ads_rechecked, "revérifiée", "revérifiées")] : []),
     plural(run.creatives_copied, "créative copiée", "créatives copiées"),
     ...(run.creatives_failed > 0 ? [plural(run.creatives_failed, "créative non copiée", "créatives non copiées")] : []),
-    plural(run.niches_refreshed, "niche mise à jour", "niches mises à jour"),
+    plural(run.ads_sorted, "publicité triée", "publicités triées"),
+    ...(run.niches_proposed > 0 ? [plural(run.niches_proposed, "niche proposée", "niches proposées")] : []),
+    plural(run.niches_refreshed, "niche mesurée", "niches mesurées"),
   ];
   return (
     <li className="flex flex-col gap-1 rounded-lg border p-3 text-sm">
@@ -118,13 +122,62 @@ function RunItem({ run }: { run: WatchRun }) {
   );
 }
 
-function KeywordsSection() {
-  const keywords = useWatchKeywords();
-  const add = useAddWatchKeyword();
+const KIND_OPTIONS = Object.entries(AD_KINDS) as [AdKind, string][];
+
+function KeywordItem({ k, stats }: { k: WatchKeywordRow; stats?: { ads: number; kept: number } }) {
   const setActive = useSetKeywordActive();
   const remove = useDeleteWatchKeyword();
+  const collected = k.last_collected_at
+    ? `Collecté le ${formatDateTime(k.last_collected_at)} · ${plural(k.last_result_count ?? 0, "publicité", "publicités")}${
+      isDemoSource(k.last_source) ? " (démonstration)" : ""
+    }`
+    : "Jamais collecté";
+  return (
+    <li className="flex items-start gap-3 rounded-lg border p-3 text-sm">
+      <input
+        type="checkbox"
+        className="mt-1 size-4 shrink-0"
+        checked={k.active}
+        aria-label={`Collecter « ${k.keyword} »`}
+        onChange={(e) => setActive.mutate({ id: k.id, active: e.target.checked })}
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <p className="font-medium [overflow-wrap:anywhere]">
+          {k.keyword}
+          <span className="font-normal text-muted-foreground">
+            {" · "}
+            {k.market ? AD_KINDS[k.kind as AdKind] ?? k.kind : marketName(k.country)}
+          </span>
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {k.niche && `Niche « ${k.niche.name} » · `}
+          {collected}
+          {stats && ` · ${plural(stats.ads, "publicité en base", "publicités en base")}, ${formatInteger(stats.kept)} retenue${stats.kept > 1 ? "s" : ""}`}
+          {!k.active && " · en pause"}
+        </p>
+        {k.last_error && <p className="text-xs text-destructive">{k.last_error}</p>}
+      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label={`Ne plus suivre « ${k.keyword} »`}
+        disabled={remove.isPending}
+        onClick={() => remove.mutate(k.id)}
+      >
+        <Trash2 />
+      </Button>
+    </li>
+  );
+}
+
+function KeywordsSection() {
+  const keywords = useWatchKeywords();
+  const stats = useWatchKeywordStats();
+  const add = useAddWatchKeyword();
   const [keyword, setKeyword] = useState("");
-  const [country, setCountry] = useState("CI");
+  const [market, setMarket] = useState<MarketGroup>("fr_africa");
+  const [kind, setKind] = useState<AdKind>("digital");
   const [error, setError] = useState<string | null>(null);
 
   function submit(event: FormEvent) {
@@ -132,34 +185,46 @@ function KeywordsSection() {
     const value = keyword.trim().replace(/\s+/g, " ");
     if (value.length < 2 || value.length > 80) return setError("Un mot-clé fait entre 2 et 80 caractères.");
     setError(null);
-    add.mutate({ keyword: value, country }, {
+    add.mutate({ keyword: value, market, kind }, {
       onSuccess: () => {
         setKeyword("");
-        toast.success(`« ${value} » est suivi ${inMarket(country)}.`);
+        toast.success(`« ${value} » est suivi (${MARKET_GROUPS[market]}).`);
       },
-      onError: (e) => setError(e instanceof Error && e.message.startsWith("Ce mot-clé") ? e.message : "Le mot-clé n'a pas pu être ajouté."),
+      onError: (e) =>
+        setError(e instanceof Error && e.message.startsWith("Ce mot-clé") ? "Ce mot-clé est déjà suivi." : "Le mot-clé n'a pas pu être ajouté."),
     });
   }
+
+  const groups = [
+    ...MARKET_GROUP_KEYS.map((key) => ({ key, label: MARKET_GROUPS[key] })),
+    { key: null, label: "Anciens mots-clés des niches" },
+  ];
 
   return (
     <section className="flex flex-col gap-3">
       <div>
-        <h3 className="font-medium">Mots-clés suivis</h3>
+        <h3 className="font-medium">Mots-clés cibles</h3>
         <p className="text-xs text-muted-foreground">
-          Chaque mot-clé est cherché dans la bibliothèque publicitaire du marché indiqué. Les mots-clés des niches sont
-          ajoutés d'eux-mêmes.
+          Chaque mot-clé est cherché dans toute la bibliothèque publicitaire ; les publicités trouvées prennent son
+          marché et son type. Les publicités qui ne vendent ni produit digital ni SaaS sont écartées au tri.
         </p>
       </div>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-2 sm:flex-row sm:items-start">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-2 lg:flex-row lg:items-start">
         <Field data-invalid={!!error} className="flex-1">
           <FieldLabel htmlFor="new-keyword" className="sr-only">Mot-clé</FieldLabel>
-          <Input id="new-keyword" placeholder="Ex. : formation couture" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
+          <Input id="new-keyword" placeholder="Ex. : mychariow" value={keyword} onChange={(e) => setKeyword(e.target.value)} />
           {error && <FieldError>{error}</FieldError>}
         </Field>
-        <Select value={country} onValueChange={setCountry}>
-          <SelectTrigger className="w-full sm:w-44" aria-label="Marché du mot-clé"><SelectValue /></SelectTrigger>
+        <Select value={market} onValueChange={(v) => setMarket(v as MarketGroup)}>
+          <SelectTrigger className="w-full lg:w-48" aria-label="Marché du mot-clé"><SelectValue /></SelectTrigger>
           <SelectContent>
-            {MARKET_CODES.map((code) => <SelectItem key={code} value={code}>{marketName(code)}</SelectItem>)}
+            {MARKET_GROUP_KEYS.map((key) => <SelectItem key={key} value={key}>{MARKET_GROUPS[key]}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={kind} onValueChange={(v) => setKind(v as AdKind)}>
+          <SelectTrigger className="w-full lg:w-44" aria-label="Type de produits"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {KIND_OPTIONS.map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}
           </SelectContent>
         </Select>
         <Button type="submit" disabled={add.isPending}>Ajouter</Button>
@@ -167,44 +232,18 @@ function KeywordsSection() {
 
       {keywords.isPending && <Skeleton className="h-20 w-full" />}
       {keywords.data?.length === 0 && <p className="text-sm text-muted-foreground">Aucun mot-clé suivi.</p>}
-      <ul className="flex flex-col gap-2">
-        {keywords.data?.map((k) => (
-          <li key={k.id} className="flex items-start gap-3 rounded-lg border p-3 text-sm">
-            <input
-              type="checkbox"
-              className="mt-1 size-4 shrink-0"
-              checked={k.active}
-              aria-label={`Collecter « ${k.keyword} »`}
-              onChange={(e) => setActive.mutate({ id: k.id, active: e.target.checked })}
-            />
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <p className="font-medium [overflow-wrap:anywhere]">
-                {k.keyword} <span className="font-normal text-muted-foreground">· {marketName(k.country)}</span>
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {k.niche && `Niche « ${k.niche.name} » · `}
-                {k.last_collected_at
-                  ? `Collecté le ${formatDateTime(k.last_collected_at)} · ${plural(k.last_result_count ?? 0, "publicité", "publicités")}${
-                    isDemoSource(k.last_source) ? " (démonstration)" : ""
-                  }`
-                  : "Jamais collecté"}
-                {!k.active && " · en pause"}
-              </p>
-              {k.last_error && <p className="text-xs text-destructive">{k.last_error}</p>}
-            </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={`Ne plus suivre « ${k.keyword} »`}
-              disabled={remove.isPending}
-              onClick={() => remove.mutate(k.id)}
-            >
-              <Trash2 />
-            </Button>
-          </li>
-        ))}
-      </ul>
+      {keywords.data && groups.map((group) => {
+        const items = keywords.data.filter((k) => (k.market ?? null) === group.key);
+        if (items.length === 0) return null;
+        return (
+          <div key={group.key ?? "old"} className="flex flex-col gap-2">
+            <h4 className="text-sm font-medium text-muted-foreground">{group.label}</h4>
+            <ul className="flex flex-col gap-2">
+              {items.map((k) => <KeywordItem key={k.id} k={k} stats={stats.data?.get(k.keyword.trim().toLowerCase())} />)}
+            </ul>
+          </div>
+        );
+      })}
     </section>
   );
 }

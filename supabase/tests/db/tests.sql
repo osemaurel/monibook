@@ -518,12 +518,21 @@ values ('Cuisine express', 'CI', array['recettes rapides', 'cuisine facile'], '√
 insert into public.niches (name, market, keywords) values ('Brouillon', 'SN', array['brouillon']);
 select id as "N1" from public.niches where name = 'Cuisine express' \gset
 select test.check(
-  (select count(*) from public.ad_watch_keywords where niche_id = :'N1' and country = 'CI') = 2,
-  'the keywords of a niche are watched in its market');
+  (select count(*) from public.ad_watch_keywords where niche_id = :'N1') = 0,
+  'a niche no longer registers keywords: niches come from the watch');
+select test.check(
+  (select count(*) from public.ad_watch_keywords where country = 'ALL' and market is not null and active) = 16,
+  'the target keywords search the whole library, each for a market');
+select test.check(
+  (select collect_every_hours = 48 and max_pages_per_keyword = 2 and recheck_batch = 0 from public.market_watch_config),
+  'the collection fits the source quota: every 2 days, 2 pages, no lookup per ad');
+insert into public.ad_watch_keywords (keyword, country, market, kind) values ('Recettes rapides', 'CI', 'fr_africa', 'digital');
 insert into public.ad_watch_keywords (keyword, country) values ('Recettes Rapides ', 'CI') on conflict do nothing;
 select test.check(
   (select count(*) from public.ad_watch_keywords where lower(btrim(keyword)) = 'recettes rapides') = 1,
   'a keyword is watched once per market');
+select test.expect_error($$insert into public.ad_watch_keywords (keyword, country, market) values ('x1', 'ALL', 'europe')$$, 'ad_watch_keywords_market_check');
+select test.expect_error($$insert into public.ad_watch_keywords (keyword, country) values ('x2', 'Monde')$$, 'ad_watch_keywords_country_check');
 select test.expect_error($$insert into public.niches (name, market, keywords) values ('x', 'France', array['ab'])$$, 'niches_market_check');
 select test.expect_error($$insert into public.niches (name, market, keywords) values ('x', 'CI', array['ab','bc','cd','de','ef','fg'])$$, 'niches_keywords_check');
 select test.expect_error(format($$update public.niches set score = 90 where id = %L$$, :'N1'), 'permission denied');
@@ -596,8 +605,13 @@ select count(*) as mw2 from net.calls \gset
 select private.dispatch_market_watch();
 select test.check((select count(*) from net.calls) = :mw2, 'stale ads of another source do not wake the worker');
 update public.market_watch_config set current_source = 'simulation';
+update public.ad_watch_keywords set last_source = 'simulation';
 select private.dispatch_market_watch();
-select test.check((select count(*) from net.calls) = :mw2 + 1, 'stale ads of the source in use are looked up again');
+select test.check((select count(*) from net.calls) = :mw2, 'looking stored ads up again is off by default: no request spent');
+update public.market_watch_config set recheck_batch = 20;
+select private.dispatch_market_watch();
+select test.check((select count(*) from net.calls) = :mw2 + 1, 'stale ads of the source in use are looked up again when the admin allows it');
+update public.market_watch_config set recheck_batch = 0;
 set role authenticated;
 select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
 select test.check(public.current_ad_source() = 'simulation', 'members know which source the listed ads come from');
@@ -614,13 +628,73 @@ update public.niches set audience = 'Familles' where id = :'N1';
 select test.check((select score = 70 from public.niches where id = :'N1'), 'editing the audience keeps the measures');
 update public.niches set keywords = array['repas express'] where id = :'N1';
 select test.check(
-  (select score is null and score_reasons = '[]'::jsonb and trends_checked_at is null and missing_sources = array['ads', 'trends']
+  (select score is null and score_reasons = '[]'::jsonb and trends_checked_at is null and scored_at is null
+          and missing_sources = array['trends']
    from public.niches where id = :'N1'),
-  'new keywords clear the score until they are measured');
-select test.check(
-  (select count(*) from public.ad_watch_keywords where lower(keyword) = 'repas express' and country = 'CI') = 1,
-  'the new keyword is watched in the niche market');
+  'new searches clear the score until they are measured');
 reset role;
+
+-- Watch: the sorting and the niches it proposes
+update public.market_watch_config set run_requested_at = null, source_paused_until = now() + interval '1 hour';
+update public.ad_watch_keywords set last_collected_at = null;
+select count(*) as mw3 from net.calls \gset
+select private.dispatch_market_watch();
+select test.check((select count(*) from net.calls) = :mw3, 'a paused source wakes no worker for its keywords');
+set role service_role;
+insert into public.ads (source, source_ref, advertiser_name, market, kind, last_seen_active_at)
+values ('simulation', 'watch-1', 'Acad√©mie Excel', 'fr_africa', 'digital', now());
+select id as "WA" from public.ads where source_ref = 'watch-1' \gset
+reset role;
+select private.dispatch_market_watch();
+select test.check((select count(*) from net.calls) = :mw3 + 1, 'ads to sort wake the worker, even while the source is paused');
+update public.market_watch_config set sort_paused_until = now() + interval '1 hour';
+select private.dispatch_market_watch();
+select test.check((select count(*) from net.calls) = :mw3 + 1, 'a paused sorting wakes no worker');
+set role service_role;
+select public.ads_sort_failed(array[:'WA']::uuid[]);
+select public.ads_sort_failed(array[:'WA']::uuid[]);
+select public.ads_sort_failed(array[:'WA']::uuid[]);
+reset role;
+update public.market_watch_config set sort_paused_until = null;
+select private.dispatch_market_watch();
+select test.check((select count(*) from net.calls) = :mw3 + 1, 'an ad left aside after three tries wakes no worker');
+set role service_role;
+insert into public.niches (name, market, market_group, keywords, published)
+values ('Excel et bureautique', 'CI', 'fr_africa', array['formation excel'], false);
+select id as "WN" from public.niches where name = 'Excel et bureautique' \gset
+select test.expect_error($$insert into public.niches (name, market, market_group, keywords) values ('excel et bureautique ', 'CI', 'fr_africa', array['x1'])$$, 'niches_group_name_unique');
+update public.ads set relevant = true, niche_id = :'WN', classified_at = now(), product_type = 'formation' where id = :'WA';
+reset role;
+select private.dispatch_market_watch();
+select test.check((select count(*) from net.calls) = :mw3 + 2, 'a niche never measured wakes the worker');
+update public.niches set scored_at = now() where id = :'WN';
+select count(*) as mw4 from net.calls \gset
+select private.dispatch_market_watch();
+select test.check((select count(*) from net.calls) = :mw4, 'a niche measured today does not');
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
+select test.check((select count(*) from public.niches where id = :'WN') = 0, 'a proposed niche is hidden from members');
+select test.expect_error($$select * from public.admin_watch_keyword_stats()$$, 'admin_only');
+select test.check((select relevant and niche_id = :'WN' from public.ad_overview where id = :'WA'), 'members read the sorting of an ad');
+select test.expect_error(format($$select public.ads_sort_failed(array[%L]::uuid[])$$, :'WA'), 'permission denied');
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+update public.niches set dismissed_at = now() where id = :'WN';
+select test.check((select dismissed_at is not null from public.niches where id = :'WN'), 'an admin turns a proposed niche down');
+select test.expect_error(format($$update public.niches set published = true where id = %L$$, :'WN'), 'niches_dismissed_unpublished');
+reset role;
+update public.market_watch_config set current_source = 'simulation';
+update public.ads set keywords = array['mychariow'] where id = :'WA';
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :'B')::text, false);
+select test.check(
+  (select ads = 1 and kept = 1 from public.admin_watch_keyword_stats() where keyword = 'mychariow'),
+  'the admin sees what each keyword brings and what the sorting kept');
+update public.niches set dismissed_at = null, published = true where id = :'WN';
+select set_config('request.jwt.claims', json_build_object('sub', :'A')::text, false);
+select test.check((select count(*) from public.niches where id = :'WN') = 1, 'a validated niche is published to members');
+reset role;
+update public.market_watch_config set source_paused_until = null;
+update public.ad_watch_keywords set last_collected_at = now();
 
 -- ===== Videos (phase 6): the asset exists before the render, is completed with the debit or closed on failure
 reset role;

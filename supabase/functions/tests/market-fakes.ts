@@ -1,6 +1,7 @@
 import type { CreativeFetcher } from "../_shared/market/ads.ts";
+import { watchSignalOf } from "../_shared/market/store.ts";
 import type {
-  AdsSignal,
+  AdSorting,
   AnalysisRow,
   MarketStore,
   NicheRow,
@@ -12,6 +13,7 @@ import type {
   WatchKeyword,
 } from "../_shared/market/types.ts";
 import { durationDays } from "../_shared/services/ads/index.ts";
+import { createTextService, type TextService } from "../_shared/services/text/index.ts";
 import type { BinaryFile } from "../_shared/services/types.ts";
 
 export const CONFIG: WatchConfig = {
@@ -27,6 +29,19 @@ export const CONFIG: WatchConfig = {
   run_requested_at: null,
 };
 
+/** An ad as the memory store keeps it: the sorting columns too. */
+export type MemoryAd = StoredAd & Partial<Omit<AdSorting, "id">> & {
+  classified_at?: string | null;
+  sort_attempts?: number;
+};
+
+export type MemoryNiche = NicheRow & {
+  dismissed: boolean;
+  score: number | null;
+  score_reasons: ScoreReason[];
+  missing_sources: string[];
+};
+
 export interface MemoryMarket extends MarketStore {
   config: WatchConfig;
   keywords: (WatchKeyword & {
@@ -35,14 +50,9 @@ export interface MemoryMarket extends MarketStore {
     last_error: string | null;
     last_source?: string | null;
   })[];
-  ads: StoredAd[];
+  ads: MemoryAd[];
   creatives: Map<string, BinaryFile>;
-  niches: (NicheRow & {
-    ads_signal: AdsSignal | null;
-    score: number | null;
-    score_reasons: ScoreReason[];
-    missing_sources: string[];
-  })[];
+  niches: MemoryNiche[];
   runs: {
     id: string;
     trigger: string;
@@ -87,6 +97,10 @@ export function memoryMarket(
       store.config.source_paused_until = until;
       return Promise.resolve();
     },
+    pauseSorting(until) {
+      store.config.sort_paused_until = until;
+      return Promise.resolve();
+    },
     startRun(trigger, source) {
       const id = crypto.randomUUID();
       store.runs.push({ id, trigger, source });
@@ -106,7 +120,7 @@ export function memoryMarket(
             (config.run_requested_at && Date.parse(k.last_collected_at) < Date.parse(config.run_requested_at))
           )
           .slice(0, limit)
-          .map(({ id, keyword, country }) => ({ id, keyword, country })),
+          .map(({ id, keyword, country, market, kind }) => ({ id, keyword, country, market, kind })),
       );
     },
     markKeyword(id, count, error, source) {
@@ -156,48 +170,69 @@ export function memoryMarket(
       return Promise.resolve(file.data.byteLength);
     },
     downloadCreative: (path) => Promise.resolve(store.creatives.get(path) ?? null),
-    nichesDue(config, limit, source) {
-      const threshold = Date.now() - config.trends_every_hours * 3_600_000;
+    adsToSort(source, limit) {
       return Promise.resolve(
-        structuredClone(
-          store.niches.filter((n) =>
-            !n.trends_checked_at || Date.parse(n.trends_checked_at) < threshold ||
-            n.trends_signal?.source !== source
-          ).slice(0, limit),
-        ),
+        store.ads
+          .filter((a) => a.source === source && a.market && !a.classified_at && (a.sort_attempts ?? 0) < 3)
+          .slice(0, limit)
+          .map((a) => ({
+            id: a.id,
+            advertiser_name: a.advertiser_name,
+            body: a.body,
+            title: a.title,
+            cta_text: a.cta_text,
+            landing_url: a.landing_url,
+            market: a.market,
+            kind: a.kind,
+          })),
       );
     },
-    nichesWithKeywords(keywords, country) {
-      const wanted = keywords.map((k) => k.toLowerCase());
-      return Promise.resolve(
-        structuredClone(
-          store.niches.filter((n) =>
-            n.market === country && n.keywords.some((k) => wanted.includes(k.toLowerCase()))
-          ),
-        ),
-      );
+    saveSorting(results) {
+      for (const { id, ...patch } of results) {
+        Object.assign(store.ads.find((a) => a.id === id)!, patch, { classified_at: new Date().toISOString() });
+      }
+      return Promise.resolve();
     },
-    nicheAdsSignal(niche, days, source) {
-      const keywords = niche.keywords.map((k) => k.toLowerCase());
-      const measured = store.keywords.some((k) =>
-        k.country === niche.market && k.last_collected_at && k.last_source === source &&
-        keywords.includes(k.keyword.toLowerCase())
-      );
-      const rows = store.ads.filter((a) =>
-        a.source === source && a.country === niche.market && a.keywords.some((k) => keywords.includes(k))
-      );
-      const long = rows.filter((a) => (durationDays(a.started_on, a.last_shown_on) ?? 0) >= days);
-      return Promise.resolve({
-        measured,
-        total_ads: rows.length,
-        long_running_ads: long.length,
-        long_running_advertisers: new Set(long.map((a) => a.advertiser_ref ?? a.advertiser_name)).size,
-        long_running_days: days,
-        computed_at: new Date().toISOString(),
+    sortFailed(ids) {
+      for (const ad of store.ads.filter((a) => ids.includes(a.id))) ad.sort_attempts = (ad.sort_attempts ?? 0) + 1;
+      return Promise.resolve();
+    },
+    watchNiches: () => Promise.resolve(structuredClone(store.niches)),
+    proposeNiche(niche) {
+      const id = crypto.randomUUID();
+      store.niches.push({
+        id,
+        ...niche,
+        published: false,
+        dismissed: false,
+        watch_signal: null,
+        trends_signal: null,
+        trends_checked_at: null,
+        scored_at: null,
+        score: null,
+        score_reasons: [],
+        missing_sources: ["trends"],
       });
+      return Promise.resolve(id);
+    },
+    nicheWatchSignal(nicheId, days, source, activeSince) {
+      const rows = store.ads
+        .filter((a) =>
+          a.niche_id === nicheId && a.source === source && a.relevant === true && !a.stopped &&
+          !!a.last_seen_active_at && a.last_seen_active_at >= activeSince
+        )
+        .map((a) => ({
+          advertiser_ref: a.advertiser_ref,
+          advertiser_name: a.advertiser_name,
+          duration_days: durationDays(a.started_on, a.last_shown_on),
+          started_on: a.started_on,
+          product_type: a.product_type ?? null,
+          price_fcfa: a.price_fcfa ?? null,
+        }));
+      return Promise.resolve(watchSignalOf(rows, days, new Date().toISOString()));
     },
     saveNicheScore(id, patch) {
-      Object.assign(store.niches.find((n) => n.id === id)!, patch);
+      Object.assign(store.niches.find((n) => n.id === id)!, patch, { scored_at: new Date().toISOString() });
       return Promise.resolve();
     },
     saveAnalysis(row) {
@@ -243,4 +278,57 @@ export function trendsSignalFixture(overrides: Partial<TrendsSignal> = {}): Tren
     computed_at: new Date().toISOString(),
     ...overrides,
   };
+}
+
+/** What the fake sorter reads of each ad of the prompt. */
+export interface PromptAd {
+  n: number;
+  advertiser: string;
+  text: string;
+}
+
+/**
+ * A text service that sorts like the model would, from a rule: the real JSON path (schema, checks) runs,
+ * only the answer is decided here. Niche names not listed as existing are described as new.
+ */
+export function sortingText(
+  decide: (ad: PromptAd) => { relevant: boolean; niche?: string | null; product_type?: string | null; price_fcfa?: number | null },
+  calls: string[] = [],
+): TextService {
+  return createTextService("fake", {
+    fake: () => ({
+      generate(request) {
+        calls.push(request.prompt);
+        const existing = new Set(
+          [...request.prompt.matchAll(/^Niches existantes — [^:]+ : (.*)$/gm)].flatMap((m) => m[1].split(" ; ")),
+        );
+        const ads = request.prompt.split(/\n\n(?=#\d+\n)/).flatMap((block) => {
+          const n = block.match(/^#(\d+)\n/);
+          if (!n) return [];
+          return [{
+            n: Number(n[1]),
+            advertiser: block.match(/^Annonceur : (.*)$/m)?.[1] ?? "",
+            text: block.match(/^Texte : (.*)$/m)?.[1] ?? "",
+          }];
+        });
+        const answers = ads.map((ad) => {
+          const d = decide(ad);
+          return {
+            n: ad.n,
+            relevant: d.relevant,
+            niche: d.relevant ? d.niche ?? null : null,
+            product_type: d.relevant ? d.product_type ?? "formation" : null,
+            price_fcfa: d.relevant ? d.price_fcfa ?? null : null,
+          };
+        });
+        const fresh = [...new Set(answers.map((a) => a.niche).filter((n): n is string => !!n && !existing.has(n)))];
+        return Promise.resolve({
+          text: JSON.stringify({
+            ads: answers,
+            new_niches: fresh.map((name) => ({ name, language: "fr", keywords: [name.toLowerCase()] })),
+          }),
+        });
+      },
+    }),
+  });
 }

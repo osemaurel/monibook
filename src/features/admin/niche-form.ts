@@ -48,7 +48,6 @@ export const NicheFormSchema = z
     promise: optionalText(300),
     price_min: price,
     price_max: price,
-    published: z.boolean(),
   })
   .superRefine((values, ctx) => {
     const min = digitsOnly(values.price_min);
@@ -71,7 +70,6 @@ export function nicheDefaults(niche?: Niche): NicheFormValues {
     promise: niche?.promise ?? "",
     price_min: niche?.priceMin?.toString() ?? "",
     price_max: niche?.priceMax?.toString() ?? "",
-    published: niche?.published ?? false,
   };
 }
 
@@ -90,6 +88,5 @@ export function toNicheFields(values: NicheFormValues): Required<NicheFields> {
     promise: orNull(values.promise),
     price_min_fcfa: priceOrNull(values.price_min),
     price_max_fcfa: priceOrNull(values.price_max),
-    published: values.published,
   };
 }

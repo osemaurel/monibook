@@ -13,28 +13,34 @@ import { type Niche, type ScoreReason, useCreateProjectFromNiche, useNiche } fro
 import { pointsMax, scoreLevel, SOURCE_LABELS, TONE_DOT } from "./score";
 
 /** One indicator: the figure, what it counts, and the points it brings to the score when it counts. */
-function Indicator({ label, value, caption, points, max, valueClass }: {
+function Indicator({ label, value, caption, points, max, scored = false, valueClass }: {
   label: string;
   value: ReactNode;
   caption: string;
   points?: number | null;
   max?: number;
+  /** The niche has a score: an indicator without points was left out of it rather than waiting. */
+  scored?: boolean;
   valueClass?: string;
 }) {
+  const counted = points !== null && points !== undefined;
   return (
     <div className="flex min-w-0 flex-col gap-1 border-t pt-3">
       <span className="text-caption text-muted-foreground">{label}</span>
       <span className={cn("text-title leading-tight font-semibold tabular-nums", valueClass)}>{value}</span>
       <span className="text-caption text-muted-foreground">{caption}</span>
-      {max !== undefined && (
+      {max !== undefined && (counted || !scored) && (
         <span className="mt-1 flex items-center gap-2" title={`Points apportés au score, sur ${max}`}>
           <span className="h-1 w-full max-w-28 overflow-hidden rounded-full bg-muted" aria-hidden>
             <span className="block h-full rounded-full bg-brand-solid" style={{ width: `${Math.min(1, (points ?? 0) / max) * 100}%` }} />
           </span>
           <span className="shrink-0 text-caption text-muted-foreground tabular-nums">
-            {points === null || points === undefined ? "à analyser" : `${points}/${max}`}
+            {counted ? `${points}/${max}` : "à analyser"}
           </span>
         </span>
+      )}
+      {max !== undefined && !counted && scored && (
+        <span className="mt-1 text-caption text-muted-foreground">Hors score</span>
       )}
     </div>
   );
@@ -67,6 +73,7 @@ function NicheMeasures({ niche }: { niche: Niche }) {
   const change = trends?.status === "ok" ? trends.changePct : null;
   const reason = (source: ScoreReason["source"]) => niche.reasons.find((r) => r.source === source);
   const max = pointsMax(niche.reasons);
+  const scored = niche.score !== null;
   const level = niche.score === null ? null : scoreLevel(niche.score);
   const price = formatFcfaRange(w?.priceMin ?? niche.priceMin, w?.priceMax ?? niche.priceMax);
 
@@ -101,6 +108,7 @@ function NicheMeasures({ niche }: { niche: Niche }) {
           caption="vendent dans cette niche"
           points={reason("advertisers")?.points}
           max={max}
+          scored={scored}
         />
         <Indicator
           label="Publicités qui durent"
@@ -108,6 +116,7 @@ function NicheMeasures({ niche }: { niche: Niche }) {
           caption={`actives depuis ${w?.days ?? 30} jours ou plus`}
           points={reason("durable")?.points}
           max={max}
+          scored={scored}
         />
         <Indicator
           label="Nouvelles publicités"
@@ -115,6 +124,7 @@ function NicheMeasures({ niche }: { niche: Niche }) {
           caption="apparues ces 30 derniers jours"
           points={reason("momentum")?.points}
           max={max}
+          scored={scored}
         />
         <Indicator
           label="Recherches"
@@ -123,6 +133,7 @@ function NicheMeasures({ niche }: { niche: Niche }) {
           caption={trends?.status === "insufficient" ? `trop peu de recherches ${inMarket(niche.market)}` : `d'intérêt sur 12 mois ${inMarket(niche.market)}`}
           points={reason("trends")?.points}
           max={max}
+          scored={scored}
         />
         <Indicator label="Prix constatés" value={price ?? "—"} caption="affichés dans les publicités" />
         <Indicator
