@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { NICHE_CHOICES, nicheChoiceOf, PRICE_CHOICES } from "./niche-choices";
+import { listedNiche, NICHE_OPTIONS } from "./niche-choices";
 import {
   addBenefits,
   type Answers,
   appendDictation,
   applyNiche,
   chooseNiche,
-  containsSuggestion,
   draftKey,
   EMPTY_ANSWERS,
   firstInvalidStep,
@@ -20,21 +19,12 @@ import {
   splitSentences,
   STEP_IDS,
   stepError,
-  toggleSuggestion,
   toProjectFields,
 } from "./steps";
 
 const answers = (patch: Partial<Answers> = {}): Answers => ({ ...EMPTY_ANSWERS, ...patch });
 
-const niche: NicheSeed = {
-  id: "n1",
-  name: "Cuisine du quotidien",
-  audience: "Actifs pressés",
-  promise: "Des repas en 20 minutes",
-  priceMin: 3000,
-  priceMax: 7000,
-  language: "en",
-};
+const niche: NicheSeed = { id: "n1", name: "Cuisine du quotidien", language: "en" };
 
 describe("questions", () => {
   it("asks seven questions, the niche first, before the recap", () => {
@@ -87,32 +77,21 @@ describe("questions", () => {
   });
 });
 
-describe("ready-made answers", () => {
-  it("offers niches with answers to pick, and prices in whole FCFA", () => {
-    expect(NICHE_CHOICES.length).toBeGreaterThanOrEqual(10);
-    for (const choice of NICHE_CHOICES) {
-      expect(choice.audiences.length).toBeGreaterThan(0);
-      expect(choice.promises.every((p) => p.length <= 300)).toBe(true);
-      expect(choice.benefits.every((b) => b.length <= 160)).toBe(true);
-      expect(nicheChoiceOf(choice.label.toUpperCase())).toBe(choice);
-    }
-    expect(new Set(NICHE_CHOICES.map((c) => c.label)).size).toBe(NICHE_CHOICES.length);
-    expect(nicheChoiceOf("Élevage d'escargots")).toBeNull();
-    expect(PRICE_CHOICES.every(Number.isInteger)).toBe(true);
+describe("niche list", () => {
+  it("lists distinct niches in alphabetical order", () => {
+    expect(NICHE_OPTIONS.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(NICHE_OPTIONS).size).toBe(NICHE_OPTIONS.length);
+    expect([...NICHE_OPTIONS].sort((x, y) => x.localeCompare(y, "fr"))).toEqual(NICHE_OPTIONS);
   });
 
-  it("combines suggested phrases, and takes one out when picked again", () => {
-    const one = toggleSuggestion("", "Jeunes parents");
-    expect(one).toBe("Jeunes parents");
-    const two = toggleSuggestion(one, "Mamans qui travaillent");
-    expect(two).toBe("Jeunes parents, mamans qui travaillent");
-    expect(containsSuggestion(two, "Mamans qui travaillent")).toBe(true);
-    expect(toggleSuggestion(two, "Jeunes parents")).toBe("Mamans qui travaillent");
-    expect(toggleSuggestion(two, "Mamans qui travaillent")).toBe("Jeunes parents");
-    expect(toggleSuggestion("A, b, c.", "B")).toBe("A, c.");
-    expect(toggleSuggestion("Des actifs.", "Étudiants")).toBe("Des actifs, étudiants");
+  it("recognises a listed niche whatever its case, and nothing else", () => {
+    expect(listedNiche(" cuisine ")).toBe("Cuisine");
+    expect(listedNiche("Élevage d'escargots")).toBeNull();
+    expect(listedNiche("")).toBeNull();
   });
+});
 
+describe("dictation", () => {
   it("adds dictated words after what is written", () => {
     expect(appendDictation("", "  Des mamans pressées. ")).toBe("Des mamans pressées.");
     expect(appendDictation("Jeunes parents,", "qui travaillent")).toBe("Jeunes parents, qui travaillent");
@@ -146,18 +125,9 @@ describe("ready-made answers", () => {
 });
 
 describe("catalogue niche", () => {
-  it("fills the empty questions and never replaces an answer", () => {
+  it("links the project to the niche and fills in nothing else", () => {
     const next = applyNiche(answers({ name: "Guide", promise: "Ma promesse" }), niche);
-    expect(next).toEqual({
-      name: "Guide",
-      niche: "Cuisine du quotidien",
-      nicheId: "n1",
-      audience: "Actifs pressés",
-      promise: "Ma promesse",
-      benefits: [],
-      price: "5000",
-      language: "en",
-    });
+    expect(next).toEqual(answers({ name: "Guide", niche: "Cuisine du quotidien", nicheId: "n1", promise: "Ma promesse", language: "en" }));
   });
 });
 

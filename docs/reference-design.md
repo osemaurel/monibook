@@ -44,12 +44,12 @@ illustrations restent les nôtres.
   (`src/components/home-look.ts`, thème clair imposé), une question par écran façon formulaire
   conversationnel : barre de progression, « Question n sur 7 » (niche, nom, public, promesse,
   bénéfices, prix, langue), Entrée pour avancer, « Passer » sur les questions facultatives (seul le
-  nom est obligatoire). On répond surtout en touchant : niches au choix (plus « Autre » pour l'écrire,
-  et les niches du catalogue qui pré-remplissent les réponses vides), propositions propres à la niche
-  pour le public, la promesse et les bénéfices (`new-project/niche-choices.ts`), prix en un geste. Micro
-  sur chaque champ de texte (dictée, voir `CLAUDE.md`). Récapitulatif modifiable, brouillon gardé dans
-  le navigateur, projet créé à la fin. Angle, appel à l'action, garantie et couverture se complètent
-  depuis le projet ; la modification d'un projet garde le formulaire complet.
+  nom est obligatoire). Écran dépouillé : une phrase d'aide courte, aucune proposition toute faite.
+  Niche dans une liste déroulante (niches du catalogue d'abord, qui lient le projet sans rien
+  pré-remplir, puis `new-project/niche-choices.ts`, puis « Autre » qui ouvre un champ). Prix tapé
+  librement. Micro sur chaque champ de texte (dictée, voir `CLAUDE.md`). Récapitulatif modifiable,
+  brouillon gardé dans le navigateur, projet créé à la fin. Angle, appel à l'action, garantie et
+  couverture se complètent depuis le projet ; la modification d'un projet garde le formulaire complet.
 
 ## Correspondances
 
