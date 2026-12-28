@@ -268,7 +268,7 @@ export function CompetitionPage() {
         </p>
       </div>
 
-      <section className="flex flex-col gap-4 rounded-card border bg-card p-3">
+      <section className="flex flex-col gap-4 rounded-card border bg-card shadow-card p-3">
         <h2 className="flex items-center gap-2 text-body text-muted-foreground">
           <ScanSearch className="size-4" aria-hidden /> Analyser une publicité
         </h2>

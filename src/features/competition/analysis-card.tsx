@@ -34,7 +34,7 @@ function List({ items }: { items: string[] }) {
 export function AnalysisCard({ analysis, open = false }: { analysis: Analysis; open?: boolean }) {
   const { report } = analysis;
   return (
-    <details open={open} className="group rounded-card border">
+    <details open={open} className="group rounded-card border bg-card shadow-card">
       <summary className="flex cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
         <Creative analysis={analysis} className="size-14 shrink-0 overflow-hidden rounded-md border bg-muted" />
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">

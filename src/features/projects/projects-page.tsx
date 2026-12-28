@@ -202,7 +202,7 @@ export function ProjectsPage() {
           </label>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border p-3">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3 shadow-card">
           <DropdownMenu.Root>
             <DropdownMenu.Trigger asChild>
               <Button variant="secondary" size="sm" className={cn("h-8 px-3", status && "bg-brand-solid text-brand-solid-foreground hover:bg-brand-solid-hover")}>
@@ -268,7 +268,7 @@ export function ProjectsPage() {
           <div className="flex min-h-[318px] flex-col items-center justify-center gap-3 p-6 text-center">
             <span className="relative mb-2 block h-24 w-40" aria-hidden>
               <span className="absolute top-4 left-0 h-20 w-32 rounded-xl border bg-muted/60" />
-              <span className="absolute top-0 left-4 grid h-20 w-34 grid-cols-2 gap-1.5 rounded-xl border bg-background p-2.5 shadow-affordance-bordered">
+              <span className="absolute top-0 left-4 grid h-20 w-34 grid-cols-2 gap-1.5 rounded-xl border bg-background shadow-card p-2.5 shadow-affordance-bordered">
                 <span className="rounded-md bg-muted" />
                 <span className="rounded-md bg-muted" />
                 <span className="col-span-2 h-1.5 w-2/3 rounded bg-muted" />

@@ -11,8 +11,8 @@ import { type ModuleKey, useModuleSwitches } from "@/features/settings/public-se
 
 /** Screens laid out on the full width of the panel. */
 const WIDE: RouteHandle = { wide: true };
-/** The home page, on the grey canvas on phones. */
-const HOME: RouteHandle = { wide: true, canvas: true };
+/** The home page, on the whole width. */
+const HOME: RouteHandle = { wide: true };
 /** Screens with their own header bar and side panel. */
 const BARE: RouteHandle = { bare: true };
 

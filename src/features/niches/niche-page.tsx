@@ -39,7 +39,7 @@ const TONE_PILL: Record<ScoreTone, string> = {
 
 function Panel({ icon: Icon, title, children, aside }: { icon: LucideIcon; title: string; children: ReactNode; aside?: ReactNode }) {
   return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
+    <section className="flex min-w-0 flex-col gap-3 rounded-card border bg-card shadow-card p-3">
       <header className="flex min-h-7 items-center gap-2">
         <Icon className="size-4 text-muted-foreground" aria-hidden />
         <h2 className="text-body text-muted-foreground">{title}</h2>
@@ -70,7 +70,7 @@ function SourceTile({ icon: Icon, label, reason, figure, figureClass, caption, f
 }) {
   const points = reason?.points ?? null;
   return (
-    <div className="flex min-w-0 flex-col gap-2.5 rounded-xl border bg-card p-3">
+    <div className="flex min-w-0 flex-col gap-2.5 rounded-xl border bg-card shadow-card p-3">
       <div className="flex items-center gap-2">
         <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
           <Icon className="size-3.5" aria-hidden />
@@ -105,7 +105,7 @@ function ScoreOverview({ niche }: { niche: Niche }) {
   const fewSearches = trends?.status === "insufficient";
 
   return (
-    <section className="flex flex-col gap-4 rounded-card border bg-card p-4" aria-label="Score de la niche">
+    <section className="flex flex-col gap-4 rounded-card border bg-card shadow-card p-4" aria-label="Score de la niche">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,240px)_minmax(0,1fr)] lg:items-stretch">
         <div className="flex flex-col justify-between gap-3 rounded-xl bg-muted/60 p-4">
           <div className="flex items-center justify-between gap-2">
@@ -164,7 +164,7 @@ function ScoreOverview({ niche }: { niche: Niche }) {
       </div>
 
       {niche.reasons.length > 0 && (
-        <details className="group rounded-xl border">
+        <details className="group rounded-xl border bg-card shadow-card">
           <summary className="flex h-10 cursor-pointer list-none items-center gap-2 px-3 text-body text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
             <Info className="size-4" aria-hidden />
             Comment ce score est calculé
@@ -202,7 +202,7 @@ function ProfileItem({ icon: Icon, label, value }: { icon: LucideIcon; label: st
 /** Who it is for and what it promises, then the keywords it is measured on. */
 function NicheProfile({ niche }: { niche: Niche }) {
   return (
-    <section className="flex flex-col gap-4 rounded-card border bg-card p-4" aria-label="Profil de la niche">
+    <section className="flex flex-col gap-4 rounded-card border bg-card shadow-card p-4" aria-label="Profil de la niche">
       {niche.description && <p className="text-body">{niche.description}</p>}
       <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <ProfileItem icon={Users} label="Public visé" value={niche.audience} />

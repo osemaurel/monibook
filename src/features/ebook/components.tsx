@@ -240,7 +240,7 @@ export function BookAside({ ebook, projectName }: { ebook: Ebook | null; project
   const title = ebook?.title ?? projectName;
 
   return (
-    <aside className="flex flex-col gap-3 rounded-card border bg-card p-3 xl:sticky xl:top-4" aria-label="Votre livre">
+    <aside className="flex flex-col gap-3 rounded-card border bg-card shadow-card p-3 xl:sticky xl:top-4" aria-label="Votre livre">
       <div className="flex items-center gap-2 text-body text-muted-foreground">
         <FileText className="size-4" aria-hidden /> Votre livre
       </div>

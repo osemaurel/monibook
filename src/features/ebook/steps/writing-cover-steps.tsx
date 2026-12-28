@@ -150,7 +150,7 @@ export function CoverStep({ ebook, goTo }: EbookStepProps) {
                   aria-label={`Couverture ${index + 1}`}
                   onClick={() => setSelected(proposal.storage_path)}
                   className={cn(
-                    "relative flex flex-col gap-2 rounded-xl border bg-card p-2 text-left transition-[border-color,box-shadow] hover:border-foreground/35",
+                    "relative flex flex-col gap-2 rounded-xl border bg-card shadow-card p-2 text-left transition-[border-color,box-shadow] hover:border-foreground/35",
                     checked && "border-brand ring-1 ring-brand",
                   )}
                 >

@@ -32,7 +32,7 @@ export function EbookTab({ module }: { module: ProjectModule }) {
           </Button>
         )
         : (
-          <div className="flex gap-3 rounded-lg border p-3">
+          <div className="flex gap-3 rounded-card border bg-card p-3 shadow-card">
             {data.cover_path && (
               <CoverArt
                 path={data.cover_path}

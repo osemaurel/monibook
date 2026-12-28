@@ -9,7 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-brand-solid text-brand-solid-foreground shadow-affordance-brand hover:bg-brand-solid-hover hover:shadow-affordance-brand-hover aria-expanded:bg-brand-solid-hover",
+          "bg-brand-solid bg-(image:--brand-solid-sheen) text-brand-solid-foreground shadow-affordance-brand hover:bg-brand-solid-hover hover:shadow-affordance-brand-hover aria-expanded:bg-brand-solid-hover",
         outline:
           "bg-background text-foreground shadow-affordance-raised hover:bg-secondary hover:shadow-affordance-raised-hover active:shadow-affordance-press aria-expanded:bg-secondary dark:bg-secondary dark:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_6%)]",
         secondary:
@@ -22,10 +22,10 @@ const buttonVariants = cva(
       },
       size: {
         default:
-          "h-control-lg gap-1.5 px-3 text-caption font-medium has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-4",
+          "h-control-lg gap-1.5 px-3.5 text-body font-[550] has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-4",
         xs: "h-control-xs gap-1 px-2 text-micro font-medium has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-control-sm gap-1 px-2.5 text-caption has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-10 gap-1.5 px-4 text-body font-medium has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-4",
+        sm: "h-control-sm gap-1 px-2.5 text-caption font-[550] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-10 gap-1.5 px-4 text-body font-[550] has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3 [&_svg:not([class*='size-'])]:size-4",
         icon: "size-control-lg [&_svg:not([class*='size-'])]:size-4",
         "icon-xs": "size-control-xs [&_svg:not([class*='size-'])]:size-3.5",
         "icon-sm": "size-control-md [&_svg:not([class*='size-'])]:size-4",

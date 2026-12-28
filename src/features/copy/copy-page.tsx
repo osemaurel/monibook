@@ -124,7 +124,7 @@ function VariationCard({ variation, index, type, jobId, projectId }: {
   const { save } = useCopyTextMutations(projectId);
 
   return (
-    <article className="flex flex-col gap-3 rounded-card border bg-card p-3">
+    <article className="flex flex-col gap-3 rounded-card border bg-card shadow-card p-3">
       <div className="flex min-h-7 items-center gap-2">
         <span className="section-label">{variation.angle ? COPY_ANGLES[variation.angle] : `Version ${index + 1}`}</span>
         {type.id === "free" && <span className="truncate text-body font-medium">{variation.title}</span>}
@@ -182,7 +182,7 @@ function SavedTextCard({ text, projectId }: { text: CopyText; projectId: string 
   const { update, remove } = useCopyTextMutations(projectId);
 
   return (
-    <article className="flex flex-col gap-3 rounded-card border bg-card p-3">
+    <article className="flex flex-col gap-3 rounded-card border bg-card shadow-card p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="text-body font-semibold">{text.title}</p>
         <p className="text-xs text-muted-foreground">Modifié le {formatDateTime(text.updated_at)}</p>
@@ -266,7 +266,7 @@ function GenerateCopy({ type, project }: { type: CopyTypeDefinition; project: Pr
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-card border bg-card p-3">
+    <div className="flex flex-col gap-3 rounded-card border bg-card shadow-card p-3">
       <div className="flex min-h-7 items-center gap-2 text-body text-muted-foreground">
         <PenLine className="size-4" aria-hidden /> {free ? "Votre demande" : "Nouvelle rédaction"}
       </div>
@@ -449,7 +449,7 @@ function TypeLink({ definition, cost, saved, subtle }: {
     <Link
       to={`?type=${definition.id}`}
       className={cn(
-        "flex items-center gap-3 rounded-card border bg-card p-3 shadow-affordance-bordered transition-[border-color] hover:border-foreground/35",
+        "flex items-center gap-3 rounded-card border bg-card shadow-card p-3 shadow-affordance-bordered transition-[border-color] hover:border-foreground/35",
         subtle && "border-dashed shadow-none",
       )}
     >

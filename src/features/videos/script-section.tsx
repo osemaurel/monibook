@@ -79,7 +79,7 @@ function WriteScriptForm({ projectId, replacing }: { projectId: string; replacin
 
   return (
     <div className="flex flex-col gap-4">
-      <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
+      <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card shadow-card p-3">
         <legend className="float-left mb-1 w-full text-body text-muted-foreground">Durée</legend>
         <div role="radiogroup" aria-label="Durée" className="grid grid-cols-2 gap-2">
           {(Object.keys(SCRIPT_LENGTHS) as ScriptLength[]).map((value) => (
@@ -89,7 +89,7 @@ function WriteScriptForm({ projectId, replacing }: { projectId: string; replacin
               role="radio"
               aria-checked={length === value}
               onClick={() => setLength(value)}
-              className={cn("flex flex-col rounded-xl border bg-card p-3 text-left transition-[border-color,box-shadow] hover:border-foreground/35", length === value && "border-brand ring-1 ring-brand")}
+              className={cn("flex flex-col rounded-xl border bg-card shadow-card p-3 text-left transition-[border-color,box-shadow] hover:border-foreground/35", length === value && "border-brand ring-1 ring-brand")}
             >
               <span className="text-sm font-medium">{SCRIPT_LENGTHS[value].label}</span>
               <span className="text-xs text-muted-foreground">{SCRIPT_LENGTHS[value].description}</span>
@@ -145,7 +145,7 @@ function SceneEditor({ scene, index, count, onChange, onRemove }: {
 }) {
   const id = `scene-${index}`;
   return (
-    <li className="flex flex-col gap-2 rounded-xl border bg-card p-3">
+    <li className="flex flex-col gap-2 rounded-xl border bg-card shadow-card p-3">
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-body font-semibold">
           <span className="grid size-6 place-items-center rounded-full border bg-muted text-micro font-semibold tabular-nums">{index + 1}</span>
@@ -204,7 +204,7 @@ export function ScriptSection({ projectId, draft, onChange, dirty, error, saving
 
   if (!source.data?.summaryValidated && !hasScript) {
     return (
-      <div className="flex flex-col gap-3 rounded-card border bg-card p-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-card border bg-card shadow-card p-3 sm:flex-row sm:items-center">
         <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
           <Lock className="size-4" aria-hidden />
         </span>

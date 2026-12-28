@@ -75,7 +75,7 @@ function NicheCard({ niche }: { niche: Niche }) {
   const ads = reason(niche, "ads");
   const trends = reason(niche, "trends");
   return (
-    <Link to={`/niches/${niche.id}`} className="flex flex-col gap-2 rounded-card border bg-card p-3 shadow-affordance-bordered">
+    <Link to={`/niches/${niche.id}`} className="flex flex-col gap-2 rounded-card border bg-card shadow-card p-3 shadow-affordance-bordered">
       <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
         <span className="inline-flex h-6 items-center gap-1 rounded-lg border bg-card px-2 text-caption">
           <Globe className="size-3.5 text-muted-foreground" aria-hidden /> {marketName(niche.market)}
@@ -129,7 +129,7 @@ export function NichesPage() {
           <div className="absolute right-5 hidden md:block"><CreditsButton /></div>
         </div>
         <div className="flex justify-center px-5 py-3 max-sm:py-2">
-          <label className="relative flex h-[34px] w-full max-w-md items-center gap-1 rounded-xl border bg-background p-0.5 shadow-affordance-bordered">
+          <label className="relative flex h-[34px] w-full max-w-md items-center gap-1 rounded-xl border bg-background shadow-card p-0.5 shadow-affordance-bordered">
             <span className="grid size-7 shrink-0 place-items-center text-muted-foreground">
               <Search className="size-4" aria-hidden />
             </span>
@@ -193,7 +193,7 @@ export function NichesPage() {
 
         {shown.length > 0 && (
           <>
-            <div className="hidden max-w-full overflow-x-auto rounded-xl border md:block [scrollbar-width:thin]">
+            <div className="hidden max-w-full overflow-x-auto rounded-xl border bg-card shadow-card md:block [scrollbar-width:thin]">
               <table className="w-full min-w-[1100px] text-caption tabular-nums">
                 <caption className="sr-only">Niches publiées</caption>
                 <thead className="[&_tr]:border-b">

@@ -25,7 +25,7 @@ function ModulePanel({ module }: { module: ProjectModule }) {
   const Icon = moduleIcon(module.id) ?? FlaskConical;
   const path = modulePath(module.id);
   return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
+    <section className="flex min-w-0 flex-col gap-3 rounded-card border bg-card shadow-card p-3">
       <header className="flex h-7 items-center gap-2">
         <Icon className="size-4 text-muted-foreground" aria-hidden />
         <h2 className="text-lead font-medium">{module.tabLabel}</h2>

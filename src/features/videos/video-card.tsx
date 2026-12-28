@@ -43,7 +43,7 @@ function ReadyVideo({ item, asset }: { item: VideoItem; asset: VideoAsset & { pa
   }
 
   return (
-    <article className="flex flex-col gap-3 rounded-card border bg-card p-3 shadow-affordance-bordered">
+    <article className="flex flex-col gap-3 rounded-card border bg-card shadow-card p-3 shadow-affordance-bordered">
       <div className="rounded-lg bg-muted/60 p-3">
       <div className={cn("mx-auto w-full overflow-hidden rounded-md bg-black shadow-raised", format === "9:16" ? "max-w-52" : "")}>
         <div className={VIDEO_FORMATS[format].aspect}>

@@ -239,7 +239,7 @@ export function AvatarForm({ projectId, language, catalog, avatars, clones, scri
       )}
       <FormatPicker value={format} onChange={setFormat} />
 
-      <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
+      <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card shadow-card p-3">
         <legend className="float-left mb-1 w-full text-body text-muted-foreground">Présentateur</legend>
         <div role="radiogroup" aria-label="Présentateur" className="grid grid-cols-3 gap-2">
           {avatars.map((a) => (

@@ -56,7 +56,7 @@ export function AdCard({ ad, action }: { ad: Ad; action?: ReactNode }) {
   const platforms = ad.platforms.map((p) => PLATFORM_LABELS[p] ?? p);
   const active = !ad.stopped && !!ad.lastSeenActiveAt;
   return (
-    <article className="flex w-full min-w-0 flex-col gap-2 rounded-card border bg-card p-3 shadow-affordance-bordered">
+    <article className="flex w-full min-w-0 flex-col gap-2 rounded-card border bg-card shadow-card p-3 shadow-affordance-bordered">
       <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
         <Chip>
           <span className={cn("size-1.5 rounded-full", active ? "bg-success" : "bg-muted-foreground/50")} aria-hidden />

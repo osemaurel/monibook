@@ -95,7 +95,7 @@ export function SupportPage() {
         {tickets.isError && <p className="text-sm text-destructive">Vos demandes n'ont pas pu être chargées.</p>}
         {tickets.data?.length === 0 && <EmptyArea>Aucune demande pour le moment.</EmptyArea>}
         {tickets.data && tickets.data.length > 0 && (
-          <ul className="divide-y overflow-hidden rounded-card border bg-card">
+          <ul className="divide-y overflow-hidden rounded-card border bg-card shadow-card">
             {tickets.data.map((ticket) => {
               const status = TICKET_STATUS[ticket.status];
               return (

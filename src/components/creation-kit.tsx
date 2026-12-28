@@ -29,11 +29,11 @@ export function Panel({ icon: Icon, title, aside, children, className }: {
   className?: string;
 }) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3", className)}>
+    <div className={cn("flex min-w-0 flex-col gap-3 rounded-card border bg-card shadow-card p-3", className)}>
       {(title || aside) && (
         <div className="flex min-h-7 items-center gap-2">
           {Icon && <Icon className="size-4 text-muted-foreground" aria-hidden />}
-          {title && <h3 className="text-body text-muted-foreground">{title}</h3>}
+          {title && <h3 className="text-body font-semibold">{title}</h3>}
           {aside && <div className="ml-auto flex items-center gap-2">{aside}</div>}
         </div>
       )}
@@ -59,7 +59,7 @@ export function OptionCard({ name, value, checked, disabled, onChange, title, de
   return (
     <label
       className={cn(
-        "group relative flex cursor-pointer gap-3 rounded-xl border bg-card p-3 pr-9 transition-[border-color,box-shadow] hover:border-foreground/35",
+        "group relative flex cursor-pointer gap-3 rounded-xl border bg-card shadow-card p-3 pr-9 transition-[border-color,box-shadow] hover:border-foreground/35",
         "has-[:checked]:border-brand has-[:checked]:ring-1 has-[:checked]:ring-brand has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/50",
         "has-[:disabled]:cursor-default has-[:disabled]:opacity-60 has-[:disabled]:hover:border-border",
       )}
@@ -75,7 +75,7 @@ export function OptionCard({ name, value, checked, disabled, onChange, title, de
       />
       {leading}
       {Icon && (
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground transition-colors group-has-[:checked]:bg-brand-tint group-has-[:checked]:text-brand-ink">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground transition-colors group-has-[:checked]:text-foreground">
           <Icon className="size-4" aria-hidden />
         </span>
       )}

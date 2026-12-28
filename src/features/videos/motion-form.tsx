@@ -66,7 +66,7 @@ export function MotionForm({ projectId, language, catalog, clones, script, ensur
     <div className="flex flex-col gap-4">
       <FormatPicker value={format} onChange={setFormat} />
 
-      <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
+      <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card shadow-card p-3">
         <legend className="float-left mb-1 w-full text-body text-muted-foreground">Gabarit animé</legend>
         <div role="radiogroup" aria-label="Gabarit animé" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {(Object.keys(MOTION_STYLES) as MotionStyle[]).map((value) => (
@@ -83,7 +83,7 @@ export function MotionForm({ projectId, language, catalog, clones, script, ensur
         </div>
       </fieldset>
 
-      <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
+      <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card shadow-card p-3">
         <legend className="float-left mb-1 w-full text-body text-muted-foreground">Musique</legend>
         <div role="radiogroup" aria-label="Musique" className="grid grid-cols-2 gap-2">
           {(Object.keys(MUSICS) as Music[]).map((value) => (
@@ -103,7 +103,7 @@ export function MotionForm({ projectId, language, catalog, clones, script, ensur
         </p>
       )}
 
-      <label className="flex cursor-pointer items-start gap-3 rounded-card border bg-card p-3 text-body transition-[border-color] hover:border-foreground/35">
+      <label className="flex cursor-pointer items-start gap-3 rounded-card border bg-card shadow-card p-3 text-body transition-[border-color] hover:border-foreground/35">
         <input type="checkbox" className="mt-0.5 size-4 accent-[var(--brand)]" checked={useVisuals} onChange={(e) => setUseVisuals(e.target.checked)} />
         <span className="flex flex-col">
           <span className="font-medium">Utiliser les visuels du projet</span>

@@ -25,7 +25,7 @@ function HomeCard({ to, preview, caption, action, label }: {
   action?: { to: string; text: string };
 }) {
   return (
-    <section className="group/card relative flex h-[304px] w-[304px] shrink-0 flex-col overflow-hidden rounded-card border bg-card p-2 pb-0 transition-[border-color] duration-150 hover:border-foreground/35">
+    <section className="group/card relative flex h-[304px] w-[304px] shrink-0 flex-col overflow-hidden rounded-card border bg-card shadow-card p-2 pb-0 transition-[border-color] duration-150 hover:border-foreground/35">
       <Link to={to} className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={caption ?? label} />
       <div className="pointer-events-none relative flex min-h-0 flex-1 overflow-hidden rounded-card bg-secondary">
         {preview}
@@ -236,7 +236,7 @@ function HomeSearch({ projects }: { projects: Project[] }) {
   return (
     <div className="relative w-full max-w-3xl">
       <form
-        className="relative flex items-center gap-1 rounded-xl border bg-background p-1 shadow-affordance-bordered has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ring"
+        className="relative flex items-center gap-1 rounded-xl border bg-background shadow-card p-1 shadow-affordance-bordered has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ring"
         onSubmit={(event) => {
           event.preventDefault();
           if (results[0]) navigate(results[0].to);
@@ -269,13 +269,6 @@ function HomeSearch({ projects }: { projects: Project[] }) {
   );
 }
 
-const HOME_GLOW = [
-  "radial-gradient(22% 55% at 12% 55%, rgba(216,203,134,.45), rgba(216,203,134,0))",
-  "radial-gradient(26% 60% at 34% 60%, rgba(255,160,90,.32), rgba(255,160,90,0))",
-  "radial-gradient(26% 60% at 64% 55%, rgba(158,150,255,.35), rgba(158,150,255,0))",
-  "radial-gradient(24% 55% at 88% 50%, rgba(165,192,255,.4), rgba(165,192,255,0))",
-].join(", ");
-
 export function DashboardPage() {
   const profile = useProfile();
   const projects = useProjects();
@@ -286,13 +279,7 @@ export function DashboardPage() {
 
   return (
     <div className="flex grow flex-col gap-8">
-      <section className="relative isolate flex min-h-[204px] grow flex-col items-center justify-center gap-5 py-3 text-center md:min-h-[340px] md:gap-[clamp(1.25rem,4.39vh,2.5rem)] md:pt-6 md:pb-0">
-        {/* The pastel glow of the public home page, behind the welcome (light theme only). */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-[38%] -z-10 h-56 opacity-80 blur-2xl dark:hidden"
-          style={{ background: HOME_GLOW }}
-        />
+      <section className="flex min-h-[204px] grow flex-col items-center justify-center gap-5 py-3 text-center md:min-h-[340px] md:gap-[clamp(1.25rem,4.39vh,2.5rem)] md:pt-6 md:pb-0">
         <div>
           <BrandMark className="mx-auto size-11" />
           <h1 className="mt-3 text-[28px] leading-[1.15] font-semibold tracking-[-0.05em] text-balance md:text-[32px]">

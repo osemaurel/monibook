@@ -43,7 +43,7 @@ function Item({ notification }: { notification: Notification }) {
           {unread && <span className="size-1.5 shrink-0 rounded-full bg-brand" aria-label="Non lue" />}
           <span className={cn(unread && "font-semibold")}>{notification.title}</span>
         </p>
-        <div className="flex items-start gap-3 rounded-card border bg-card p-3">
+        <div className="flex items-start gap-3 rounded-card border bg-card shadow-card p-3">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {notification.body && <p className="text-body [overflow-wrap:anywhere]">{notification.body}</p>}
             <p className="text-caption text-muted-foreground">{formatDateTime(notification.created_at)}</p>

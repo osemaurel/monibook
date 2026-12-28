@@ -18,6 +18,15 @@ export const HOME_PALETTE = {
   "--brand-solid-hover": "#2E2650",
   "--brand-solid-foreground": "#ffffff",
   "--brand-ink": "#181229",
+  // These pages keep their own flat buttons and boxes, not the relief of the signed-in interface.
+  "--brand-solid-sheen": "none",
+  "--affordance-brand": "inset 0 0 0 1px #0000000f",
+  "--affordance-brand-hover": "inset 0 0 0 1px #00000014, 0 1px 1px #00000014",
+  "--affordance-raised": "0 0 0 1px #0000000f, 0 1px 2px -1px #00000014",
+  "--affordance-raised-hover": "0 0 0 1px #00000017, 0 2px 4px -2px #0000001f",
+  "--affordance-press": "0 0 0 1px #00000017, 0 1px 1px #0000000d",
+  "--card-lift": "0 0 #0000",
+  "--card-radius": "1rem",
 } as CSSProperties;
 
 /** The pastel glow of the home page hero: khaki, orange, lavender and blue on a warm white. */

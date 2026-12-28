@@ -1,28 +1,33 @@
 # Référence de design
 
 L'interface de Monibook reprend celle de TrendTrack, relevée le 1er décembre 2026 sur un compte d'essai :
-disposition, menus adaptés à nos écrans, composants, tailles, police, style des icônes. Seules les
-couleurs changent : celles de notre page d'accueil (fond crème, encre, accents lavande). Nom, logo et
-illustrations restent les nôtres.
+disposition, menus adaptés à nos écrans, composants, tailles, police. Depuis le 28 décembre 2026, les
+boutons, les cadres, les champs et la couleur du cadre de navigation suivent l'administration de
+Shopify (relevée sur un compte d'essai), en bleu là où elle est verte. Couleurs : notre palette de
+base (blanc, gris neutres, bleu électrique pour les accents, boutons noirs). Nom, logo et illustrations
+restent les nôtres. Page publique, connexion, inscription et création d'un projet gardent leur style.
 
 ## Réglages (src/index.css)
 
 - Police : Inter. Échelle : `text-micro` 11 px, `text-caption` 12 px, `text-body` 13 px (texte courant,
   aussi `text-sm`), `text-lead` 14 px, `text-lg` 16 px, `text-title` 20 px, `text-stat` 24 px.
 - Hauteurs des contrôles : `h-control-xs` 26 px, `-sm` 28 px, `-md` 32 px, `-lg` 36 px.
-- Arrondis : 8 px (`rounded-lg`) pour les éléments, 12 px (`rounded-xl`) pour barres de filtres, tableaux
-  et menus, 16 px (`rounded-card`) pour cartes et panneaux. Boutons, champs, puces de filtre : pilule.
-- Ombres : `shadow-affordance-raised` (bouton secondaire), `shadow-affordance-bordered` (carte, champ),
-  `shadow-raised` (onglet actif, menus).
-- Couleurs (celles de la page d'accueil) : actions en encre `#181229` (`bg-brand-solid`), accents
-  lavande `#8E88F0` (`bg-brand`, points, sélections) et texte lavande `#5B54D6` (`text-brand-ink`),
-  cadre et rail sur le fond crème `#FFFBF4` (`bg-canvas`), panneaux blancs, gris chauds pour `muted` et
-  les bordures, ombres teintées d'encre. L'accueil connecté reprend le halo pastel de la page publique.
-  Thème sombre : noir et gris neutres (cadre presque noir, panneaux `#161616`), actions lavande très
-  claire ; jamais de bleu nuit ni de violet en fond.
+- Arrondis : 8 px (`rounded-lg`) pour les petits éléments, 12 px (`rounded-xl`) pour champs, barres de
+  filtres, tableaux et menus, 20 px (`rounded-card`) pour cartes et panneaux. Boutons et puces : pilule.
+- Boutons : principal noir `#0f121e` (`bg-brand-solid`) éclairé en haut (`--brand-solid-sheen`) avec une
+  ombre dessous ; secondaire blanc à fin contour gris (`shadow-affordance-raised`). Texte 13 px demi-gras.
+  Jamais de bouton bleu : le bleu reste aux accents.
+- Cadres : blancs, contour gris très clair, ombre très douce (`shadow-card`) ; zones internes en gris
+  neutre `#f7f7f7` (`bg-muted`) ; en-têtes de tableau gris. Titres de cadre en noir demi-gras.
+- Couleurs : bleu électrique `#0a6eff` pour les accents (`bg-brand`, sélections, anneau de focus) et
+  `#0a5ce0` pour le texte bleu (`text-brand-ink`), gris neutres, texte `#0f121e`. Cadre de navigation
+  (rail, barres du téléphone, marge autour des pages) noir avec un dégradé bleu qui monte du bas à
+  gauche (`frame-surface`, jetons `--frame-*`). Thème sombre : panneaux sombres, boutons clairs.
+- La connexion, l'inscription et la création d'un projet posent leur palette et leurs boutons plats par
+  `HOME_PALETTE` (`src/components/home-look.ts`) : un nouveau jeton de relief s'y neutralise aussi.
 - `cn` (src/lib/utils.ts) connaît cette échelle : sans lui, `text-caption` et une couleur de texte
   s'annuleraient.
-- Icônes : lucide, trait fin, aucune icône de livre (`Book*`, `Library`, `Notebook*`) ni d'étincelle
+- Icônes : lucide, trait de 1,5 px constant quelle que soit la taille (réglé dans `index.css`), aucune icône de livre (`Book*`, `Library`, `Notebook*`) ni d'étincelle
   (`Sparkle*`, `Wand*`) : l'ebook est un document (`FileText`), lancer une génération c'est `Play`.
 - Logo : le M « Lame » (deux lames penchées blanches et un V bleu) sur une tuile nuit `#030828`, dessiné
   une seule fois dans `src/components/brand-mark.tsx` (`BrandMark`, `BrandLogo`) ; `public/favicon.svg`,
@@ -32,14 +37,14 @@ illustrations restent les nôtres.
 
 ## Structure
 
-- Rail de 80 px sur le fond crème : Accueil, Niches, Projets, Crédits, Aide (l'entrée active est une
-  pastille blanche) ; en bas notifications, thème, compte (menu clair : solde, thème, achat de crédits si
+- Rail de 80 px sur le cadre noir : Accueil, Niches, Projets, Crédits, Aide (l'entrée active est une
+  pastille gris foncé, icône pleine bleue, texte blanc) ; en bas notifications, thème, compte (menu clair : solde, thème, achat de crédits si
   le paiement est ouvert, administration, aide, déconnexion).
-- Contenu dans un panneau blanc arrondi. Les écrans qui ont leur barre d'en-tête et leur panneau latéral
+- Contenu dans un panneau blanc arrondi posé sur le cadre noir. Les écrans qui ont leur barre d'en-tête et leur panneau latéral
   (`handle: { bare: true }`) : liste des projets (modèle « Dossiers »), projet (modèle « fiche
-  boutique »), niches (modèle « Explorateur »). Panneau latéral : `SecondaryPanel`.
-- Téléphone : barre du haut (compte, notifications, aide), barre du bas, pages dans un panneau blanc
-  sur fond crème ; l'accueil reste sur le fond crème (`canvas`).
+  boutique »), niches (modèle « Explorateur »). Panneau latéral : `SecondaryPanel`, blanc comme la page.
+- Téléphone : barres du haut et du bas noires (dégradé bleu en bas), pages dans un panneau blanc arrondi,
+  l'accueil compris.
 - Création d'un projet (`/projets/nouveau`) : plein écran hors du cadre, au style de la page publique
   (`src/components/home-look.ts`, thème clair imposé), une question par écran façon formulaire
   conversationnel : barre de progression, « Question n sur 7 » (niche, nom, public, promesse,

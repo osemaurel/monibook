@@ -36,7 +36,7 @@ export function ProjectCard({ project }: { project: Project }) {
   return (
     <Link
       to={`/projets/${project.id}`}
-      className="group/card relative flex w-full flex-col gap-2 rounded-card border bg-card p-3 text-left shadow-affordance-bordered transition-[box-shadow,border-color] duration-150 hover:border-foreground/35 hover:shadow-affordance-bordered-hover"
+      className="group/card relative flex w-full flex-col gap-2 rounded-card border bg-card shadow-card p-3 text-left shadow-affordance-bordered transition-[box-shadow,border-color] duration-150 hover:border-foreground/35 hover:shadow-affordance-bordered-hover"
     >
       <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
         <Chip>

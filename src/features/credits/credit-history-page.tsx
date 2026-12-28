@@ -78,7 +78,7 @@ export function CreditHistoryPage() {
     <div className="flex flex-col gap-5">
       <h1 className="text-stat font-semibold">Crédits</h1>
 
-      <section className="flex flex-col gap-3 rounded-card border bg-card p-3">
+      <section className="flex flex-col gap-3 rounded-card border bg-card shadow-card p-3">
         <header className="flex items-center gap-2 text-body text-muted-foreground">
           <Coins className="size-4" aria-hidden /> Solde
         </header>
@@ -120,7 +120,7 @@ export function CreditHistoryPage() {
         )}
 
         {rows.length > 0 && (
-          <div className="max-w-full overflow-x-auto rounded-xl border [scrollbar-width:thin]">
+          <div className="max-w-full overflow-x-auto rounded-xl border bg-card shadow-card [scrollbar-width:thin]">
             <table className="w-full min-w-[640px] text-caption tabular-nums">
               <caption className="sr-only">Historique des crédits</caption>
               <thead className="[&_tr]:border-b">

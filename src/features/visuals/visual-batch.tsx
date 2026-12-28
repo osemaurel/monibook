@@ -33,7 +33,7 @@ function VisualCard({ visual, headline }: { visual: VisualAsset; headline: strin
   }
 
   return (
-    <figure className="flex min-w-0 flex-col gap-2 rounded-xl border bg-card p-2">
+    <figure className="flex min-w-0 flex-col gap-2 rounded-xl border bg-card shadow-card p-2">
       <div className="rounded-lg bg-muted/60 p-2">
         <div className={cn("overflow-hidden rounded-md bg-muted shadow-raised", VISUAL_FORMATS[visual.format].aspect)}>
           {url.data
@@ -64,7 +64,7 @@ export function VisualBatchCard({ batch }: { batch: VisualBatch }) {
   const { job, input, visuals } = batch;
   const format = VISUAL_FORMATS[input.format];
   return (
-    <article className="flex flex-col gap-3 rounded-card border bg-card p-3">
+    <article className="flex flex-col gap-3 rounded-card border bg-card shadow-card p-3">
       <header className="flex min-w-0 flex-wrap items-center gap-1.5">
         <Chip><Frame className="size-3.5 text-muted-foreground" aria-hidden /> {format.label} · {format.ratio}</Chip>
         <Chip><Palette className="size-3.5 text-muted-foreground" aria-hidden /> {VISUAL_STYLES[input.style].label}</Chip>

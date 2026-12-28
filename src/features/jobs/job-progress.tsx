@@ -39,7 +39,7 @@ export function JobProgress({ job, href, className }: { job: JobView; href?: str
   const Icon = STATUS_ICONS[job.status];
 
   return (
-    <div className={cn("flex flex-col gap-2.5 rounded-xl border bg-card p-3", className)} aria-live="polite">
+    <div className={cn("flex flex-col gap-2.5 rounded-xl border bg-card shadow-card p-3", className)} aria-live="polite">
       <div className="flex items-center gap-2.5">
         <span
           className={cn(

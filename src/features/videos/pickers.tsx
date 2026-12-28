@@ -27,7 +27,7 @@ export function Choice({ selected, onSelect, children, className }: {
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        "relative flex flex-col gap-1 rounded-xl border bg-card p-3 pr-8 text-left transition-[border-color,box-shadow] hover:border-foreground/35 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
+        "relative flex flex-col gap-1 rounded-xl border bg-card shadow-card p-3 pr-8 text-left transition-[border-color,box-shadow] hover:border-foreground/35 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
         selected && "border-brand ring-1 ring-brand",
         className,
       )}
@@ -48,7 +48,7 @@ export function Choice({ selected, onSelect, children, className }: {
 
 export function FormatPicker({ value, onChange }: { value: VideoFormat; onChange(value: VideoFormat): void }) {
   return (
-    <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
+    <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card shadow-card p-3">
       <legend className="float-left mb-1 w-full text-body text-muted-foreground">Format</legend>
       <div role="radiogroup" aria-label="Format" className="grid grid-cols-2 gap-2">
         {(Object.keys(VIDEO_FORMATS) as VideoFormat[]).map((format) => (
@@ -78,7 +78,7 @@ export function VoicePicker({ value, onChange, voices, clones, allowNone }: {
   allowNone: boolean;
 }) {
   return (
-    <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card p-3">
+    <fieldset className="flex min-w-0 flex-col gap-3 rounded-card border bg-card shadow-card p-3">
       <legend className="float-left mb-1 w-full text-body text-muted-foreground">Voix off</legend>
       <div role="radiogroup" aria-label="Voix off" className="grid grid-cols-2 gap-2">
         {allowNone && (

@@ -63,7 +63,7 @@ export function ExportStep({ ebook, goTo }: EbookStepProps) {
       title="Export"
       description="Le PDF est mis en page dans un nouvel onglet, avec page de titre, sommaire cliquable, en-têtes et numéros de page."
     >
-      <div className="grid grid-cols-1 gap-4 overflow-hidden rounded-card border bg-card md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid grid-cols-1 gap-4 overflow-hidden rounded-card border bg-card shadow-card md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col items-center justify-center gap-4 bg-muted/60 p-6">
           {ebook.cover_path
             ? <CoverArt path={ebook.cover_path} title={title} subtitle={ebook.subtitle} author={author} className="w-44 text-[14px] shadow-raised" />

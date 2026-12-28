@@ -72,7 +72,7 @@ export function PackOffers({ offers }: { offers: Offers }) {
       {offers.packs.map((pack) => {
         const offer = `pack:${pack.id}`;
         return (
-          <li key={pack.id} className="flex flex-col gap-3 rounded-lg border p-4">
+          <li key={pack.id} className="flex flex-col gap-3 rounded-card border bg-card p-4 shadow-card">
             <div>
               <p className="font-medium">{pack.label}</p>
               <p className="text-sm text-muted-foreground">

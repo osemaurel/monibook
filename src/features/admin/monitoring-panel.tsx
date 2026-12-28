@@ -18,7 +18,7 @@ const CRON_LABELS: Record<string, string> = {
 
 function Stat({ label, value, alert = false }: { label: string; value: number | string; alert?: boolean }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-xl border bg-card p-3">
+    <div className="flex flex-col gap-0.5 rounded-xl border bg-card shadow-card p-3">
       <span className="flex items-center gap-1.5 text-caption font-medium">
         <span className={cn("size-1.5 rounded-full", alert ? "bg-destructive" : "bg-success")} aria-hidden />
         {label}
