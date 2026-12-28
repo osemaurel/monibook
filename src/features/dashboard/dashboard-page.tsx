@@ -1,187 +1,133 @@
-import { ChevronRight, Folder, History, Search } from "lucide-react";
+import { History, Search } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useProfile } from "@/features/auth/use-profile";
 import { useBalance } from "@/features/credits/use-credits";
 import { jobKindLabel } from "@/features/jobs/job-kinds";
 import { useActiveJobs } from "@/features/jobs/use-jobs";
 import { usePublishedNiches } from "@/features/niches/api";
 import { usePaymentAvailability } from "@/features/payments/api";
-import { PROJECT_STATUS_LABELS, type Project } from "@/features/projects/project";
+import type { Project } from "@/features/projects/project";
 import { ProjectCover } from "@/features/projects/project-cover";
 import { useProjects } from "@/features/projects/use-projects";
 import { useModuleSwitches } from "@/features/settings/public-settings";
 import { formatInteger } from "@/lib/format";
+import { type Illustration, ILLUSTRATIONS } from "./illustrations";
 
-/** A home card: a 304 px tile with a grey preview and a caption row. */
-function HomeCard({ to, preview, caption, action, label }: {
+/** A home card: an illustration, a title, a short line of live information and one action. */
+function HomeCard({ to, image, title, label, children, action }: {
   to: string;
-  preview: ReactNode;
-  caption?: string;
-  label?: string;
-  action?: { to: string; text: string };
+  image: Illustration;
+  title: ReactNode;
+  label: string;
+  children: ReactNode;
+  action: ReactNode;
 }) {
   return (
-    <section className="group/card relative flex h-[304px] w-[304px] shrink-0 flex-col overflow-hidden rounded-card border bg-card shadow-card p-2 pb-0 transition-[border-color] duration-150 hover:border-foreground/35">
-      <Link to={to} className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={caption ?? label} />
-      <div className="pointer-events-none relative flex min-h-0 flex-1 overflow-hidden rounded-card bg-secondary">
-        {preview}
-      </div>
-      <div className="pointer-events-none relative flex h-13 shrink-0 items-center justify-between gap-2 px-3">
-        {caption && <span className="truncate text-caption font-medium text-foreground">{caption}</span>}
-        {label && <span className="text-micro tracking-wider text-muted-foreground uppercase">{label}</span>}
-        {action && (
-          <Link
-            to={action.to}
-            className="pointer-events-auto shrink-0 rounded-md px-1.5 py-1 text-caption text-muted-foreground transition-colors hover:text-foreground"
-          >
-            {action.text} →
-          </Link>
-        )}
+    <section className="group/card relative flex w-[304px] shrink-0 flex-col overflow-hidden rounded-card border bg-card p-2 shadow-card transition-[border-color] duration-150 hover:border-foreground/35">
+      <Link to={to} className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={label} />
+      <img
+        src={image.src}
+        srcSet={image.srcSet}
+        sizes="288px"
+        width={288}
+        height={162}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="pointer-events-none aspect-video w-full rounded-xl bg-muted object-cover"
+      />
+      <div className="pointer-events-none flex min-h-[150px] flex-1 flex-col gap-1 px-2.5 pt-3.5 pb-2">
+        <h2 className="text-lead font-semibold">{title}</h2>
+        <div className="text-body text-muted-foreground">{children}</div>
+        <div className="pointer-events-auto mt-auto flex pt-3">{action}</div>
       </div>
     </section>
   );
 }
 
-function CenteredPreview({ text, action }: { text: string; action?: ReactNode }) {
+function CardButton({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-      <p className="text-caption text-muted-foreground">{text}</p>
-      {action}
-    </div>
-  );
-}
-
-function ProjectRow({ project }: { project: Project }) {
-  const done = Object.values(project.done_jobs_by_kind).reduce((sum, n) => sum + n, 0);
-  return (
-    <li>
-      <Link
-        to={`/projets/${project.id}`}
-        className="pointer-events-auto flex h-12 items-center gap-2.5 rounded-lg px-2 transition-colors hover:bg-ghost-hover"
-      >
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-card shadow-affordance-raised">
-          <Folder className="size-4 text-muted-foreground" aria-hidden />
-        </span>
-        <span className="flex min-w-0 flex-col">
-          <span className="truncate text-body font-medium">{project.name}</span>
-          <span className="text-caption text-muted-foreground">
-            {PROJECT_STATUS_LABELS[project.status]} · {done} {done > 1 ? "créations" : "création"}
-          </span>
-        </span>
-      </Link>
-    </li>
+    <Button variant="secondary" asChild>
+      <Link to={to}>{children}</Link>
+    </Button>
   );
 }
 
 function ProjectsCard({ projects }: { projects: Project[] }) {
-  const [tab, setTab] = useState("recent");
-  const inProgress = projects.filter((p) => p.status === "draft" || p.status === "in_progress");
-  const shown = (tab === "recent" ? projects : inProgress).slice(0, 4);
+  const inProgress = projects.filter((p) => p.status === "draft" || p.status === "in_progress").length;
+  const count = projects.length;
   return (
     <HomeCard
       to="/projets"
-      label="Projets"
-      preview={
-        <div className="flex size-full min-w-0 flex-col px-0.5 py-1.5">
-          <div className="pointer-events-auto flex h-8 items-center gap-2 px-2">
-            <Tabs value={tab} onValueChange={setTab} className="gap-0">
-              <TabsList variant="line" className="h-8 gap-3 border-b-0 px-1">
-                <TabsTrigger value="recent" className="h-8! px-0!">Récents</TabsTrigger>
-                <TabsTrigger value="active" className="h-8! px-0!">En cours</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
-          {shown.length === 0
-            ? <CenteredPreview text={tab === "recent" ? "Vos projets apparaîtront ici." : "Aucun projet en cours."} />
-            : <ul className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-hidden">{shown.map((p) => <ProjectRow key={p.id} project={p} />)}</ul>}
-          <Link
-            to="/projets"
-            aria-label="Tous les projets"
-            className="pointer-events-auto absolute right-3 bottom-3 grid size-9 place-items-center rounded-full bg-background shadow-affordance-raised transition-colors hover:bg-secondary"
-          >
-            <ChevronRight className="size-4" aria-hidden />
-          </Link>
-        </div>
-      }
-    />
+      image={ILLUSTRATIONS.projects}
+      title="Vos projets"
+      label="Vos projets"
+      action={count === 0
+        ? <CardButton to="/projets/nouveau">Créer un projet</CardButton>
+        : <CardButton to="/projets">Voir les projets</CardButton>}
+    >
+      {count === 0
+        ? "Un projet réunit votre ebook, vos visuels, vos vidéos et vos textes de vente."
+        : `${count} ${count > 1 ? "projets" : "projet"}, dont ${inProgress} en cours.`}
+    </HomeCard>
   );
 }
 
 function ActivityCard() {
   const jobs = useActiveJobs();
-  const projects = useProjects();
-  const names = new Map(projects.data?.map((p) => [p.id, p.name]));
   const list = jobs.data?.jobs ?? [];
+  const first = list[0];
   return (
     <HomeCard
       to="/#activite"
-      label="Activité"
-      preview={list.length === 0
-        ? (
-          <CenteredPreview
-            text="Chaque génération lancée apparaît ici avec sa progression, même si vous fermez la page."
-            action={
-              <Button size="sm" className="pointer-events-auto" asChild>
-                <Link to="/projets/nouveau">Nouveau projet</Link>
-              </Button>
-            }
-          />
-        )
+      image={ILLUSTRATIONS.activity}
+      title={list.length > 1 ? `${list.length} générations en cours` : "Générations en cours"}
+      label="Générations en cours"
+      action={first
+        ? <CardButton to={`/projets/${first.project_id}/generations/${first.id}`}>Suivre la progression</CardButton>
+        : <CardButton to="/projets/nouveau">Nouveau projet</CardButton>}
+    >
+      {list.length === 0
+        ? "Chaque génération lancée apparaît ici avec sa progression, même si vous fermez la page."
         : (
-          <ul className="flex size-full flex-col gap-1 p-3">
-            {list.slice(0, 4).map((job) => (
-              <li key={job.id}>
-                <Link
-                  to={`/projets/${job.project_id}/generations/${job.id}`}
-                  className="pointer-events-auto flex flex-col gap-1.5 rounded-lg bg-card p-2.5 shadow-affordance-raised"
-                >
-                  <span className="flex items-center justify-between gap-2 text-caption">
-                    <span className="truncate font-medium">{jobKindLabel(job.kind)}</span>
-                    <span className="text-muted-foreground tabular-nums">{job.progress} %</span>
-                  </span>
-                  <span className="truncate text-micro text-muted-foreground">{names.get(job.project_id)}</span>
-                  <span className="h-1 overflow-hidden rounded-full bg-muted">
-                    <span className="block h-full rounded-full bg-brand-solid" style={{ width: `${job.progress}%` }} />
-                  </span>
-                </Link>
+          <ul className="flex flex-col gap-2 pt-1">
+            {list.slice(0, 2).map((job) => (
+              <li key={job.id} className="flex flex-col gap-1">
+                <span className="flex items-center justify-between gap-2 text-caption">
+                  <span className="truncate font-medium text-foreground">{jobKindLabel(job.kind)}</span>
+                  <span className="tabular-nums">{job.progress} %</span>
+                </span>
+                <span className="h-1 overflow-hidden rounded-full bg-muted">
+                  <span className="block h-full rounded-full bg-brand" style={{ width: `${job.progress}%` }} />
+                </span>
               </li>
             ))}
           </ul>
         )}
-    />
+    </HomeCard>
   );
 }
 
 function NichesCard() {
   const niches = usePublishedNiches();
-  const top = [...(niches.data ?? [])].sort((a, b) => (b.score ?? -1) - (a.score ?? -1)).slice(0, 4);
+  const top = [...(niches.data ?? [])]
+    .filter((n) => n.score !== null)
+    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))[0];
   return (
     <HomeCard
       to="/niches"
-      caption="Trouver une niche"
-      action={{ to: "/niches", text: "Tout voir" }}
-      preview={top.length === 0
-        ? <CenteredPreview text="Les niches sélectionnées par l'équipe apparaîtront ici avec leur score." />
-        : (
-          <ul className="flex size-full flex-col gap-1 p-3">
-            {top.map((niche, i) => (
-              <li key={niche.id} className="flex h-11 items-center gap-2.5 rounded-lg bg-card px-2.5 shadow-affordance-raised">
-                <span className="grid size-5 shrink-0 place-items-center rounded-full bg-foreground/80 text-micro font-bold text-background">
-                  {i + 1}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-caption font-medium">{niche.name}</span>
-                <span className="text-caption text-muted-foreground tabular-nums">
-                  {niche.score === null ? "À analyser" : `${niche.score}/100`}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-    />
+      image={ILLUSTRATIONS.niches}
+      title="Trouver une niche"
+      label="Trouver une niche"
+      action={<CardButton to="/niches">Explorer les niches</CardButton>}
+    >
+      {top
+        ? <>En tête : <span className="font-medium text-foreground">{top.name}</span>, {top.score}/100.</>
+        : "Les niches sélectionnées par l'équipe, avec la demande et la concurrence."}
+    </HomeCard>
   );
 }
 
@@ -191,26 +137,15 @@ function CreditsCard() {
   return (
     <HomeCard
       to="/credits"
-      caption="Crédits"
-      action={{ to: "/credits", text: "Historique" }}
-      preview={
-        <CenteredPreview
-          text="Le coût de chaque création est affiché avant son lancement."
-          action={
-            <>
-              <span className="text-stat font-semibold tabular-nums">
-                {balance.data ? formatInteger(balance.data.available) : "…"}
-              </span>
-              {payments.data && (
-                <Button size="sm" className="pointer-events-auto" asChild>
-                  <Link to="/credits">Acheter des crédits</Link>
-                </Button>
-              )}
-            </>
-          }
-        />
-      }
-    />
+      image={ILLUSTRATIONS.credits}
+      title={balance.data ? `${formatInteger(balance.data.available)} crédits` : "Crédits"}
+      label="Crédits"
+      action={payments.data
+        ? <CardButton to="/credits">Acheter des crédits</CardButton>
+        : <CardButton to="/credits">Voir l'historique</CardButton>}
+    >
+      Le coût de chaque création est affiché avant son lancement.
+    </HomeCard>
   );
 }
 

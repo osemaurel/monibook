@@ -45,6 +45,11 @@ restent les nôtres. Page publique, connexion, inscription et création d'un pro
   boutique »), niches (modèle « Explorateur »). Panneau latéral : `SecondaryPanel`, blanc comme la page.
 - Téléphone : barres du haut et du bas noires (dégradé bleu en bas), pages dans un panneau blanc arrondi,
   l'accueil compris.
+- Accueil : quatre cartes au modèle de l'accueil Shopify (Projets, Générations en cours, Niches,
+  Crédits) : une image, un titre, une ligne d'information à jour, un bouton secondaire blanc. Les images
+  (`src/assets/illustrations/`, déclarées dans `src/features/dashboard/illustrations.ts`) : objets qui
+  flottent sur un fond gris clair, notre bleu en accent, sans texte ni logo ; WebP de quelques Ko en 320
+  et 640 px de large. Une nouvelle image suit le même style.
 - Création d'un projet (`/projets/nouveau`) : plein écran hors du cadre, au style de la page publique
   (`src/components/home-look.ts`, thème clair imposé), une question par écran façon formulaire
   conversationnel : barre de progression, « Question n sur 7 » (niche, nom, public, promesse,
