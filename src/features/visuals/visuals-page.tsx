@@ -252,45 +252,51 @@ function VisualsForm({ project, ebookTitle, onLaunched }: {
         )}
 
         {editingTexts && (
-          <FieldGroup className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-2">
-            <Field data-invalid={!!errors.headline} className="sm:col-span-2">
-              <FieldLabel htmlFor="headline">Titre affiché</FieldLabel>
-              <Input id="headline" aria-invalid={!!errors.headline} {...form.register("headline")} />
-              <FieldError errors={[errors.headline]} />
-            </Field>
-            <Field data-invalid={!!errors.promise} className="sm:col-span-2">
-              <FieldLabel htmlFor="promise">Promesse</FieldLabel>
-              <Textarea id="promise" rows={2} {...form.register("promise")} />
-              <FieldError errors={[errors.promise]} />
-            </Field>
-            <Field data-invalid={!!errors.price}>
-              <FieldLabel htmlFor="price">Prix (FCFA)</FieldLabel>
-              <Input id="price" inputMode="numeric" placeholder="Ex. : 5000" {...form.register("price")} />
-              {!errors.price && /^\d+$/.test(price) && <FieldDescription>Affiché : {formatFcfa(Number(price))}</FieldDescription>}
-              <FieldError errors={[errors.price]} />
-            </Field>
-            <Field data-invalid={!!errors.call_to_action}>
-              <FieldLabel htmlFor="call_to_action">Texte du bouton</FieldLabel>
-              <Input
-                id="call_to_action"
-                placeholder="Ex. : Je commande"
-                aria-invalid={!!errors.call_to_action}
-                {...form.register("call_to_action")}
-              />
-              <FieldError errors={[errors.call_to_action]} />
-            </Field>
-            <Field data-invalid={!!errors.benefits} className="sm:col-span-2">
-              <FieldLabel htmlFor="benefits">Bénéfices</FieldLabel>
-              <Textarea id="benefits" rows={3} placeholder="Un bénéfice par ligne" {...form.register("benefits")} />
-              <FieldDescription>Un par ligne, les {BENEFITS_ON_VISUAL} premiers sont affichés.</FieldDescription>
-              <FieldError errors={[errors.benefits]} />
-            </Field>
-            <Field data-invalid={!!errors.guarantee} className="sm:col-span-2">
-              <FieldLabel htmlFor="guarantee">Garantie</FieldLabel>
-              <Input id="guarantee" placeholder="Ex. : Satisfait ou remboursé pendant 7 jours" {...form.register("guarantee")} />
-              <FieldError errors={[errors.guarantee]} />
-            </Field>
-          </FieldGroup>
+          // Two columns sized to what they hold: the messages on the left, the offer on the right.
+          <div className="grid max-w-4xl grid-cols-1 gap-x-6 gap-y-4 pt-1 md:grid-cols-2">
+            <FieldGroup className="gap-4">
+              <Field data-invalid={!!errors.headline}>
+                <FieldLabel htmlFor="headline">Titre affiché</FieldLabel>
+                <Input id="headline" aria-invalid={!!errors.headline} {...form.register("headline")} />
+                <FieldError errors={[errors.headline]} />
+              </Field>
+              <Field data-invalid={!!errors.promise}>
+                <FieldLabel htmlFor="promise">Promesse</FieldLabel>
+                <Textarea id="promise" rows={2} {...form.register("promise")} />
+                <FieldError errors={[errors.promise]} />
+              </Field>
+              <Field data-invalid={!!errors.benefits}>
+                <FieldLabel htmlFor="benefits">Bénéfices</FieldLabel>
+                <Textarea id="benefits" rows={3} placeholder="Un bénéfice par ligne" {...form.register("benefits")} />
+                <FieldDescription>Un par ligne, les {BENEFITS_ON_VISUAL} premiers sont affichés.</FieldDescription>
+                <FieldError errors={[errors.benefits]} />
+              </Field>
+            </FieldGroup>
+            <FieldGroup className="gap-4">
+              <Field data-invalid={!!errors.price}>
+                <FieldLabel htmlFor="price">Prix (FCFA)</FieldLabel>
+                <Input id="price" inputMode="numeric" placeholder="Ex. : 5000" className="md:w-40" {...form.register("price")} />
+                {!errors.price && /^\d+$/.test(price) && <FieldDescription>Affiché : {formatFcfa(Number(price))}</FieldDescription>}
+                <FieldError errors={[errors.price]} />
+              </Field>
+              <Field data-invalid={!!errors.call_to_action}>
+                <FieldLabel htmlFor="call_to_action">Texte du bouton</FieldLabel>
+                <Input
+                  id="call_to_action"
+                  placeholder="Ex. : Je commande"
+                  className="md:max-w-64"
+                  aria-invalid={!!errors.call_to_action}
+                  {...form.register("call_to_action")}
+                />
+                <FieldError errors={[errors.call_to_action]} />
+              </Field>
+              <Field data-invalid={!!errors.guarantee}>
+                <FieldLabel htmlFor="guarantee">Garantie</FieldLabel>
+                <Input id="guarantee" placeholder="Ex. : Satisfait ou remboursé pendant 7 jours" {...form.register("guarantee")} />
+                <FieldError errors={[errors.guarantee]} />
+              </Field>
+            </FieldGroup>
+          </div>
         )}
       </section>
 
