@@ -1,8 +1,7 @@
 import { Check, type LucideIcon } from "lucide-react";
-import { Children, type CSSProperties, type ReactNode, useCallback, useEffect, useRef } from "react";
+import type { CSSProperties } from "react";
 import { MARK_BLADES, MARK_V } from "@/components/brand-mark";
 import { cn } from "@/lib/utils";
-import { reducedMotion, useWidthChange } from "./motion";
 
 /** Absolute position on a 1440 (desktop) or 390 (phone) stage. */
 export function ab(left: number, top: number, width?: number, height?: number, extra?: CSSProperties): CSSProperties {
@@ -29,58 +28,6 @@ export function Letters({ lines, className, delays }: { lines: string[]; classNa
         ))}
       </span>
     </>
-  );
-}
-
-/** An endless row moving left at a constant speed (px/s); one loop is one copy of the items. */
-export function Marquee({ speed, className, children, ...rest }: {
-  speed: number;
-  className: string;
-  children: ReactNode;
-} & Record<`data-${string}`, string | number>) {
-  const track = useRef<HTMLDivElement>(null);
-  const running = useRef<Animation | null>(null);
-
-  const start = useCallback(() => {
-    running.current?.cancel();
-    running.current = null;
-    const el = track.current;
-    if (!el || !el.offsetParent || reducedMotion() || !("animate" in el)) return;
-    const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
-    const period = (el.scrollWidth + gap) / 3;
-    running.current = el.animate(
-      [{ transform: "translateX(0px)" }, { transform: `translateX(${-period}px)` }],
-      { duration: (period / speed) * 1000, iterations: Infinity, easing: "linear" },
-    );
-  }, [speed]);
-
-  // Restart only when the items change in number, not on every render of the page.
-  const count = Children.count(children);
-  useEffect(() => {
-    start();
-    return () => running.current?.cancel();
-  }, [start, count]);
-  useWidthChange(start);
-
-  return (
-    <div className={cn("mq", className)} aria-hidden {...rest}>
-      <div className="mq-track" ref={track}>{children}{children}{children}</div>
-    </div>
-  );
-}
-
-/** A word shown like a logo in the moving rows. */
-export function Wordmark({ icon: Icon, label, look, color }: {
-  icon?: LucideIcon;
-  label: string;
-  look?: "serif" | "caps" | "light";
-  color: string;
-}) {
-  return (
-    <div className={cn("wm", look)} style={{ color }}>
-      {Icon && <Icon size={look === "caps" ? 22 : 26} strokeWidth={1.9} aria-hidden />}
-      <span>{label}</span>
-    </div>
   );
 }
 

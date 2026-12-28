@@ -88,22 +88,3 @@ export function useEntranceAnimations(root: RefObject<HTMLElement | null>) {
     };
   }, [root]);
 }
-
-/** Calls `onResize` when the window width changes (not on mobile toolbar height changes) and once fonts are ready. */
-export function useWidthChange(onResize: () => void) {
-  useEffect(() => {
-    let width = window.innerWidth;
-    const handler = () => {
-      if (window.innerWidth === width) return;
-      width = window.innerWidth;
-      onResize();
-    };
-    window.addEventListener("resize", handler);
-    let alive = true;
-    document.fonts?.ready.then(() => alive && onResize()).catch(() => {});
-    return () => {
-      alive = false;
-      window.removeEventListener("resize", handler);
-    };
-  }, [onResize]);
-}

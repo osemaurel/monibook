@@ -1,14 +1,13 @@
 import {
-  Baby, CakeSlice, Camera, Check, ChefHat, ChevronLeft, ChevronRight, Compass,
-  Egg, FileText, Flower2, Image, Languages, Leaf, Lightbulb, Megaphone,
-  PiggyBank, Save, ShieldCheck, Shirt, ShoppingBag, Sprout, Store, Tag, User, Wallet,
+  Check, ChefHat, ChevronLeft, ChevronRight, Compass, FileText, Image, Lightbulb, Megaphone,
+  Save, ShieldCheck, Tag, User,
 } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { ModuleSwitches } from "@/features/settings/public-settings";
 import { cn } from "@/lib/utils";
 import { AdsPanel, EbookPanel, NichePanel } from "./mockups";
-import { ab, IconDisc, Letters, MarkTile, Marquee, Wordmark } from "./parts";
+import { ab, IconDisc, Letters, MarkTile } from "./parts";
 
 /* ---------------------------------------------------------------- navigation */
 
@@ -112,45 +111,6 @@ export function Hero() {
         <p className="lead d-only" data-a={30}>Niche, ebook, visuels, vidéos et textes de vente : tout votre lancement au même endroit.</p>
         <p className="lead m-only" data-a={30}>Tout votre lancement, au même endroit.</p>
         <div data-a={60}><Link className="btn btn-lg btn-black hero-btn" to="/inscription">Créer mon compte</Link></div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------- topics (moving rows) */
-
-type Word = { icon?: typeof ChefHat; label: string; look?: "serif" | "caps" | "light" };
-
-const TOPIC_ROWS: { speed: number; words: Word[] }[] = [
-  { speed: 30, words: [
-    { icon: ChefHat, label: "Cuisine" }, { label: "Couture", look: "serif" }, { icon: Flower2, label: "Beauté" },
-    { label: "Coiffure", look: "caps" }, { icon: CakeSlice, label: "Pâtisserie", look: "serif" }, { icon: Shirt, label: "Mode", look: "light" },
-  ] },
-  { speed: 65, words: [
-    { icon: Wallet, label: "Finances perso" }, { icon: PiggyBank, label: "Épargne", look: "serif" }, { label: "Immobilier", look: "caps" },
-    { icon: Store, label: "Business en ligne" }, { icon: Megaphone, label: "Marketing digital", look: "light" }, { icon: ShoppingBag, label: "E-commerce", look: "serif" },
-  ] },
-  { speed: 50, words: [
-    { icon: Baby, label: "Parentalité" }, { label: "Fitness", look: "caps" }, { icon: Leaf, label: "Bien-être", look: "serif" },
-    { icon: Languages, label: "Langues" }, { icon: Camera, label: "Photographie", look: "light" }, { icon: Egg, label: "Élevage", look: "serif" },
-    { icon: Sprout, label: "Agriculture" },
-  ] },
-];
-
-export function Topics() {
-  return (
-    <section className="logos cream">
-      <h2 className="h48 w740" data-a={0}>Dans chaque domaine, des clients attendent votre produit.</h2>
-      <p className="lead w620 logos-p" data-a={30}>
-        Cuisine, couture, beauté, finances, parentalité… Partout, des gens paient pour apprendre ce que vous savez
-        déjà faire. Monibook vous aide à en faire un produit.
-      </p>
-      <div className="mq-rows home-rows" data-a={60}>
-        {TOPIC_ROWS.map((row) => (
-          <Marquee key={row.speed} speed={row.speed} className="mq-home">
-            {row.words.map((w) => <Wordmark key={w.label} {...w} color="#181229" />)}
-          </Marquee>
-        ))}
       </div>
     </section>
   );
