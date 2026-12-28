@@ -14,7 +14,7 @@ const STATUS: Record<JobView["status"], { label: string; variant: "default" | "s
   failed: { label: "Échec", variant: "destructive" },
 };
 
-function stepText(job: JobView): string {
+export function stepText(job: JobView): string {
   switch (job.status) {
     case "queued":
       if (job.continuation) return job.step ? `${job.step} (suite)` : "Suite de la génération…";
