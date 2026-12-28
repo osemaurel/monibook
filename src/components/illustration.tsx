@@ -26,7 +26,8 @@ export function Illustration({ image, sizes, className }: {
 
 /** An empty list: a picture, a short line, and the action that fills it when there is one. */
 export function EmptyState({ image, title, children, action, className }: {
-  image: IllustrationImage;
+  /** Left out where the box only holds its text. */
+  image?: IllustrationImage;
   title?: string;
   children: ReactNode;
   action?: ReactNode;
@@ -34,7 +35,7 @@ export function EmptyState({ image, title, children, action, className }: {
 }) {
   return (
     <div className={cn("flex flex-col items-center gap-2 rounded-card border bg-card p-4 pb-6 text-center shadow-card", className)}>
-      <Illustration image={image} sizes="320px" className="mb-2 aspect-video w-full max-w-80 rounded-xl" />
+      {image && <Illustration image={image} sizes="320px" className="mb-2 aspect-video w-full max-w-80 rounded-xl" />}
       {title && <p className="text-lead font-semibold">{title}</p>}
       <p className="max-w-md text-body text-muted-foreground">{children}</p>
       {action && <div className="pt-2">{action}</div>}

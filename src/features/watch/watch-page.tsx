@@ -2,7 +2,6 @@ import { useSearchParams } from "react-router";
 import { PageIntro } from "@/components/creation-kit";
 import { FilterChip, FilterMenu, FilterPills } from "@/components/filters";
 import { EmptyState } from "@/components/illustration";
-import { ILLUSTRATIONS } from "@/components/illustrations";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AD_KINDS, type AdKind, isDemoSource, useCurrentAdSource } from "@/features/market/ads";
@@ -114,7 +113,6 @@ export function WatchPage() {
 
       {ads.data && list.length === 0 && (
         <EmptyState
-          image={ILLUSTRATIONS.competition}
           action={filtered ? <Button variant="secondary" size="sm" onClick={() => setParams({}, { replace: true })}>Retirer les filtres</Button> : undefined}
         >
           {filtered

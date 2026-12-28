@@ -2,7 +2,6 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { PageIntro } from "@/components/creation-kit";
 import { FilterPills } from "@/components/filters";
 import { EmptyState } from "@/components/illustration";
-import { ILLUSTRATIONS } from "@/components/illustrations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PRODUCT_TYPES } from "@/features/market/ads";
 import { isMarketGroup, MARKET_GROUP_KEYS, MARKET_GROUPS, type MarketGroup } from "@/features/market/markets";
@@ -164,7 +163,7 @@ export function NichesPage() {
       {niches.isPending && <Skeleton className="h-72 w-full rounded-card" />}
       {niches.isError && <p className="text-body text-destructive">Les niches n'ont pas pu être chargées. Vérifiez votre connexion.</p>}
       {niches.data && shown.length === 0 && (
-        <EmptyState image={ILLUSTRATIONS.niches}>
+        <EmptyState>
           {market ? `Aucune niche publiée pour le marché ${MARKET_GROUPS[market]}.` : "Aucune niche n'est publiée pour le moment."}
         </EmptyState>
       )}
