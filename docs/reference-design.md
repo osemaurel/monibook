@@ -56,6 +56,12 @@ restent les nôtres. Page publique, connexion, inscription et création d'un pro
   les listes vides (`EmptyState` : projets, vidéos, notifications, demandes au support, historique des
   crédits, niches), la page introuvable (`StatusScreen` accepte `image`), l'attente d'accès et le
   paiement confirmé. Une nouvelle image suit le même style.
+- Écrans de création d'un module (modèle : Visuels) : une seule boîte de création, sans icône dans
+  les titres ni boîte dans la boîte. Les choix courts en pastilles (`ChoicePill`), avec à côté du
+  libellé ce que signifie le choix en cours ; les textes repris du projet en résumé de quelques lignes,
+  « Modifier » ouvre les champs (ouverts d'office s'il en manque un) ; l'option facultative en une
+  ligne ; en bas, le coût et le bouton. Les résultats dessous, sans cadre : une ligne de repères, la
+  progression en cours (barre, étape, emplacements gris), puis les créations.
 - Création d'un projet (`/projets/nouveau`) : plein écran hors du cadre, au style de la page publique
   (`src/components/home-look.ts`, thème clair imposé), une question par écran façon formulaire
   conversationnel : barre de progression, « Question n sur 7 » (niche, nom, public, promesse,
