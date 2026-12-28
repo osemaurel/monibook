@@ -242,10 +242,10 @@ export function AppShell() {
         <Rail nav={nav} unread={unread} />
         <div ref={setPanelSlot} className="hidden md:contents" />
         <main className="flex min-w-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 flex-col md:overflow-hidden md:rounded-card md:border md:bg-background md:shadow-affordance-bordered">
+          <div className="flex min-h-0 flex-1 flex-col md:overflow-hidden md:rounded-card md:border md:panel-surface md:shadow-affordance-bordered">
             <div id={PAGE_SCROLL_ID} className="relative flex min-h-0 flex-1 flex-col pt-14 pb-[60px] md:overflow-auto md:p-0">
-              {/* On phones, pages sit in a white panel on the black frame. */}
-              <div className="mx-2 mb-2 flex flex-1 flex-col rounded-xl bg-background md:m-0 md:rounded-none">
+              {/* On phones, pages sit in a panel on the black frame (white by day, the rising blue at night). */}
+              <div className="mx-2 mb-2 flex flex-1 flex-col rounded-xl panel-surface bg-fixed md:m-0 md:rounded-none md:bg-none md:bg-transparent">
                 {handle.bare
                   ? <Outlet />
                   : (

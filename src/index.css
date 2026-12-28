@@ -171,6 +171,8 @@
     --affordance-brand-hover: inset 0 1px 0 #ffffff33, 0 1px 2px #00000040, 0 3px 8px -2px #0000004d;
     --radius: 0.5rem;
     --card-radius: 1.25rem;
+    /* The page panel: plain in the light theme, the frame's rising blue at night. */
+    --panel-gradient: none;
     /* The black buttons catch a little light at the top. */
     --brand-solid-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 55%);
     /* Boxes: a thin grey edge and a very soft shadow, so the box seems to float just above the page. */
@@ -196,31 +198,38 @@
 }
 
 .dark {
-    /* Black and neutral greys, as the reference dark theme; the blue stays for actions. */
-    --surface-dark: oklch(10.5% 0 0);
-    --canvas: oklch(10.5% 0 0);
-    --background: #161616;
-    --foreground: oklch(98.5% 0 0);
-    --card: oklch(20.5% 0 0);
-    --card-foreground: oklch(98.5% 0 0);
-    --popover: oklch(24.7% 0 0);
-    --popover-foreground: oklch(98.5% 0 0);
-    --primary: oklch(92.2% 0 0);
-    --primary-foreground: oklch(20.5% 0 0);
-    --secondary: oklch(26.9% 0 0);
-    --secondary-foreground: oklch(98.5% 0 0);
-    --muted: oklch(26.9% 0 0);
-    --muted-foreground: oklch(70.8% 0 0);
-    --accent: oklch(26.9% 0 0);
-    --accent-foreground: oklch(98.5% 0 0);
+    /*
+     * Night: the pages take the frame's colours, black with the blue rising from the bottom. Boxes are
+     * a light veil over that background, so the blue shows through; menus and dialogs stay opaque.
+     */
+    --surface-dark: #07080c;
+    --canvas: #08090e;
+    --background: #08090e;
+    --panel-gradient:
+        radial-gradient(120% 70% at 0% 100%, rgb(28 92 245 / 0.42), rgb(16 48 127 / 0.2) 45%, transparent 75%),
+        linear-gradient(180deg, #08090e 0%, #08090e 50%, #0a1330 100%);
+    --foreground: #f2f4fa;
+    --card: rgb(255 255 255 / 0.04);
+    --card-foreground: #f2f4fa;
+    --popover: #141824;
+    --popover-foreground: #f2f4fa;
+    --primary: #f2f4fa;
+    --primary-foreground: #0f121e;
+    --secondary: rgb(255 255 255 / 0.08);
+    --secondary-foreground: #f2f4fa;
+    --muted: rgb(255 255 255 / 0.06);
+    --muted-foreground: rgb(242 244 250 / 0.64);
+    --accent: rgb(255 255 255 / 0.08);
+    --accent-foreground: #f2f4fa;
     --destructive: oklch(70.4% 0.191 22.216);
-    --border: oklch(100% 0 0 / 0.1);
-    --input: oklch(100% 0 0 / 0.15);
+    --border: rgb(255 255 255 / 0.1);
+    --input: rgb(255 255 255 / 0.15);
     --ring: #3b8bff;
-    --ghost-hover: color-mix(in oklch, var(--foreground) 10%, transparent);
-    --tabs-bar-bg: oklch(22% 0 0);
-    --tabs-pill-bg: oklch(32% 0 0);
-    --surface-floating: #303035;
+    --ghost-hover: rgb(255 255 255 / 0.07);
+    --ghost-selected: rgb(255 255 255 / 0.13);
+    --tabs-bar-bg: rgb(255 255 255 / 0.06);
+    --tabs-pill-bg: rgb(255 255 255 / 0.14);
+    --surface-floating: #1a1f2e;
     --brand-solid: #f2f4fa;
     --brand-solid-foreground: #0f121e;
     --brand-solid-hover: #dfe3ee;
@@ -236,16 +245,16 @@
     --chart-4: #f59e0b;
     --chart-5: #ff6369;
     --elevation-3: inset 0 1px 0 #ffffff1a, 0 0 0 1px #ffffff1a, 0 6px 16px #00000080, 0 24px 56px -12px #000000b3;
-    --affordance-raised: inset 0 1px 0 #ffffff12, 0 0 0 1px #ffffff12, 0 2px 8px -3px #00000080;
-    --affordance-raised-hover: inset 0 1px 0 #ffffff1a, 0 0 0 1px #ffffff1a, 0 2px 8px -3px #00000080;
+    --affordance-raised: inset 0 1px 0 #ffffff12, 0 0 0 1px #ffffff14, 0 2px 8px -3px #00000080;
+    --affordance-raised-hover: inset 0 1px 0 #ffffff1a, 0 0 0 1px #ffffff1f, 0 2px 8px -3px #00000080;
     --affordance-bordered: 0 1px 2px #00000080, inset 0 1px 0 #ffffff0a;
     --affordance-bordered-hover: 0 2px 4px -2px #00000099, inset 0 1px 0 #ffffff0a;
-    --sidebar: oklch(20.5% 0 0);
-    --sidebar-foreground: oklch(98.5% 0 0);
-    --sidebar-accent: oklch(26.9% 0 0);
-    --sidebar-accent-foreground: oklch(98.5% 0 0);
-    --sidebar-border: oklch(100% 0 0 / 0.1);
-    --card-lift: 0 0 #0000;
+    --sidebar: #0e1018;
+    --sidebar-foreground: #f2f4fa;
+    --sidebar-accent: rgb(255 255 255 / 0.08);
+    --sidebar-accent-foreground: #f2f4fa;
+    --sidebar-border: rgb(255 255 255 / 0.1);
+    --card-lift: inset 0 1px 0 rgb(255 255 255 / 0.05);
     --brand-solid-sheen: none;
 }
 
@@ -276,6 +285,12 @@ svg.lucide[stroke-width="2"] > * {
 @utility frame-surface {
   background-color: var(--frame);
   background-image: var(--frame-gradient);
+}
+
+/* The page panel and the side panels: the page colour, and at night the frame's rising blue. */
+@utility panel-surface {
+  background-color: var(--background);
+  background-image: var(--panel-gradient);
 }
 
 /* Small capitals that title a group (navigation, card sections). */
