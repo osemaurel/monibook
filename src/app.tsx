@@ -1,14 +1,20 @@
 import { ArrowLeft, PauseCircle, RotateCw, SearchX, WifiOff } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, isRouteErrorResponse, Link, Outlet, useRouteError } from "react-router";
-import { AppShell, type RouteHandle } from "@/components/app-shell";
+import type { RouteHandle } from "@/components/app-shell";
 import { StatusScreen } from "@/components/creation-kit";
 import { ILLUSTRATIONS } from "@/components/illustrations";
-import { MemberShell } from "@/components/member-shell";
 import { Button } from "@/components/ui/button";
-import { RequireAccess, RequireAuth } from "@/features/auth/guards";
-import { LoginPage } from "@/features/auth/login-page";
-import { ProjectProvider } from "@/features/projects/project-context";
+import { FullScreenLoader, RequireAccess, RequireAuth } from "@/features/auth/guards";
 import { type ModuleKey, useModuleSwitches } from "@/features/settings/public-settings";
+
+// The member frame is fetched only once it is shown. A route `lazy` would be fetched as soon as "/" matches,
+// so also for visitors, who get the home page there instead.
+const AppShell = lazy(async () => ({ default: (await import("@/components/app-shell")).AppShell }));
+
+function AppFrame() {
+  return <Suspense fallback={<FullScreenLoader />}><AppShell /></Suspense>;
+}
 
 /** Screens laid out on the full width of the panel. */
 const WIDE: RouteHandle = { wide: true };
@@ -67,9 +73,14 @@ function RouteError() {
   );
 }
 
-// Screens are downloaded on demand to keep the first load light on slow connections.
+// Screens are downloaded on demand to keep the first load light on slow connections: the home page
+// for visitors does not download the member frames (menus, sidebar) or the sign-in screen.
 export const router = createBrowserRouter([
-  { path: "/connexion", element: <LoginPage /> },
+  {
+    path: "/connexion",
+    errorElement: <RouteError />,
+    lazy: async () => ({ Component: (await import("@/features/auth/login-page")).LoginPage }),
+  },
   {
     path: "/inscription",
     errorElement: <RouteError />,
@@ -113,7 +124,7 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [{
       // Reached with or without access: help, and the return from the payment page.
-      element: <MemberShell />,
+      lazy: async () => ({ Component: (await import("@/components/member-shell")).MemberShell }),
       children: [
         {
           path: "paiement/retour",
@@ -135,7 +146,7 @@ export const router = createBrowserRouter([
         path: "projets/nouveau",
         lazy: async () => ({ Component: (await import("@/features/projects/new-project/new-project-flow")).NewProjectFlow }),
       }, {
-        element: <AppShell />,
+        element: <AppFrame />,
         children: [
           {
             index: true,
@@ -150,7 +161,7 @@ export const router = createBrowserRouter([
           {
             path: "projets/:projectId",
             handle: BARE,
-            element: <ProjectProvider />,
+            lazy: async () => ({ Component: (await import("@/features/projects/project-context")).ProjectProvider }),
             children: [
               {
                 index: true,

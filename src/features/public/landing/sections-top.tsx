@@ -1,14 +1,14 @@
 import {
-  ArrowUpRight, Baby, CakeSlice, Camera, Check, ChefHat, ChevronLeft, ChevronRight, Clapperboard, Compass, Download,
-  Egg, FileText, Flower2, Image, Languages, Leaf, Lightbulb, Mail, Megaphone, Mic,
-  PenLine, PiggyBank, Save, Search, ShieldCheck, Shirt, ShoppingBag, Sprout, Store, Tag, Type, User, Wallet,
+  Baby, CakeSlice, Camera, Check, ChefHat, ChevronLeft, ChevronRight, Compass,
+  Egg, FileText, Flower2, Image, Languages, Leaf, Lightbulb, Megaphone,
+  PiggyBank, Save, ShieldCheck, Shirt, ShoppingBag, Sprout, Store, Tag, User, Wallet,
 } from "lucide-react";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { ModuleSwitches } from "@/features/settings/public-settings";
 import { cn } from "@/lib/utils";
 import { AdsPanel, EbookPanel, NichePanel } from "./mockups";
-import { ab, IconDisc, Letters, MarkGlyph, MarkTile, Marquee, Wordmark } from "./parts";
+import { ab, IconDisc, Letters, MarkTile, Marquee, Wordmark } from "./parts";
 
 /* ---------------------------------------------------------------- navigation */
 
@@ -61,10 +61,6 @@ export function Nav() {
 
 /* ---------------------------------------------------------------- hero */
 
-function Glass({ style, opacity, d, children }: { style: CSSProperties; opacity: number; d: number; children: React.ReactNode }) {
-  return <div className="glass" style={{ ...style, background: `rgba(255,255,255,${opacity})` }} data-a={d}>{children}</div>;
-}
-
 export function Hero() {
   return (
     <section className="hero cream" id="haut">
@@ -76,7 +72,7 @@ export function Hero() {
             <IconDisc icon={ChefHat} tone="pink" size={50} className="pic" />
             <div><p className="hc-name" style={{ fontWeight: 600, color: "rgba(24,18,41,.8)" }}>Recettes express</p><p className="hc-role">Niche · cuisine du quotidien</p></div>
           </div>
-          <div className="hc-chip"><Compass size={17} strokeWidth={2} color="#7C6FE0" /><span className="mut">Demande</span><b>en hausse</b></div>
+          <div className="hc-chip"><Compass size={17} strokeWidth={2} color="#181229" /><span className="mut">Demande</span><b>en hausse</b></div>
         </div>
         <div className="hcard" style={ab(917, 544, 284, 183)} data-a={120}>
           <div className="hc-top"><Check size={17} strokeWidth={2.4} color="#181229" style={{ margin: "2px 3px 0" }} /><span className="t14b">Prêt à vendre</span></div>
@@ -84,47 +80,25 @@ export function Hero() {
             <IconDisc icon={FileText} tone="ink" size={50} className="pic" />
             <div><p className="hc-name" style={{ fontWeight: 500, color: "#181229" }}>Le guide express</p><p className="hc-role">Ebook PDF · 28 pages</p></div>
           </div>
-          <div className="hc-chip"><Image size={17} strokeWidth={2} color="#F7655F" /><span className="mut">Avec</span><b>4 visuels et 1 vidéo</b></div>
+          <div className="hc-chip"><Image size={17} strokeWidth={2} color="#181229" /><span className="mut">Avec</span><b>4 visuels et 1 vidéo</b></div>
         </div>
-        <div className="abs" style={ab(557, 501, 40, 40)} data-a={150}><IconDisc icon={Compass} tone="lav" size={40} /></div>
-        <Glass style={ab(584, 528, 28, 28)} opacity={0.6} d={150}><Check size={12} strokeWidth={2.6} /></Glass>
-        <div className="abs" style={ab(607, 586, 50, 50)} data-a={180}><IconDisc icon={FileText} tone="ink" size={50} /></div>
-        <Glass style={ab(647, 561, 142, 55)} opacity={0.6} d={180}>
-          <Image size={13} strokeWidth={2} /><div><p className="g-b">Visuels</p><p className="g-r">4 concepts prêts</p></div>
-        </Glass>
-        <div className="abs" style={ab(567, 681, 40, 40)} data-a={210}><IconDisc icon={Image} tone="org" size={40} /></div>
-        <Glass style={ab(593, 707, 29, 29)} opacity={0.4} d={210}><Download size={13} strokeWidth={2.2} /></Glass>
-        <div className="abs" style={ab(827, 521, 40, 40)} data-a={240}><IconDisc icon={PenLine} tone="pink" size={40} /></div>
-        <Glass style={ab(853, 547, 29, 29)} opacity={0.6} d={240}><ArrowUpRight size={13} strokeWidth={2.2} /></Glass>
-        <div className="abs" style={ab(807, 641, 50, 50)} data-a={270}><IconDisc icon={Clapperboard} tone="blue" size={50} /></div>
-        <Glass style={ab(679, 666, 138, 55)} opacity={0.6} d={270}>
-          <Clapperboard size={12} strokeWidth={2} /><div><p className="g-b">Vidéo</p><p className="g-r">Format 9:16</p></div>
-        </Glass>
       </div>
 
       <div className="stage-m m-only" aria-hidden>
         <div className="abs hero-grad-m" data-a={0}><div className="hg" /></div>
-        <span className="abs hpic g-lav" style={ab(226, 411, 25, 25, { filter: "blur(8px)" })} data-a={90} />
-        <span className="abs hpic g-org" style={ab(341, 451, 25, 25, { filter: "blur(2px)" })} data-a={90} />
-        <span className="abs hpic g-pink" style={ab(46, 507, 25, 25, { filter: "blur(5px)" })} data-a={90} />
-        <span className="abs hpic g-blue" style={ab(126, 566, 25, 25, { filter: "blur(3px)" })} data-a={90} />
         <div className="hcard m" style={ab(26, 401, 221, 89)} data-a={90}>
           <div className="hc-person">
             <IconDisc icon={ChefHat} tone="pink" size={32} className="pic" />
             <div><p className="m-name">Recettes express</p><p className="m-role">Niche · cuisine du quotidien</p></div>
           </div>
-          <div className="hc-chip m"><Compass size={17} strokeWidth={2} color="#7C6FE0" /><span className="mut">Demande</span><b>en hausse</b></div>
-        </div>
-        <div className="abs" style={ab(174, 501, 35, 35)} data-a={120}><IconDisc icon={Image} tone="org" size={35} /></div>
-        <div className="glass m" style={ab(204, 516, 111, 43, { background: "rgba(255,255,255,.6)" })} data-a={120}>
-          <Image size={12} strokeWidth={2} /><div><p className="g-b">Visuels</p><p className="g-r">4 concepts prêts</p></div>
+          <div className="hc-chip m"><Compass size={17} strokeWidth={2} color="#181229" /><span className="mut">Demande</span><b>en hausse</b></div>
         </div>
         <div className="hcard m" style={ab(146, 570, 220, 89)} data-a={150}>
           <div className="hc-person">
             <IconDisc icon={FileText} tone="ink" size={32} className="pic" />
             <div><p className="m-name">Le guide express</p><p className="m-role">Ebook PDF · 28 pages</p></div>
           </div>
-          <div className="hc-chip m"><Image size={17} strokeWidth={2} color="#F7655F" /><span className="mut">Avec</span><b>4 visuels et 1 vidéo</b></div>
+          <div className="hc-chip m"><Image size={17} strokeWidth={2} color="#181229" /><span className="mut">Avec</span><b>4 visuels et 1 vidéo</b></div>
         </div>
       </div>
 
@@ -188,7 +162,6 @@ type Tab = {
   key: string;
   title: [string, string];
   icon: typeof Compass;
-  glow: string;
   bar: string;
   tag: { text: string; bg: string; color: string };
   heading: string;
@@ -203,16 +176,18 @@ function featureTabs(sw: ModuleSwitches): Tab[] {
       key: "niche",
       title: ["Trouvez", "votre niche"],
       icon: Compass,
-      glow: "#C6A8EC,#F2797A,#F7655F",
       bar: "rgb(198,168,236),rgb(247,101,95)",
-      tag: { text: sw.niches ? "Niches" : "Concurrence", bg: "rgb(253,222,220)", color: "rgb(137,33,44)" },
+      tag: { text: sw.niches && sw.competition ? "Niches et veille" : sw.niches ? "Niches" : "Veille", bg: "rgb(253,222,220)", color: "rgb(137,33,44)" },
       heading: "Partez d’un marché qui achète déjà",
       points: [
         ...(sw.niches ? [
-          "Des niches évaluées sur la demande, la concurrence et les tendances de recherche.",
+          "Des niches mesurées sur les publicités qui tournent : annonceurs actifs, publicités qui durent, nouvelles publicités et recherches.",
           "Les raisons de chaque score, pour décider en connaissance de cause.",
         ] : []),
-        ...(sw.competition ? ["Collez le lien d’une publicité concurrente : son angle, ses forces et ce qu’elle oublie."] : []),
+        ...(sw.competition ? [
+          "La veille : les publicités de produits digitaux qui tournent en ce moment, en Afrique et à l’international.",
+          "Collez le lien d’une publicité concurrente : son angle, ses forces et ce qu’elle oublie.",
+        ] : []),
       ],
       panel: <NichePanel />,
     });
@@ -222,7 +197,6 @@ function featureTabs(sw: ModuleSwitches): Tab[] {
       key: "ebook",
       title: ["Créez", "votre ebook"],
       icon: FileText,
-      glow: "#A391EC,#B7B9F2,#CFE0F8",
       bar: "#A391EC,#CFE0F8",
       tag: { text: "Ebook", bg: "rgb(221,227,250)", color: "rgb(63,58,140)" },
       heading: "Un ebook complet, prêt à vendre en PDF",
@@ -239,13 +213,12 @@ function featureTabs(sw: ModuleSwitches): Tab[] {
       key: "ads",
       title: ["Lancez", "vos pubs"],
       icon: Megaphone,
-      glow: "#FFC768,#FFA24D,#FF8A3A",
       bar: "#FFC768,#FF8A3A",
       tag: { text: "Marketing", bg: "rgb(255,230,202)", color: "rgb(114,61,15)" },
       heading: "Des pubs qui donnent envie d’acheter",
       points: [
         ...(sw.visuals ? ["Des visuels publicitaires par lots de 4, en carré ou en vertical."] : []),
-        ...(sw.videos ? ["Des vidéos en motion design ou face caméra, en HD et sans filigrane."] : []),
+        ...(sw.videos ? ["Des vidéos en motion design avec musique, en HD et sans filigrane."] : []),
         ...(sw.copy ? ["Accroches, page de vente, e-mails : vos textes en plusieurs angles."] : []),
       ],
       panel: <AdsPanel video={sw.videos} />,
@@ -317,10 +290,7 @@ export function Features({ switches }: { switches: ModuleSwitches }) {
                     onAnimationEnd={() => i === active && show((active + 1) % tabs.length)}
                   />
                 </div>
-                <div className="hiwt-icon">
-                  <div className="hiwt-glow" style={{ background: `linear-gradient(90deg,${t.glow})` }} />
-                  <div className="hiwt-art"><t.icon size={32} strokeWidth={1.7} color="#000" aria-hidden /></div>
-                </div>
+                <div className="hiwt-icon"><t.icon size={26} strokeWidth={1.7} aria-hidden /></div>
                 <p className="hiwt-title">{t.title[0]}<br /> {t.title[1]}</p>
               </button>
             ))}
@@ -354,139 +324,7 @@ export function Features({ switches }: { switches: ModuleSwitches }) {
   );
 }
 
-/* ---------------------------------------------------------------- dark: one project for everything */
-
-function Circ({ x, y, s, color, opacity, d }: { x: number; y: number; s: number; color: string; opacity: number; d?: number }) {
-  return <div className="abs circ" style={ab(x, y, s, s, { background: color, opacity })} data-a={d} />;
-}
-
-function Insight({ x, y, w, icon: Icon, tone, text }: { x: number; y: number; w: number; icon: typeof Compass; tone: string; text: string }) {
-  return (
-    <div className="insight" style={ab(x, y, w, 66)}>
-      <span className={cn("ins-ic", `g-${tone}`)}><Icon size={15} strokeWidth={2} aria-hidden /></span>
-      <p>{text}</p>
-    </div>
-  );
-}
-
-function Bubble({ x, y, children, phone }: { x: number; y: number; children: string; phone?: boolean }) {
-  return <div className={cn("wave", phone && "m")} style={ab(x, y, phone ? 16 : 32, phone ? 15 : 30)}>{children}</div>;
-}
-
-export function Workspace() {
-  return (
-    <section className="chero cream">
-      <div className="stage d-only" aria-hidden>
-        <Circ x={-250} y={210} s={400} color="rgb(181,167,85)" opacity={0.3} d={0} />
-        <Circ x={1290} y={110} s={400} color="rgb(191,217,245)" opacity={0.3} d={0} />
-        <svg className="abs fadein-slow conn-svg" style={ab(188, 213, 440, 74)} viewBox="0 0 440 74" fill="none">
-          <path d="M2 70C40 24 110 2 192 8C268 14 330 58 438 56" stroke="rgba(124,111,224,.55)" strokeWidth="1.6" />
-        </svg>
-        <svg className="abs fadein-slow conn-svg" style={ab(765, 289, 487, 131)} viewBox="0 0 487 131" fill="none">
-          <path d="M2 2C120 0 196 40 262 84C318 120 400 128 485 96" stroke="rgba(124,111,224,.55)" strokeWidth="1.6" />
-        </svg>
-        <div className="cluster" data-a={700} data-dur={1680} data-o="">
-          <Circ x={229} y={80} s={300} color="rgb(163,160,255)" opacity={0.3} />
-          <div className="abs solid" style={ab(304, 155, 150, 150)} />
-          <IconDisc icon={Compass} tone="lav" size={80} className="abs" style={ab(339, 190)} />
-          <span className="abs hpic g-kha" style={ab(249, 110, 40, 40, { filter: "blur(5px)", opacity: 0.55 })} />
-          <div className="abs dot" style={ab(489, 150, 40, 40)} />
-          <span className="abs hpic g-blue" style={ab(409, 340, 40, 40, { filter: "blur(5px)", opacity: 0.55 })} />
-          <Insight x={278} y={263} w={202} icon={Search} tone="pink" text="Une niche choisie selon la demande" />
-          <IconDisc icon={FileText} tone="ink" size={50} className="abs" style={ab(160, 260)} />
-          <Bubble x={143} y={243}>🔥</Bubble>
-        </div>
-        <div className="cluster" data-a={700} data-dur={1680} data-o="">
-          <Circ x={930} y={240} s={300} color="rgb(163,160,255)" opacity={0.3} />
-          <div className="abs solid" style={ab(1005, 315, 150, 150)} />
-          <IconDisc icon={Megaphone} tone="org" size={80} className="abs" style={ab(1040, 350)} />
-          <span className="abs hpic g-pink" style={ab(1060, 240, 40, 40, { filter: "blur(5px)", opacity: 0.55 })} />
-          <div className="abs dot" style={ab(1150, 480, 40, 40)} />
-          <span className="abs hpic g-lav" style={ab(930, 410, 40, 40, { filter: "blur(5px)", opacity: 0.55 })} />
-          <Insight x={972} y={419} w={216} icon={Image} tone="org" text="4 visuels prêts pour Facebook et TikTok" />
-          <IconDisc icon={Clapperboard} tone="blue" size={50} className="abs" style={ab(1235, 350)} />
-          <Bubble x={1268} y={330}>💰</Bubble>
-        </div>
-        <div className="wcard" data-a={60}>
-          <div className="wcard-in">
-            <div className="rring"><span className="mk-mark"><MarkGlyph size={64} /></span></div>
-            <p className="wc-t">Votre projet</p>
-            <p className="wc-s"><span className="tile"><ChefHat size={12} strokeWidth={2.2} /></span><span>Recettes express</span></p>
-          </div>
-        </div>
-      </div>
-
-      <div className="stage-m m-only" aria-hidden>
-        <div className="abs circ" style={ab(-40, 109, 150, 150, { background: "rgb(181,167,85)", opacity: 0.5 })} />
-        <div className="abs circ" style={ab(95, 49, 200, 200, { background: "rgb(163,160,255)", opacity: 0.5 })} />
-        <div className="abs circ" style={ab(280, 104, 150, 150, { background: "rgb(191,217,245)", opacity: 0.5 })} />
-        <svg className="abs fadein-slow conn-svg" style={ab(37, 144, 110, 23)} viewBox="0 0 110 23" fill="none">
-          <path d="M1 21C26 4 60 0 109 12" stroke="rgba(124,111,224,.55)" strokeWidth="1.2" />
-        </svg>
-        <svg className="abs fadein-slow conn-svg" style={ab(245, 153, 110, 20)} viewBox="0 0 110 20" fill="none">
-          <path d="M1 2C40 0 70 18 109 16" stroke="rgba(124,111,224,.55)" strokeWidth="1.2" />
-        </svg>
-        <div className="cluster" data-a={700} data-dur={1680} data-o="">
-          <div className="abs circ" style={ab(29, 88, 120, 120, { background: "rgb(163,160,255)", opacity: 0.3 })} />
-          <div className="abs solid" style={ab(59, 118, 60, 60)} />
-          <IconDisc icon={Compass} tone="lav" size={32} className="abs" style={ab(73, 132)} />
-          <div className="abs spark-m" style={ab(89, 157, 20, 20)}><Search size={12} strokeWidth={2.2} /></div>
-          <span className="abs hpic g-kha" style={ab(37, 100, 16, 16, { filter: "blur(5px)", opacity: 0.55 })} />
-          <div className="abs dot" style={ab(101, 88, 16, 16)} />
-          <span className="abs hpic g-blue" style={ab(101, 192, 16, 16, { filter: "blur(5px)", opacity: 0.55 })} />
-          <IconDisc icon={FileText} tone="ink" size={25} className="abs" style={ab(26, 151)} />
-          <Bubble x={18} y={142} phone>🔥</Bubble>
-        </div>
-        <div className="cluster" data-a={700} data-dur={1680} data-o="">
-          <div className="abs circ" style={ab(241, 105, 120, 120, { background: "rgb(163,160,255)", opacity: 0.3 })} />
-          <div className="abs solid" style={ab(271, 135, 60, 60)} />
-          <IconDisc icon={Megaphone} tone="org" size={32} className="abs" style={ab(285, 149)} />
-          <div className="abs spark-m" style={ab(307, 175, 20, 20)}><Image size={12} strokeWidth={2.2} /></div>
-          <span className="abs hpic g-pink" style={ab(293, 105, 16, 16, { filter: "blur(5px)", opacity: 0.55 })} />
-          <div className="abs dot" style={ab(341, 213, 12, 12)} />
-          <span className="abs hpic g-lav" style={ab(273, 205, 16, 16, { filter: "blur(5px)", opacity: 0.55 })} />
-          <IconDisc icon={Clapperboard} tone="blue" size={25} className="abs" style={ab(340, 144)} />
-          <Bubble x={359} y={134} phone>💰</Bubble>
-        </div>
-        <div className="wcard-m" style={ab(144, 97, 101, 112)} data-a={60}>
-          <div className="rring m" style={ab(24, 9, 54, 54)}><span className="mk-mark"><MarkGlyph size={26} /></span></div>
-          <p className="wcm-t" style={{ top: 72 }}>Votre projet</p>
-          <p className="wcm-s" style={{ top: 89 }}><span className="tile"><ChefHat size={7} strokeWidth={2.4} /></span><span>Recettes express</span></p>
-        </div>
-      </div>
-
-      <div className="chero-copy">
-        <h2 className="d-only"><Letters lines={["Lancez sans vous éparpiller"]} className="disp64" delays={[150]} /></h2>
-        <h2 className="m-only"><Letters lines={["Lancez sans vous", "éparpiller"]} className="disp64" delays={[150, 200]} /></h2>
-        <p className="lead" data-a={30}>
-          Niche, ebook, visuels, vidéos et textes vivent dans un seul projet. Chaque création repart de ce que vous
-          avez déjà validé.
-        </p>
-        <div data-a={60}><Link className="btn btn-lg btn-black chero-btn" to="/inscription">Démarrer mon projet</Link></div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------- deliverables and example hooks */
-
-function deliverableRows(sw: ModuleSwitches): Word[][] {
-  const a: Word[] = [];
-  const b: Word[] = [];
-  if (sw.ebook) a.push({ icon: FileText, label: "Ebook PDF" }, { label: "Couverture", look: "serif" });
-  if (sw.visuals) a.push({ icon: Image, label: "Visuels carrés" }, { label: "Visuels verticaux", look: "light" });
-  if (sw.copy) a.push({ label: "Accroches", look: "caps" }, { icon: PenLine, label: "Page de vente", look: "serif" });
-  if (sw.videos) b.push({ icon: Clapperboard, label: "Motion design" }, { label: "Face caméra", look: "serif" }, { icon: Mic, label: "Voix off", look: "light" });
-  if (sw.copy) b.push({ icon: Mail, label: "E-mails de lancement" }, { label: "Légendes", look: "caps" }, { icon: Type, label: "Description produit", look: "serif" });
-  if (sw.competition) b.push({ icon: Search, label: "Analyse de pub", look: "light" });
-  if (sw.niches) a.push({ icon: Compass, label: "Niches évaluées" });
-  return [a, b].filter((row) => row.length > 0);
-}
-
-const CHANNELS: Word[] = [
-  { label: "Facebook" }, { label: "Instagram" }, { label: "TikTok" }, { label: "Statuts WhatsApp" },
-  { label: "Carré 1:1", look: "caps" }, { label: "Vertical 9:16", look: "caps" }, { label: "Paysage 16:9", look: "caps" }, { label: "PDF", look: "caps" },
-];
+/* ---------------------------------------------------------------- example hooks */
 
 /** Examples of hooks Monibook writes: presented as examples, never as customer quotes. */
 const HOOKS: [string, string, string][] = [
@@ -551,33 +389,13 @@ function HookCarousel() {
   );
 }
 
-export function Deliverables({ switches }: { switches: ModuleSwitches }) {
-  const rows = deliverableRows(switches);
-  const speeds = [65, 35];
-  const ads = switches.visuals || switches.videos;
+export function Hooks({ switches }: { switches: ModuleSwitches }) {
+  if (!switches.copy) return null;
   return (
     <section className="companies cream">
-      <h2 className="h48 w650" data-a={0}>Tout ce que vous créez, prêt à publier</h2>
-      <div className="mq-rows comp-rows" data-a={30}>
-        {rows.map((row, i) => (
-          <Marquee key={i} speed={speeds[i]} className="mq-comp">
-            {row.map((w) => <Wordmark key={w.label} {...w} color="#181229" />)}
-          </Marquee>
-        ))}
-      </div>
-      {ads && (
-        <>
-          <p className="small backed" data-a={60}>Pensé pour vos canaux de vente</p>
-          <Marquee speed={50} className="mq-inv d-only" data-a={60}>
-            {CHANNELS.map((w) => <Wordmark key={w.label} {...w} color="rgba(37,23,42,.5)" />)}
-          </Marquee>
-          <div className="inv-m m-only" data-a={60}>
-            {CHANNELS.slice(0, 3).map((w) => <Wordmark key={w.label} {...w} color="rgba(37,23,42,.5)" />)}
-            <Wordmark label="WhatsApp" color="rgba(37,23,42,.5)" />
-          </div>
-        </>
-      )}
-      {switches.copy && <HookCarousel />}
+      <h2 className="h48 w650" data-a={0}>Des accroches qui donnent envie d’acheter</h2>
+      <p className="lead w620 hooks-p" data-a={30}>Quelques exemples, avec un angle différent pour chaque niche.</p>
+      <HookCarousel />
     </section>
   );
 }
@@ -585,9 +403,9 @@ export function Deliverables({ switches }: { switches: ModuleSwitches }) {
 /* ---------------------------------------------------------------- promises */
 
 const PROMISES = [
-  { icon: ShieldCheck, blob: "qb1", title: "Payez ce qui réussit", text: "Si une génération échoue, vos crédits vous sont rendus.", w: 250 },
-  { icon: Tag, blob: "qb2", title: "Le prix avant chaque action", text: "Le coût en crédits s’affiche avant chaque lancement.", w: 250 },
-  { icon: Save, blob: "qb3", title: "Rien ne se perd", text: "Vos créations sont enregistrées, même si vous fermez la page.", w: 270 },
+  { icon: ShieldCheck, title: "Payez ce qui réussit", text: "Si une génération échoue, vos crédits vous sont rendus.", w: 250 },
+  { icon: Tag, title: "Le prix avant chaque action", text: "Le coût en crédits s’affiche avant chaque lancement.", w: 250 },
+  { icon: Save, title: "Rien ne se perd", text: "Vos créations sont enregistrées, même si vous fermez la page.", w: 270 },
 ];
 
 export function Promises() {
@@ -595,9 +413,9 @@ export function Promises() {
     <section className="quality cream">
       <h2 className="h48 q-h" data-a={0}>Sans abonnement, sans mauvaise surprise</h2>
       <div className="q-grid w1200" data-a={30}>
-        {PROMISES.map(({ icon: Icon, blob, title, text, w }) => (
+        {PROMISES.map(({ icon: Icon, title, text, w }) => (
           <div key={title} className="q-col">
-            <div className="q-img"><span className={cn("q-blob", blob)} /><Icon className="q-ic" strokeWidth={1.3} aria-hidden /></div>
+            <div className="q-img"><Icon className="q-ic" strokeWidth={1.5} aria-hidden /></div>
             <div className="q-txt"><p className="q-t">{title}</p><p className="q-d" style={{ "--w": `${w}px` } as CSSProperties}>{text}</p></div>
           </div>
         ))}

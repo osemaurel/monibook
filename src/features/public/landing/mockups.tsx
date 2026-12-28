@@ -63,17 +63,18 @@ export function NichePanel() {
             <p className="mk-mut" style={{ fontSize: em(13) }}>Niche · cuisine du quotidien</p>
           </div>
           <div style={{ textAlign: "right" }}>
-            <p className="niche-score"><span className="mk-grad" style={{ fontSize: em(34), lineHeight: 1 }}>62</span><span className="mk-mut" style={{ fontSize: em(13) }}>/100</span></p>
-            <p className="mk-mut" style={{ fontSize: em(11) }}>Score de la niche</p>
+            <p className="niche-score"><span style={{ fontSize: em(34), lineHeight: 1 }}>78</span><span className="mk-mut" style={{ fontSize: em(13) }}>/100</span></p>
+            <p className="mk-ok" style={{ fontSize: em(12) }}>Fort potentiel</p>
           </div>
         </div>
-        <div style={{ height: 1, background: "rgba(37,23,42,.08)", margin: `${em(16)} 0 ${em(14)}` }} />
-        <div style={{ display: "flex", flexDirection: "column", gap: em(9), fontSize: em(14) }}>
-          <p className="reason"><i style={{ background: "#7C6FE0" }} />Une demande régulière toute l’année</p>
-          <p className="reason"><i style={{ background: "#F7655F" }} />Une concurrence encore abordable</p>
-          <p className="reason"><i style={{ background: "#FF8A3A" }} />Des recherches en hausse</p>
+        <div style={{ height: 1, background: "rgba(37,23,42,.08)", margin: `${em(14)} 0 ${em(12)}` }} />
+        <div className="facts" style={{ fontSize: em(13) }}>
+          <p><b style={{ fontSize: em(20) }}>24</b><span>annonceurs actifs</span></p>
+          <p><b style={{ fontSize: em(20) }}>19</b><span>publicités qui durent</span></p>
+          <p><b style={{ fontSize: em(20) }}>14</b><span>nouvelles publicités</span></p>
+          <p><b style={{ fontSize: em(20) }}>+18 %</b><span>de recherches</span></p>
         </div>
-        <div className="mk-pill" style={{ marginTop: em(18), height: em(38), fontSize: em(13) }}>
+        <div className="mk-pill" style={{ marginTop: em(14), height: em(38), fontSize: em(13) }}>
           Créer un projet dans cette niche <ArrowRight />
         </div>
       </div>
@@ -221,7 +222,7 @@ export function LaunchKitCard({ words }: { words: string[] }) {
     [175, 54, "serif"], [318, 58], [30, 162], [395, 160, "serif"], [225, 390, "serif"], [375, 392], [30, 392], [430, 52],
   ];
   return (
-    <Frame width={550} className="st-img">
+    <Frame width={550} className="st-img kit">
       <div className="sc sc3" />
       <Orb icon={Image} tone="org" x={52} y={40} size={50} />
       <Orb icon={Megaphone} tone="ink" x={250} y={142} size={48} />

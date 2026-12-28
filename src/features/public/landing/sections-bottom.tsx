@@ -1,4 +1,4 @@
-import { ArrowUpRight, Clapperboard, Compass, FileText, Image, PenLine, Search, X } from "lucide-react";
+import { Clapperboard, Compass, FileText, Image, PenLine, Tag, X } from "lucide-react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { Legal, ModuleSwitches, Offers } from "@/features/settings/public-settings";
@@ -76,7 +76,7 @@ export function Steps({ switches: sw }: { switches: ModuleSwitches }) {
   ];
   const words = [
     ...(sw.visuals ? ["Visuels", "Carré 1:1"] : []),
-    ...(sw.videos ? ["Vidéo", "Voix off"] : []),
+    ...(sw.videos ? ["Vidéo", "Musique"] : []),
     ...(sw.copy ? ["Accroches", "Page de vente", "E-mails", "Légendes"] : []),
   ];
   return (
@@ -152,7 +152,6 @@ function ReadyCard() {
           <p className="nh-t">Prêt à vendre !</p>
           <p className="nh-d">Votre ebook, vos visuels<br />et votre vidéo vous attendent.</p>
         </div>
-        <div className="bubble b1">🥳</div><div className="bubble b2">🎉</div><div className="bubble b3">👏</div>
       </div>
     </div>
   );
@@ -161,7 +160,7 @@ function ReadyCard() {
 /* ---------------------------------------------------------------- comparison */
 
 const ROWS: { label: string; alone: string | null; agencies: string | null; ours: string }[] = [
-  { label: "Coût", alone: "Des heures de votre temps", agencies: "Un devis par livrable", ours: "Crédits, sans abonnement" },
+  { label: "Coût", alone: "Des heures de votre temps", agencies: "Un devis par livrable", ours: "Des crédits, rendus si ça échoue" },
   { label: "Ce qu’il faut savoir faire", alone: "Rédaction, design, vidéo…", agencies: "Briefer chaque prestataire", ours: "Vos idées et vos choix" },
   { label: "Cohérence", alone: "À vérifier vous-même", agencies: "Variable selon chacun", ours: "Tout part du même projet" },
   { label: "Tout au même endroit", alone: null, agencies: null, ours: "Un projet, tous vos fichiers" },
@@ -176,7 +175,6 @@ function OursHead() {
 }
 
 export function Compare() {
-  const [dot, setDot] = useState(0);
   return (
     <section className="ctable cream">
       <h2 className="h48 t-h" data-a={0}>Bien plus simple que de tout faire seul</h2>
@@ -192,23 +190,14 @@ export function Compare() {
           </div>
         ))}
       </div>
-      <div className="mtbl m-only" data-a={30}>
-        <div className="mtb-labels">{ROWS.map((r) => <div key={r.label} className="mtb-row"><p>{r.label}</p></div>)}</div>
-        <div className="mtb-scroll" onScroll={(e) => setDot(Math.round(e.currentTarget.scrollLeft / 215))}>
-          <div className="mtb-col ours">
-            <div className="mtb-head"><OursHead /></div>
-            {ROWS.map((r) => <div key={r.label} className="mtb-cell"><CheckBadge /><p>{r.ours}</p></div>)}
+      <div className="mlist m-only" data-a={30}>
+        {ROWS.map((r) => (
+          <div key={r.label} className="ml-row">
+            <p className="ml-lab">{r.label}</p>
+            <p className="ml-ours"><CheckBadge /><span>{r.ours}</span></p>
+            <p className="ml-oth">Seul : {r.alone ?? "non"} · Prestataires : {r.agencies ?? "non"}</p>
           </div>
-          <div className="mtb-col">
-            <div className="mtb-head"><p>Tout faire seul</p></div>
-            {ROWS.map((r) => <div key={r.label} className="mtb-cell">{r.alone ? <p>{r.alone}</p> : <Cross />}</div>)}
-          </div>
-          <div className="mtb-col">
-            <div className="mtb-head"><p>Passer par des prestataires</p></div>
-            {ROWS.map((r) => <div key={r.label} className="mtb-cell">{r.agencies ? <p>{r.agencies}</p> : <Cross />}</div>)}
-          </div>
-        </div>
-        <div className="mtb-dots" aria-hidden>{[0, 1, 2].map((i) => <i key={i} className={cn(i === dot && "on")} />)}</div>
+        ))}
       </div>
     </section>
   );
@@ -232,8 +221,8 @@ export function Mission() {
           écrit, met en page, illustre et prépare votre lancement.
         </p>
         <p className="about-p p2" data-a={60}>
-          Notre objectif : que chaque créateur puisse lancer un produit professionnel depuis son téléphone, sans
-          abonnement, en ne payant que ce qui réussit.
+          Notre objectif : que chaque créateur puisse lancer un produit professionnel depuis son téléphone, en ne
+          payant que ce qui réussit.
         </p>
       </div>
     </section>
@@ -250,72 +239,15 @@ export function EbookShowcase() {
   );
 }
 
-/* ---------------------------------------------------------------- tools */
-
-type Tool = {
-  module: keyof ModuleSwitches;
-  title: string;
-  prep: string;
-  icon: typeof Compass;
-  where: string;
-  lead: string;
-  pair: string[];
-  tones: ("ink" | "lav" | "org" | "pink" | "blue" | "kha")[];
-  detail: string;
-  last: [string, string];
-};
-
-const TOOLS: Tool[] = [
-  { module: "niches", title: "Trouver votre niche", prep: "dans", icon: Compass, where: "le catalogue des niches", lead: "évaluées sur", pair: ["la demande", "la concurrence"], tones: ["lav", "pink"], detail: "Tendances de recherche", last: ["Raisons", "du score"] },
-  { module: "ebook", title: "Écrire votre ebook", prep: "en", icon: FileText, where: "PDF prêt à vendre", lead: "avec", pair: ["couverture", "mise en page"], tones: ["ink", "lav"], detail: "De 20 à plus de 100 pages", last: ["Chaque étape", "modifiable"] },
-  { module: "visuals", title: "Créer vos visuels publicitaires", prep: "pour", icon: Image, where: "Facebook, Instagram, TikTok et WhatsApp", lead: "en", pair: ["carré", "vertical"], tones: ["org", "pink"], detail: "4 concepts par lot", last: ["Prêts", "à publier"] },
-  { module: "videos", title: "Produire vos vidéos", prep: "en", icon: Clapperboard, where: "HD, sans filigrane", lead: "avec", pair: ["musique", "voix off"], tones: ["blue", "lav"], detail: "Motion design ou face caméra", last: ["9:16", "ou 16:9"] },
-  { module: "copy", title: "Rédiger vos textes de vente", prep: "pour", icon: PenLine, where: "vos pubs, votre page de vente et vos e-mails", lead: "en", pair: ["plusieurs angles"], tones: ["pink"], detail: "Accroches et légendes", last: ["Description", "produit"] },
-  { module: "competition", title: "Analyser une pub concurrente", prep: "depuis", icon: Search, where: "un lien ou une capture d’écran", lead: "révèle", pair: ["l’angle", "la promesse"], tones: ["kha", "org"], detail: "Forces et faiblesses", last: ["Angles", "inexploités"] },
-];
-
-export function Tools({ switches }: { switches: ModuleSwitches }) {
-  const tools = TOOLS.filter((t) => switches[t.module]);
-  if (tools.length === 0) return null;
-  return (
-    <section className="jobs cream">
-      <h2 className="h48 w700" data-a={0}>Choisissez par où commencer</h2>
-      <p className="jobs-p" data-a={30}>
-        Chaque outil s’utilise seul ou à la suite des autres, avec son coût affiché avant de lancer.
-      </p>
-      <div className="job-list">
-        {tools.map((t) => (
-          <div key={t.module} className={cn("job", t.pair.length === 1 && "one")} data-a={0}>
-            <div className="job-top">
-              <h3 className="job-t">{t.title}</h3>
-              <Link className="view" to="/inscription"><ArrowUpRight size={11} strokeWidth={2.4} aria-hidden /><span>Essayer</span></Link>
-            </div>
-            <p className="job-at"><span>{t.prep}</span><span className="jlogo"><t.icon size={12} strokeWidth={2.2} aria-hidden /></span><b>{t.where}</b></p>
-            <p className="job-meta">
-              <span className="d-only-i">{t.lead}</span>
-              <span className="javs d-only-i" aria-hidden>{t.tones.map((tone) => <span key={tone} className={cn("jav", `g-${tone}`)} />)}</span>
-              <span className="d-only-i jn">
-                {t.pair.map((p, i) => <span key={p} style={{ display: "contents" }}>{i > 0 && <span>&amp;</span>}<span>{p}</span></span>)}
-              </span>
-              <i className="d-only-i" />
-              <span>{t.detail}</span><i /><span>{t.last[0]}</span><span>{t.last[1]}</span>
-            </p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 /* ---------------------------------------------------------------- final call */
 
 export function FinalCta({ offers, switches }: { offers: Offers | null; switches: ModuleSwitches }) {
   const access = offers?.access;
   const text = access
-    ? `Accès à ${formatFcfa(access.price_fcfa)}, payé une seule fois${access.credits > 0 ? `, avec ${formatCredits(access.credits)} inclus` : ""}. Sans abonnement.`
-    : "Sans abonnement. Vos crédits sont rendus si une génération échoue.";
+    ? `Accès à ${formatFcfa(access.price_fcfa)}, payé une seule fois${access.credits > 0 ? `, avec ${formatCredits(access.credits)} inclus` : ""}.`
+    : "Vos crédits sont rendus si une génération échoue.";
   const minis = [
-    { on: switches.ebook, icon: FileText, bg: "rgb(228,242,32)" },
+    { on: switches.ebook, icon: FileText },
     { on: switches.visuals, icon: Image },
     { on: switches.videos, icon: Clapperboard },
     { on: switches.copy, icon: PenLine },
@@ -329,7 +261,7 @@ export function FinalCta({ offers, switches }: { offers: Offers | null; switches
           <h2 className="disp48">Votre prochain produit commence aujourd’hui.</h2>
           <div className="cta-row">
             <span className="minis" aria-hidden>
-              {minis.map(({ icon: Icon, bg }, i) => <span key={i} className="mini" style={bg ? { background: bg } : undefined}><Icon size={14} strokeWidth={2.2} /></span>)}
+              {minis.map(({ icon: Icon }, i) => <span key={i} className="mini"><Icon size={14} strokeWidth={2} /></span>)}
             </span>
             <span className="cta-tx">{text}</span>
           </div>
@@ -434,12 +366,6 @@ export function Faq({ switches: sw, offers }: { switches: ModuleSwitches; offers
 export function Footer({ legal, offers }: { legal: Legal; offers: Offers | null }) {
   return (
     <footer className="foot cream">
-      <div className="foot-grad" aria-hidden><div /></div>
-      <div className="foot-cta">
-        <h2 className="d-only"><Letters lines={["Votre idée mérite", "d’être vendue."]} className="disp80" delays={[0, 60]} /></h2>
-        <h2 className="disp32 m-only" data-a={0}>Votre idée mérite d’être vendue.</h2>
-        <div data-a={60}><Link className="btn btn-lg btn-black foot-btn" to="/inscription">Créer mon compte</Link></div>
-      </div>
       <div className="foot-main w1100">
         <div className="foot-l">
           <div className="foot-logo"><MarkTile size={29} />Monibook</div>
@@ -452,13 +378,8 @@ export function Footer({ legal, offers }: { legal: Legal; offers: Offers | null 
         </div>
         <div className="foot-r">
           <Link className="sub" to="/tarifs">
-            <span className="sub-ic" aria-hidden>
-              <i style={{ left: 4, top: 22, width: 46, height: 12, background: "linear-gradient(90deg,#D8CB86,#9F9658)" }} />
-              <i style={{ left: 14, top: 36, width: 46, height: 12, background: "linear-gradient(90deg,#C9C6FF,#8E88F0)" }} />
-              <i style={{ left: 8, top: 50, width: 46, height: 12, background: "linear-gradient(90deg,#FFC768,#FF8A3A)" }} />
-              <i style={{ left: 68, top: 12, width: 10, height: 10, background: "#FF6A2B" }} />
-            </span>
-            <span className="sub-t"><span>Voir les tarifs : un accès, sans abonnement</span><span className="d-only-i" aria-hidden>→</span></span>
+            <span className="sub-ic" aria-hidden><Tag size={18} strokeWidth={1.8} /></span>
+            <span className="sub-t"><span>Voir les tarifs</span><span className="d-only-i" aria-hidden>→</span></span>
             <span className="sub-d d-only">
               {offers
                 ? "Le prix de l’accès, les packs de crédits et le coût de chaque création, affichés clairement avant tout paiement."

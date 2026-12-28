@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useLegal, useModuleSwitches, useOffers } from "@/features/settings/public-settings";
 import { useEntranceAnimations } from "./landing/motion";
-import { Compare, EbookShowcase, Faq, FinalCta, Footer, Mission, Steps, Tools } from "./landing/sections-bottom";
-import { Deliverables, Features, Hero, Nav, Promises, Topics, Workspace } from "./landing/sections-top";
+import { Compare, EbookShowcase, Faq, FinalCta, Footer, Mission, Steps } from "./landing/sections-bottom";
+import { Features, Hero, Hooks, Nav, Promises, Topics } from "./landing/sections-top";
 import { usePageMeta } from "./public-layout";
 import "./landing/landing.css";
 
@@ -42,16 +42,14 @@ export function LandingPage() {
         <Hero />
         <Topics />
         <Features switches={switches} />
-        <Workspace />
-        <Deliverables switches={switches} />
+        <Hooks switches={switches} />
         <Promises />
         <Steps switches={switches} />
         <Compare />
         <Mission />
         {switches.ebook && <EbookShowcase />}
-        <Tools switches={switches} />
-        <FinalCta offers={offers} switches={switches} />
         <Faq switches={switches} offers={offers} />
+        <FinalCta offers={offers} switches={switches} />
       </main>
       <Footer legal={legal} offers={offers} />
     </div>

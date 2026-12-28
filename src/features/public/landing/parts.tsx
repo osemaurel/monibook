@@ -107,10 +107,10 @@ export function MarkTile({ size }: { size: number }) {
   );
 }
 
-/** Round gradient check used in the comparison table. */
+/** Round black check used in the comparison table. */
 export function CheckBadge() {
   return (
-    <span className="ic" style={{ width: 20, height: 20, borderRadius: 50, background: "linear-gradient(135deg,#A391EC,#6C5FD8)", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
+    <span className="ic" style={{ width: 20, height: 20, borderRadius: 50, background: "#181229", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
       <Check size={12} strokeWidth={3} aria-hidden />
     </span>
   );
