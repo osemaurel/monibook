@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ImagePlus, Pencil, X } from "lucide-react";
-import { type ChangeEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ChangeEvent, type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -275,7 +275,7 @@ function VisualsForm({ project, ebookTitle, onLaunched }: {
             <FieldGroup className="gap-4">
               <Field data-invalid={!!errors.price}>
                 <FieldLabel htmlFor="price">Prix (FCFA)</FieldLabel>
-                <Input id="price" inputMode="numeric" placeholder="Ex. : 5000" className="md:w-40" {...form.register("price")} />
+                <Input id="price" inputMode="numeric" placeholder="Ex. : 5000" className="md:w-64" {...form.register("price")} />
                 {!errors.price && /^\d+$/.test(price) && <FieldDescription>Affiché : {formatFcfa(Number(price))}</FieldDescription>}
                 <FieldError errors={[errors.price]} />
               </Field>
@@ -284,7 +284,7 @@ function VisualsForm({ project, ebookTitle, onLaunched }: {
                 <Input
                   id="call_to_action"
                   placeholder="Ex. : Je commande"
-                  className="md:max-w-64"
+                  className="md:w-64"
                   aria-invalid={!!errors.call_to_action}
                   {...form.register("call_to_action")}
                 />
@@ -292,7 +292,12 @@ function VisualsForm({ project, ebookTitle, onLaunched }: {
               </Field>
               <Field data-invalid={!!errors.guarantee}>
                 <FieldLabel htmlFor="guarantee">Garantie</FieldLabel>
-                <Input id="guarantee" placeholder="Ex. : Satisfait ou remboursé pendant 7 jours" {...form.register("guarantee")} />
+                <GrowingInput
+                  id="guarantee"
+                  value={values.guarantee ?? ""}
+                  placeholder="Ex. : Remboursé sous 7 jours"
+                  {...form.register("guarantee")}
+                />
                 <FieldError errors={[errors.guarantee]} />
               </Field>
             </FieldGroup>
@@ -368,6 +373,24 @@ function ChoicePill({ name, value, checked, onChange, children }: {
       <input type="radio" name={name} value={value} checked={checked} onChange={onChange} className="sr-only" />
       {children}
     </label>
+  );
+}
+
+/**
+ * A field as wide as what it holds: on a computer it starts at the width of the fields above it and
+ * widens while one types, up to the column. On a phone it takes the whole line, like the others.
+ */
+function GrowingInput({ value, ...props }: ComponentProps<typeof Input> & { value: string }) {
+  return (
+    <div className="grid w-full md:inline-grid md:w-auto md:max-w-full md:min-w-64 md:self-start">
+      <span
+        aria-hidden
+        className="invisible col-start-1 row-start-1 h-0 min-w-0 overflow-hidden border px-3 pr-5 text-base whitespace-pre md:text-body"
+      >
+        {value}
+      </span>
+      <Input className="col-start-1 row-start-1" {...props} />
+    </div>
   );
 }
 
