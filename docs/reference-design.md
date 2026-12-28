@@ -42,10 +42,14 @@ illustrations restent les nôtres.
   sur fond crème ; l'accueil reste sur le fond crème (`canvas`).
 - Création d'un projet (`/projets/nouveau`) : plein écran hors du cadre, au style de la page publique
   (`src/components/home-look.ts`, thème clair imposé), une question par écran façon formulaire
-  conversationnel : barre de progression, « Question n sur 11 », Entrée pour avancer, « Passer » sur
-  les questions facultatives (seul le nom est obligatoire), niches du catalogue qui pré-remplissent les
-  réponses vides, récapitulatif modifiable, brouillon gardé dans le navigateur, projet créé à la fin.
-  La modification d'un projet garde le formulaire complet.
+  conversationnel : barre de progression, « Question n sur 7 » (niche, nom, public, promesse,
+  bénéfices, prix, langue), Entrée pour avancer, « Passer » sur les questions facultatives (seul le
+  nom est obligatoire). On répond surtout en touchant : niches au choix (plus « Autre » pour l'écrire,
+  et les niches du catalogue qui pré-remplissent les réponses vides), propositions propres à la niche
+  pour le public, la promesse et les bénéfices (`new-project/niche-choices.ts`), prix en un geste. Micro
+  sur chaque champ de texte (dictée, voir `CLAUDE.md`). Récapitulatif modifiable, brouillon gardé dans
+  le navigateur, projet créé à la fin. Angle, appel à l'action, garantie et couverture se complètent
+  depuis le projet ; la modification d'un projet garde le formulaire complet.
 
 ## Correspondances
 

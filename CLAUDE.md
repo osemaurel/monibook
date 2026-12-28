@@ -192,6 +192,15 @@ Ces règles ne se négocient pas. Un code qui en viole une est un bug.
   `OPENAI_TEXT_EFFORT`, `OPENAI_IMAGE_MODEL`, `OPENAI_IMAGE_QUALITY`).
   `generateJson` rappelle les limites du schéma et fait un tour de
   correction avant d'échouer ; une ligne `usage` par appel dans les logs.
+- Dictée : le créateur parle au lieu d'écrire (`src/features/dictation/`).
+  Le navigateur enregistre 2 min au plus, l'Edge Function `dictation`
+  transcrit par le service `text` (`transcribe`, modèle
+  `OPENAI_TRANSCRIBE_MODEL`, repli `whisper-1`) et rend le texte, qui
+  reste modifiable. Exception assumée à « jamais de génération dans la
+  requête » : ce sont les mots du créateur, présent, rien n'est généré ni
+  stocké, donc ni job ni crédit ; `claim_dictation` vérifie l'accès et
+  borne à 30 dictées par heure et 150 par jour. Le micro n'apparaît que
+  si le navigateur enregistre et que le service sait transcrire.
 - Paiement : service `payment` (adaptateur SasPay). L'Edge Function
   `payments` donne la disponibilité et ouvre un paiement avec une
   `idempotency_key` ; `start_payment` relit le prix dans `settings.offers`.

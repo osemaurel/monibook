@@ -15,6 +15,10 @@ accroches (4 angles), lot de 4 visuels 9:16, réécriture d'un chapitre et 3 pro
 ont abouti du premier coup, sans badge « Démonstration ».
 
 - [ ] 🟠 Fixer un plafond de dépenses mensuel sur la clé OpenAI et suivre la consommation chaque semaine.
+- [ ] 🟢 Dictée (micro des formulaires) : gratuite pour le créateur, de l'ordre de 0,003 $ la minute
+      chez OpenAI (à recouper avec leur page de tarifs) ; bornée à 30 dictées par heure et 150 par jour
+      et par compte. Modèle réglable par `OPENAI_TRANSCRIBE_MODEL` (`gpt-4o-mini-transcribe`). Tester
+      une dictée sur un vrai téléphone.
 - [ ] 🟢 Modèles réglables sans redéploiement, par secrets d'Edge Function (valeurs par défaut entre
       parenthèses) : `OPENAI_TEXT_MODEL` (`gpt-6.2-sol`), `OPENAI_TEXT_EFFORT` (`low`),
       `OPENAI_IMAGE_MODEL` (`gpt-image-2.6-sunburst`), `OPENAI_IMAGE_QUALITY` (`medium`).

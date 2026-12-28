@@ -1,22 +1,26 @@
-import { ArrowLeft, ArrowRight, Compass, CornerDownLeft, ImageIcon, Pencil, Plus, X } from "lucide-react";
-import { type ChangeEvent, type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Compass, CornerDownLeft, LoaderCircle, Mic, Pencil, Plus, Square, X } from "lucide-react";
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { BrandLogo } from "@/components/brand-mark";
 import { HOME_PALETTE } from "@/components/home-look";
 import { useUserId } from "@/features/auth/auth-provider";
+import { type DictationState, useDictation, useDictationAvailable } from "@/features/dictation/use-dictation";
 import { usePublishedNiches } from "@/features/niches/api";
 import { useModuleSwitches } from "@/features/settings/public-settings";
 import { useImposeTheme } from "@/lib/forced-theme";
 import { formatFcfa } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { ACCEPTED_COVER_TYPES, MAX_COVER_INPUT_BYTES } from "../cover";
 import { MAX_BENEFITS } from "../offer";
 import { LANGUAGE_LABELS, type ProjectLanguage } from "../project";
-import { ProjectCover } from "../project-cover";
 import { useSaveProject } from "../use-projects";
+import { NICHE_CHOICES, nicheChoiceOf, PRICE_CHOICES } from "./niche-choices";
 import {
+  addBenefits,
   type Answers,
+  appendDictation,
   applyNiche,
+  chooseNiche,
+  containsSuggestion,
   draftKey,
   EMPTY_ANSWERS,
   firstInvalidStep,
@@ -27,12 +31,13 @@ import {
   parsePrice,
   QUESTION_COUNT,
   REQUIRED_STEPS,
+  splitSentences,
   STEP_IDS,
   type StepId,
   stepError,
   textLimit,
+  toggleSuggestion,
   toProjectFields,
-  typeNiche,
 } from "./steps";
 
 /** The glow of the home page hero, rising from the bottom of the screen. */
@@ -51,28 +56,23 @@ const INK = "bg-[#181229] text-white hover:bg-[#2E2650]";
 const PLAIN = "bg-white text-[#181229] shadow-[inset_0_0_0_1px_rgba(37,23,42,0.15)] hover:bg-[#F7F1F0]";
 const LINK =
   "inline-flex items-center gap-1.5 rounded-lg text-[15px] text-[#6E6573] transition-colors outline-none hover:text-[#181229] focus-visible:ring-2 focus-visible:ring-[#8E88F0]";
+const CHIP =
+  "inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-left text-[15px] leading-[1.3] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#8E88F0] disabled:pointer-events-none disabled:opacity-40";
+const CHIP_OFF = "bg-white text-[#181229] shadow-[0_0_0_1px_rgba(37,23,42,0.1)] hover:bg-[#F7F1F0]";
+const CHIP_ON = "bg-[#181229] text-white";
 
 const STEP_LABELS: Record<Exclude<StepId, "recap">, string> = {
-  name: "Nom",
   niche: "Niche",
+  name: "Nom",
   audience: "Public visé",
   promise: "Promesse",
-  angle: "Angle",
   benefits: "Bénéfices",
   price: "Prix envisagé",
   language: "Langue",
-  callToAction: "Appel à l'action",
-  guarantee: "Garantie",
-  cover: "Couverture",
 };
 
-/** How the niche notice names what a catalogue niche filled in. */
-const FILLED_LABELS: Partial<Record<StepId, string>> = {
-  audience: "le public visé",
-  promise: "la promesse",
-  angle: "l'angle",
-  price: "le prix envisagé",
-};
+/** A short pause so the choice is seen before moving on. */
+const ADVANCE_DELAY_MS = 320;
 
 function readDraft(key: string): string | null {
   try {
@@ -91,13 +91,10 @@ function writeDraft(key: string, value: string | null) {
   }
 }
 
-function listOf(words: string[]): string {
-  return words.length <= 1 ? words.join("") : `${words.slice(0, -1).join(", ")} et ${words[words.length - 1]}`;
-}
-
 /**
- * Creating a project, one question per screen in the look of the home page. Only the name is required;
- * the answers are kept as a draft in this browser and the project is created on the server at the end.
+ * Creating a project, one question per screen in the look of the home page. Most questions are answered
+ * with a tap, the others by typing or by voice. Only the name is required; the answers are kept as a
+ * draft in this browser and the project is created on the server at the end.
  */
 export function NewProjectFlow() {
   useImposeTheme("light");
@@ -107,21 +104,18 @@ export function NewProjectFlow() {
 
   const [initial] = useState(() => parseDraft(readDraft(storageKey)));
   const [answers, setAnswers] = useState<Answers>(initial?.answers ?? EMPTY_ANSWERS);
-  const [step, setStep] = useState<StepId>(initial?.step ?? "name");
+  const [step, setStep] = useState<StepId>(initial?.step ?? STEP_IDS[0]);
   const [resumed, setResumed] = useState(initial !== null);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [fromRecap, setFromRecap] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [cover, setCover] = useState<File | null>(null);
-  const [coverFailedFor, setCoverFailedFor] = useState<string | null>(null);
   const stage = useRef<HTMLDivElement>(null);
 
   const index = STEP_IDS.indexOf(step);
 
   useEffect(() => {
-    if (coverFailedFor) return;
     writeDraft(storageKey, hasContent(answers) ? JSON.stringify({ answers, step }) : null);
-  }, [answers, step, storageKey, coverFailedFor]);
+  }, [answers, step, storageKey]);
 
   // Entrée moves on from anywhere on a question, not only from its field (the recap waits for its button).
   useEffect(() => {
@@ -183,10 +177,9 @@ export function NewProjectFlow() {
 
   function restart() {
     setAnswers(EMPTY_ANSWERS);
-    setCover(null);
     setFromRecap(false);
     writeDraft(storageKey, null);
-    go("name", -1);
+    go(STEP_IDS[0], -1);
   }
 
   function create() {
@@ -196,12 +189,11 @@ export function NewProjectFlow() {
       return setError(stepError(invalid, answers));
     }
     save.mutate(
-      { fields: toProjectFields(answers), cover: cover ? { type: "replace", file: cover } : { type: "keep" } },
+      { fields: toProjectFields(answers), cover: { type: "keep" } },
       {
-        onSuccess: ({ projectId, coverFailed }) => {
+        onSuccess: ({ projectId }) => {
           writeDraft(storageKey, null);
-          if (coverFailed) setCoverFailedFor(projectId);
-          else navigate(`/projets/${projectId}`, { replace: true });
+          navigate(`/projets/${projectId}`, { replace: true });
         },
       },
     );
@@ -209,6 +201,7 @@ export function NewProjectFlow() {
 
   const question = step === "recap" ? null : index + 1;
   const props = { answers, update, error, next, optional: !REQUIRED_STEPS.has(step), number: question ?? QUESTION_COUNT };
+  const choice = nicheChoiceOf(answers.niche);
 
   return (
     <main
@@ -236,7 +229,7 @@ export function NewProjectFlow() {
       </header>
 
       <div className="flex flex-1 flex-col px-5 pb-10 sm:px-8">
-        <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col justify-start pt-[6vh] sm:justify-center sm:pt-0 sm:pb-[8vh]">
+        <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col justify-start pt-[5vh] sm:justify-center sm:pt-0 sm:pb-[8vh]">
           {resumed && (
             <p className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-1 self-start rounded-full bg-white/80 px-4 py-2 text-[14px] text-[#6E6573] shadow-[0_0_0_1px_rgba(37,23,42,0.08)]">
               Nous avons repris votre brouillon.
@@ -254,6 +247,7 @@ export function NewProjectFlow() {
               direction === 1 ? "motion-safe:slide-in-from-bottom-6" : "motion-safe:slide-in-from-top-6",
             )}
           >
+            {step === "niche" && <NicheQuestion {...props} />}
             {step === "name" && (
               <TextQuestion
                 {...props}
@@ -263,15 +257,16 @@ export function NewProjectFlow() {
                 placeholder="Ex. : Le guide des plats express"
               />
             )}
-            {step === "niche" && <NicheQuestion {...props} />}
             {step === "audience" && (
               <TextQuestion
                 {...props}
                 field="audience"
                 long
                 title="À qui s'adresse-t-il ?"
-                hint="Décrivez la personne qui va l'acheter."
-                placeholder="Ex. : des actifs pressés qui veulent bien manger sans y passer des heures"
+                hint={choice ? "Touchez une ou plusieurs propositions, ou décrivez votre acheteur avec vos mots." : "Décrivez la personne qui va l'acheter."}
+                placeholder="Ex. : des actifs pressés qui veulent bien manger"
+                suggestions={choice?.audiences}
+                combine
               />
             )}
             {step === "promise" && (
@@ -280,57 +275,18 @@ export function NewProjectFlow() {
                 field="promise"
                 long
                 title="Quel résultat promettez-vous ?"
-                hint="Ce que l'acheteur obtiendra, concrètement."
-                placeholder="Ex. : 30 plats prêts en 20 minutes"
+                hint={choice ? "Touchez une proposition puis adaptez-la, ou dites-le avec vos mots." : "Ce que l'acheteur obtiendra, concrètement."}
+                placeholder="Ex. : des repas prêts en 20 minutes"
+                suggestions={choice?.promises}
               />
             )}
-            {step === "angle" && (
-              <TextQuestion
-                {...props}
-                field="angle"
-                long
-                title="Qu'est-ce qui le rend différent ?"
-                hint="Votre angle : la raison de vous choisir plutôt qu'un autre."
-                placeholder="Ex. : des recettes avec les produits du marché"
-              />
-            )}
-            {step === "benefits" && <BenefitsQuestion {...props} />}
+            {step === "benefits" && <BenefitsQuestion {...props} suggestions={choice?.benefits} />}
             {step === "price" && <PriceQuestion {...props} />}
             {step === "language" && <LanguageQuestion {...props} />}
-            {step === "callToAction" && (
-              <TextQuestion
-                {...props}
-                field="callToAction"
-                title="Que voulez-vous que l'acheteur fasse ?"
-                hint="Votre appel à l'action, repris sur vos visuels et vos textes."
-                placeholder="Ex. : Je commande maintenant"
-              />
-            )}
-            {step === "guarantee" && (
-              <TextQuestion
-                {...props}
-                field="guarantee"
-                title="Offrez-vous une garantie ?"
-                hint="Elle rassure l'acheteur au moment de payer."
-                placeholder="Ex. : Satisfait ou remboursé pendant 7 jours"
-              />
-            )}
-            {step === "cover" && <CoverQuestion {...props} cover={cover} setCover={setCover} />}
-            {step === "recap" && (
-              <Recap
-                answers={answers}
-                cover={cover}
-                edit={edit}
-                create={create}
-                pending={save.isPending}
-                failed={save.isError}
-                coverFailedFor={coverFailedFor}
-                openProject={(id) => navigate(`/projets/${id}`, { replace: true })}
-              />
-            )}
+            {step === "recap" && <Recap answers={answers} edit={edit} create={create} pending={save.isPending} failed={save.isError} />}
           </div>
 
-          {index > 0 && !coverFailedFor && (
+          {index > 0 && (
             <button type="button" onClick={back} className={cn(LINK, "mt-10 self-start")}>
               <ArrowLeft className="size-4" aria-hidden /> {fromRecap ? "Revenir au récapitulatif" : "Question précédente"}
             </button>
@@ -385,12 +341,12 @@ function ErrorLine({ error, id }: { error: string | null; id?: string }) {
 }
 
 /** « Suivant » once answered; « Passer » while an optional question is empty. */
-function Actions({ answered, optional, label }: { answered: boolean; optional: boolean; label?: string }) {
+function Actions({ answered, optional, busy }: { answered: boolean; optional: boolean; busy?: boolean }) {
   const skip = optional && !answered;
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-      <button type="submit" className={cn(PRIMARY, skip ? PLAIN : INK, "w-full sm:w-auto")}>
-        {label ?? (skip ? "Passer" : "Suivant")} <ArrowRight className="size-4" aria-hidden />
+      <button type="submit" disabled={busy} className={cn(PRIMARY, skip ? PLAIN : INK, "w-full sm:w-auto")}>
+        {skip ? "Passer" : "Suivant"} <ArrowRight className="size-4" aria-hidden />
       </button>
       <span className="hidden items-center gap-1.5 text-[14px] text-[#6E6573] sm:inline-flex">
         ou appuyez sur
@@ -409,48 +365,198 @@ function submitWith(next: () => void) {
   };
 }
 
-type TextField = "name" | "audience" | "promise" | "angle" | "callToAction" | "guarantee";
+/** After a tap or a dictation, Entrée moves on instead of pressing the same button again. */
+function focusSubmit(from: Element | null) {
+  requestAnimationFrame(() => from?.closest("form")?.querySelector<HTMLElement>("button[type=submit]")?.focus({ preventScroll: true }));
+}
 
-function TextQuestion({ answers, update, error, next, optional, number, field, long, title, hint, placeholder }: QuestionProps & {
+function Suggestions({ items, selected, onPick, disabled }: {
+  items: string[];
+  selected(item: string): boolean;
+  onPick(item: string, button: HTMLButtonElement): void;
+  disabled?(item: string): boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-[14px] font-medium text-[#6E6573]">Propositions</p>
+      <div className="flex flex-wrap gap-2">
+        {items.map((item) => {
+          const on = selected(item);
+          return (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={on}
+              disabled={!on && disabled?.(item)}
+              onClick={(event) => onPick(item, event.currentTarget)}
+              className={cn(CHIP, on ? CHIP_ON : CHIP_OFF)}
+            >
+              {on ? <Check className="size-4 shrink-0" aria-hidden /> : <Plus className="size-4 shrink-0 text-[#6E6573]" aria-hidden />}
+              {item}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// Dictation ---------------------------------------------------------------------------------------
+
+const busyDictating = (state: DictationState) => state.status === "recording" || state.status === "sending";
+
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+
+function MicButton({ state, start, stop, className }: {
+  state: DictationState;
+  start(): void;
+  stop(): void;
+  className?: string;
+}) {
+  const recording = state.status === "recording";
+  const sending = state.status === "sending";
+  return (
+    <button
+      type="button"
+      onClick={recording ? stop : start}
+      disabled={sending}
+      aria-label={recording ? "Terminer la dictée" : sending ? "Transcription en cours" : "Dicter votre réponse"}
+      title={recording ? "Terminer" : "Dicter"}
+      className={cn(
+        "grid size-11 shrink-0 place-items-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#8E88F0] focus-visible:ring-offset-2",
+        recording
+          ? "bg-[#D93036] text-white shadow-[0_0_0_6px_rgba(217,48,54,0.15)] hover:bg-[#B9262B] motion-safe:animate-pulse"
+          : "bg-[#F0EFFF] text-[#5B54D6] hover:bg-[#E4E2FF]",
+        className,
+      )}
+    >
+      {recording ? (
+        <Square className="size-4 fill-current" aria-hidden />
+      ) : sending ? (
+        <LoaderCircle className="size-5 animate-spin" aria-hidden />
+      ) : (
+        <Mic className="size-5" aria-hidden />
+      )}
+    </button>
+  );
+}
+
+function DictationLine({ state, empty }: { state: DictationState; empty: boolean }) {
+  if (state.status === "recording") {
+    return (
+      <p role="status" className="flex items-start gap-2 text-[15px] leading-[1.45]">
+        <span aria-hidden className="mt-[7px] size-2.5 shrink-0 rounded-full bg-[#D93036] motion-safe:animate-pulse" />
+        <span>
+          <span className="whitespace-nowrap text-[#B9262B]">Je vous écoute… <span className="tabular-nums">{clock(state.seconds)}</span></span>{" "}
+          <span className="text-[#6E6573]">Touchez le carré rouge quand vous avez fini.</span>
+        </span>
+      </p>
+    );
+  }
+  if (state.status === "sending") {
+    return <p role="status" className="text-[15px] text-[#5B54D6]">Nous écrivons ce que vous avez dit…</p>;
+  }
+  if (state.status === "error") return <p role="alert" className="text-[15px] text-[#D93036]">{state.message}</p>;
+  if (!empty) return null;
+  return (
+    <p className="flex items-center gap-2 text-[14px] text-[#6E6573]">
+      <Mic className="size-4 shrink-0 text-[#5B54D6]" aria-hidden /> Plus rapide : touchez le micro et parlez, nous écrivons pour vous.
+    </p>
+  );
+}
+
+/** A field with its microphone, when dictation is available on this device. */
+function useFieldDictation(language: ProjectLanguage, onText: (text: string) => void) {
+  const available = useDictationAvailable();
+  const ref = useRef<HTMLDivElement>(null);
+  const dictation = useDictation({
+    language,
+    onText: (text) => {
+      onText(text);
+      focusSubmit(ref.current);
+    },
+  });
+  return { available, ref, dictation, busy: busyDictating(dictation.state) };
+}
+
+// Questions ---------------------------------------------------------------------------------------
+
+type TextField = "name" | "audience" | "promise";
+
+function TextQuestion({ answers, update, error, next, optional, number, field, long, title, hint, placeholder, suggestions, combine }: QuestionProps & {
   field: TextField;
   long?: boolean;
   title: string;
   hint: string;
   placeholder: string;
+  /** Ready-made answers: one replaces the answer, or, with `combine`, several are joined. */
+  suggestions?: string[];
+  combine?: boolean;
 }) {
   const id = `question-${field}`;
+  const voice = useFieldDictation(answers.language, (text) => update({ [field]: appendDictation(answers[field], text) }));
+  const value = answers[field];
+  const limit = textLimit(field);
+  const length = value.trim().length;
   const common = {
     id,
     "data-autofocus": "",
-    value: answers[field],
-    maxLength: textLimit(field) + 50,
+    value,
     placeholder,
     "aria-invalid": !!error,
     "aria-describedby": error ? `${id}-error` : undefined,
     autoComplete: "off",
   };
+
   return (
-    <form onSubmit={submitWith(() => next())} noValidate>
+    <form onSubmit={submitWith(() => !voice.busy && next())} noValidate>
       <Question number={number} optional={optional} title={title} hint={hint} htmlFor={id}>
-        {long ? (
-          <textarea
-            {...common}
-            rows={3}
-            onChange={(e) => update({ [field]: e.target.value })}
-            // Entrée moves on, as everywhere in the flow; Maj + Entrée goes to the line.
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                e.currentTarget.form?.requestSubmit();
-              }
+        <div ref={voice.ref} className="flex flex-col gap-3">
+          <div className="relative">
+            {long ? (
+              <textarea
+                {...common}
+                rows={3}
+                onChange={(e) => update({ [field]: e.target.value })}
+                // Entrée moves on, as everywhere in the flow; Maj + Entrée goes to the line.
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    e.currentTarget.form?.requestSubmit();
+                  }
+                }}
+                className={cn(FIELD, "field-sizing-content max-h-[40vh] min-h-[120px] resize-none py-4 leading-[1.45]", voice.available && "pb-16")}
+              />
+            ) : (
+              <input {...common} type="text" onChange={(e) => update({ [field]: e.target.value })} className={cn(FIELD, "h-14 sm:h-16", voice.available && "pr-16")} />
+            )}
+            {voice.available && (
+              <MicButton
+                {...voice.dictation}
+                className={long ? "absolute right-3 bottom-3" : "absolute top-1/2 right-2.5 -translate-y-1/2"}
+              />
+            )}
+          </div>
+          {voice.available && <DictationLine state={voice.dictation.state} empty={value.trim() === ""} />}
+          {length > limit * 0.8 && (
+            <p className={cn("text-[14px]", length > limit ? "text-[#D93036]" : "text-[#6E6573]")}>
+              {length} / {limit} caractères
+            </p>
+          )}
+        </div>
+        {suggestions && suggestions.length > 0 && (
+          <Suggestions
+            items={suggestions}
+            selected={(item) => (combine ? containsSuggestion(value, item) : value.trim().toLowerCase() === item.toLowerCase())}
+            onPick={(item, button) => {
+              if (combine) return update({ [field]: toggleSuggestion(value, item) });
+              update({ [field]: value.trim().toLowerCase() === item.toLowerCase() ? "" : item });
+              focusSubmit(button);
             }}
-            className={cn(FIELD, "field-sizing-content max-h-[40vh] min-h-[120px] resize-none py-4 leading-[1.45]")}
           />
-        ) : (
-          <input {...common} type="text" onChange={(e) => update({ [field]: e.target.value })} className={cn(FIELD, "h-14 sm:h-16")} />
         )}
         <ErrorLine error={error} id={`${id}-error`} />
-        <Actions answered={answers[field].trim() !== ""} optional={optional} />
+        <Actions answered={value.trim() !== ""} optional={optional} busy={voice.busy} />
       </Question>
     </form>
   );
@@ -459,80 +565,111 @@ function TextQuestion({ answers, update, error, next, optional, number, field, l
 function NicheQuestion({ answers, update, error, next, optional, number }: QuestionProps) {
   const switches = useModuleSwitches();
   const niches = usePublishedNiches();
-  const catalogue = switches.niches ? (niches.data ?? []).slice(0, 8) : [];
-  const chosen = catalogue.find((niche) => niche.id === answers.nicheId) ?? null;
-  const [filled, setFilled] = useState<string[] | null>(null);
+  const catalogue = switches.niches ? (niches.data ?? []).slice(0, 6) : [];
+  const listed = nicheChoiceOf(answers.niche);
+  const [other, setOther] = useState(() => answers.niche.trim() !== "" && !listed && answers.nicheId === null);
+  const otherInput = useRef<HTMLInputElement>(null);
+  const timer = useRef<number>(undefined);
+  const voice = useFieldDictation(answers.language, (text) => update(chooseNiche(answers, appendDictation(answers.niche, text))));
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  /** A niche from the list moves on by itself, as a choice does in a questionnaire. */
+  function pick(chosen: Answers) {
+    setOther(false);
+    update(chosen);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => next(chosen), ADVANCE_DELAY_MS);
+  }
+
+  function openOther() {
+    window.clearTimeout(timer.current);
+    setOther(true);
+    if (listed || answers.nicheId) update(chooseNiche(answers, ""));
+    requestAnimationFrame(() => otherInput.current?.focus());
+  }
 
   return (
-    <form onSubmit={submitWith(() => next())} noValidate>
+    <form onSubmit={submitWith(() => !voice.busy && next())} noValidate>
       <Question
         number={number}
         optional={optional}
-        title="Dans quelle niche se place-t-il ?"
-        hint="Le thème de votre produit et le marché qu'il vise."
-        htmlFor="question-niche"
+        title="Dans quelle niche se place votre produit ?"
+        hint="Choisissez la plus proche. Vous ne la trouvez pas ? Touchez « Autre » et écrivez-la."
       >
-        <input
-          id="question-niche"
-          data-autofocus=""
-          type="text"
-          autoComplete="off"
-          value={answers.niche}
-          maxLength={textLimit("niche") + 50}
-          placeholder="Ex. : cuisine rapide pour étudiants"
-          aria-invalid={!!error}
-          onChange={(e) => {
-            update(typeNiche(answers, e.target.value, chosen?.name ?? null));
-            setFilled(null);
-          }}
-          className={cn(FIELD, "h-14 sm:h-16")}
-        />
-        {catalogue.length > 0 && (
-          <div className="flex flex-col gap-3">
-            <p className="text-[15px] text-[#6E6573]">Ou partez d'une niche de notre catalogue :</p>
-            <div className="flex flex-wrap gap-2">
-              {catalogue.map((niche) => {
-                const selected = niche.id === answers.nicheId;
-                return (
-                  <button
-                    key={niche.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={(event) => {
-                      const result = applyNiche(answers, niche);
-                      update(result.answers);
-                      setFilled(result.filled.map((step) => FILLED_LABELS[step]).filter((label): label is string => !!label));
-                      // Entrée then moves on, instead of choosing the same niche again.
-                      event.currentTarget.form?.querySelector<HTMLElement>("button[type=submit]")?.focus();
-                    }}
-                    className={cn(
-                      "inline-flex h-10 items-center gap-2 rounded-full px-4 text-[15px] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#8E88F0]",
-                      selected ? "bg-[#181229] text-white" : "bg-white text-[#181229] shadow-[0_0_0_1px_rgba(37,23,42,0.1)] hover:bg-[#F7F1F0]",
-                    )}
-                  >
-                    <Compass className="size-4" aria-hidden /> {niche.name}
-                  </button>
-                );
-              })}
+        <div role="group" aria-label="Niches" className="flex flex-wrap gap-2">
+          {catalogue.map((niche) => {
+            const on = answers.nicheId === niche.id;
+            return (
+              <button
+                key={niche.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => pick(applyNiche(answers, niche))}
+                className={cn(CHIP, on ? CHIP_ON : CHIP_OFF)}
+              >
+                <Compass className="size-4 shrink-0" aria-hidden /> {niche.name}
+              </button>
+            );
+          })}
+          {NICHE_CHOICES.map((choice) => {
+            const on = !other && answers.nicheId === null && listed?.id === choice.id;
+            return (
+              <button
+                key={choice.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => pick(chooseNiche(answers, choice.label))}
+                className={cn(CHIP, on ? CHIP_ON : CHIP_OFF)}
+              >
+                {on && <Check className="size-4 shrink-0" aria-hidden />}
+                {choice.label}
+              </button>
+            );
+          })}
+          <button type="button" aria-pressed={other} aria-expanded={other} onClick={openOther} className={cn(CHIP, other ? CHIP_ON : CHIP_OFF)}>
+            <Pencil className="size-4 shrink-0" aria-hidden /> Autre
+          </button>
+        </div>
+
+        {other && (
+          <div ref={voice.ref} className="flex flex-col gap-3">
+            <label htmlFor="question-niche" className="text-[15px] font-medium">Quelle est votre niche ?</label>
+            <div className="relative">
+              <input
+                ref={otherInput}
+                id="question-niche"
+                type="text"
+                autoComplete="off"
+                value={answers.niche}
+                placeholder="Ex. : élevage de poulets, couture, coiffure…"
+                aria-invalid={!!error}
+                onChange={(e) => update(chooseNiche(answers, e.target.value))}
+                className={cn(FIELD, "h-14 sm:h-16", voice.available && "pr-16")}
+              />
+              {voice.available && <MicButton {...voice.dictation} className="absolute top-1/2 right-2.5 -translate-y-1/2" />}
             </div>
-            {chosen && filled && filled.length > 0 && (
-              <p role="status" className="rounded-2xl bg-[#F0EFFF] px-4 py-3 text-[15px] leading-[1.45] text-[#3F3A8F]">
-                Nous avons repris {listOf(filled)} de cette niche. Vous les retrouverez dans les questions suivantes.
-              </p>
-            )}
+            {voice.available && <DictationLine state={voice.dictation.state} empty={answers.niche.trim() === ""} />}
           </div>
         )}
         <ErrorLine error={error} />
-        <Actions answered={answers.niche.trim() !== ""} optional={optional} />
+        <Actions answered={answers.niche.trim() !== ""} optional={optional} busy={voice.busy} />
       </Question>
     </form>
   );
 }
 
-function BenefitsQuestion({ answers, update, error, next, optional, number }: QuestionProps) {
+function BenefitsQuestion({ answers, update, error, next, optional, number, suggestions }: QuestionProps & { suggestions?: string[] }) {
   const [draft, setDraft] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const full = answers.benefits.length >= MAX_BENEFITS;
+  // Dictated benefits are listed one per sentence; what does not fit stays in the field to shorten.
+  const voice = useFieldDictation(answers.language, (text) => {
+    const { benefits, rest } = addBenefits(answers.benefits, splitSentences(text));
+    update({ benefits });
+    setDraft(appendDictation(draft, rest.join(". ")));
+    setProblem(rest.length > 0 ? newBenefitError(rest[0], benefits) : null);
+  });
 
   /** Adds the benefit being typed; returns the list, or null when it cannot be added. */
   function add(): string[] | null {
@@ -550,9 +687,16 @@ function BenefitsQuestion({ answers, update, error, next, optional, number }: Qu
     return benefits;
   }
 
+  function toggle(item: string) {
+    const listed = answers.benefits.find((b) => b.toLowerCase() === item.toLowerCase());
+    update({ benefits: listed ? answers.benefits.filter((b) => b !== listed) : addBenefits(answers.benefits, [item]).benefits });
+    setProblem(null);
+  }
+
   return (
     <form
       onSubmit={submitWith(() => {
+        if (voice.busy) return;
         const benefits = add();
         if (benefits) next({ ...answers, benefits });
       })}
@@ -562,7 +706,11 @@ function BenefitsQuestion({ answers, update, error, next, optional, number }: Qu
         number={number}
         optional={optional}
         title="Quels bénéfices apporte-t-il ?"
-        hint={`Ajoutez-les un par un, ${MAX_BENEFITS} au maximum. Vos visuels et vos textes de vente les reprendront.`}
+        hint={
+          suggestions
+            ? `Touchez les propositions qui vous conviennent, ou ajoutez les vôtres. ${MAX_BENEFITS} au maximum.`
+            : `Ajoutez-les un par un, ${MAX_BENEFITS} au maximum. Vos visuels et vos textes de vente les reprendront.`
+        }
         htmlFor="question-benefits"
       >
         {answers.benefits.length > 0 && (
@@ -584,36 +732,50 @@ function BenefitsQuestion({ answers, update, error, next, optional, number }: Qu
           </ol>
         )}
         {!full && (
-          <div className="flex gap-2">
-            <input
-              id="question-benefits"
-              data-autofocus=""
-              type="text"
-              autoComplete="off"
-              value={draft}
-              placeholder={answers.benefits.length === 0 ? "Ex. : des repas prêts en 15 minutes" : "Un autre bénéfice"}
-              onChange={(e) => {
-                setDraft(e.target.value);
-                setProblem(null);
-              }}
-              onKeyDown={(e) => {
-                // Entrée adds what is typed; on an empty field it moves on.
-                if (e.key === "Enter" && draft.trim() !== "" && !e.nativeEvent.isComposing) {
-                  e.preventDefault();
-                  add();
-                }
-              }}
-              className={cn(FIELD, "h-14 min-w-0 flex-1 sm:h-16")}
-            />
-            <button type="button" onClick={add} disabled={draft.trim() === ""} className={cn(PRIMARY, PLAIN, "h-14 shrink-0 px-4 sm:h-16 sm:px-5")}>
-              <Plus className="size-4" aria-hidden /> <span className="hidden sm:inline">Ajouter</span>
-              <span className="sr-only sm:hidden">Ajouter</span>
-            </button>
+          <div ref={voice.ref} className="flex flex-col gap-3">
+            <div className="flex gap-2">
+              <div className="relative min-w-0 flex-1">
+                <input
+                  id="question-benefits"
+                  data-autofocus=""
+                  type="text"
+                  autoComplete="off"
+                  value={draft}
+                  placeholder={answers.benefits.length === 0 ? "Ex. : des repas prêts en 15 minutes" : "Un autre bénéfice"}
+                  onChange={(e) => {
+                    setDraft(e.target.value);
+                    setProblem(null);
+                  }}
+                  onKeyDown={(e) => {
+                    // Entrée adds what is typed; on an empty field it moves on.
+                    if (e.key === "Enter" && draft.trim() !== "" && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      add();
+                    }
+                  }}
+                  className={cn(FIELD, "h-14 sm:h-16", voice.available && "pr-16")}
+                />
+                {voice.available && <MicButton {...voice.dictation} className="absolute top-1/2 right-2.5 -translate-y-1/2" />}
+              </div>
+              <button type="button" onClick={add} disabled={draft.trim() === ""} className={cn(PRIMARY, PLAIN, "h-14 shrink-0 px-4 sm:h-16 sm:px-5")}>
+                <Plus className="size-4" aria-hidden /> <span className="hidden sm:inline">Ajouter</span>
+                <span className="sr-only sm:hidden">Ajouter</span>
+              </button>
+            </div>
+            {voice.available && <DictationLine state={voice.dictation.state} empty={draft.trim() === "" && answers.benefits.length === 0} />}
           </div>
         )}
         {full && <p className="text-[15px] text-[#6E6573]">Vous avez ajouté {MAX_BENEFITS} bénéfices, le maximum.</p>}
+        {suggestions && suggestions.length > 0 && (
+          <Suggestions
+            items={suggestions}
+            selected={(item) => answers.benefits.some((b) => b.toLowerCase() === item.toLowerCase())}
+            disabled={() => full}
+            onPick={(item) => toggle(item)}
+          />
+        )}
         <ErrorLine error={problem ?? error} />
-        <Actions answered={answers.benefits.length > 0 || draft.trim() !== ""} optional={optional} />
+        <Actions answered={answers.benefits.length > 0 || draft.trim() !== ""} optional={optional} busy={voice.busy} />
       </Question>
     </form>
   );
@@ -627,9 +789,28 @@ function PriceQuestion({ answers, update, error, next, optional, number }: Quest
         number={number}
         optional={optional}
         title="À quel prix pensez-vous le vendre ?"
-        hint="En FCFA, sans décimale. Une estimation suffit."
+        hint="Touchez un prix ou écrivez le vôtre, en FCFA. Une estimation suffit."
         htmlFor="question-price"
       >
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Prix proposés">
+          {PRICE_CHOICES.map((value) => {
+            const on = price === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={on}
+                onClick={(event) => {
+                  update({ price: value.toLocaleString("fr-FR") });
+                  focusSubmit(event.currentTarget);
+                }}
+                className={cn(CHIP, "tabular-nums", on ? CHIP_ON : CHIP_OFF)}
+              >
+                {formatFcfa(value)}
+              </button>
+            );
+          })}
+        </div>
         <div className="relative">
           <input
             id="question-price"
@@ -638,14 +819,14 @@ function PriceQuestion({ answers, update, error, next, optional, number }: Quest
             inputMode="numeric"
             autoComplete="off"
             value={answers.price}
-            placeholder="Ex. : 5000"
+            placeholder="Autre montant"
             aria-invalid={!!error}
             onChange={(e) => update({ price: e.target.value })}
             className={cn(FIELD, "h-14 pr-20 sm:h-16")}
           />
           <span className="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 text-[16px] font-medium text-[#6E6573]">FCFA</span>
         </div>
-        {!error && price !== null && price > 0 && <p className="text-[15px] text-[#6E6573]">Soit {formatFcfa(price)}</p>}
+        {!error && price !== null && price > 0 && !PRICE_CHOICES.includes(price) && <p className="text-[15px] text-[#6E6573]">Soit {formatFcfa(price)}</p>}
         <ErrorLine error={error} />
         <Actions answered={answers.price.trim() !== ""} optional={optional} />
       </Question>
@@ -665,8 +846,7 @@ function LanguageQuestion({ answers, update, next, number }: QuestionProps) {
     const chosen = { ...answers, language };
     update({ language });
     window.clearTimeout(timer.current);
-    // A short pause so the choice is seen before moving on.
-    timer.current = window.setTimeout(() => next(chosen), 320);
+    timer.current = window.setTimeout(() => next(chosen), ADVANCE_DELAY_MS);
   }
 
   // The keys A and B choose, as the letters on the cards say.
@@ -724,74 +904,7 @@ function LanguageQuestion({ answers, update, next, number }: QuestionProps) {
   );
 }
 
-function CoverQuestion({ next, optional, number, cover, setCover }: QuestionProps & {
-  cover: File | null;
-  setCover(file: File | null): void;
-}) {
-  const [problem, setProblem] = useState<string | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string>();
-
-  useEffect(() => {
-    if (!cover) return setPreviewUrl(undefined);
-    const url = URL.createObjectURL(cover);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [cover]);
-
-  function pick(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    if (!ACCEPTED_COVER_TYPES.split(",").includes(file.type)) return setProblem("Choisissez une image JPEG, PNG ou WebP.");
-    if (file.size > MAX_COVER_INPUT_BYTES) return setProblem("Cette image dépasse 15 Mo.");
-    setProblem(null);
-    setCover(file);
-  }
-
-  return (
-    <form onSubmit={submitWith(() => next())} noValidate>
-      <Question
-        number={number}
-        optional={optional}
-        title="Avez-vous déjà une couverture ?"
-        hint="L'image de votre produit. Vous pourrez l'ajouter plus tard."
-      >
-        <input id="question-cover" type="file" accept={ACCEPTED_COVER_TYPES} className="sr-only" onChange={pick} />
-        {cover ? (
-          <div className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(37,23,42,0.08),0_6px_22px_rgba(37,23,42,0.06)]">
-            <ProjectCover path={null} previewUrl={previewUrl} className="w-16 shrink-0 shadow-raised" />
-            <div className="flex min-w-0 flex-1 flex-col gap-2">
-              <p className="truncate text-[16px] font-medium">{cover.name}</p>
-              <div className="flex flex-wrap gap-2">
-                <label htmlFor="question-cover" className={cn(PRIMARY, PLAIN, "h-9 cursor-pointer rounded-lg px-3 text-[14px]")}>
-                  Changer
-                </label>
-                <button type="button" onClick={() => setCover(null)} className={cn(PRIMARY, "h-9 rounded-lg px-3 text-[14px] text-[#6E6573] hover:bg-[#F7F1F0]")}>
-                  Retirer
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <label
-            htmlFor="question-cover"
-            className="flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-[rgba(37,23,42,0.14)] bg-white/70 px-6 py-10 text-center transition-colors hover:border-[#8E88F0] hover:bg-white"
-          >
-            <span className="grid size-12 place-items-center rounded-full bg-[#F0EFFF] text-[#5B54D6]">
-              <ImageIcon className="size-5" aria-hidden />
-            </span>
-            <span className="text-[17px] font-medium">Choisir une image</span>
-            <span className="text-[14px] text-[#6E6573]">JPEG, PNG ou WebP, 15 Mo au maximum. Elle est compressée avant l'envoi.</span>
-          </label>
-        )}
-        <ErrorLine error={problem} />
-        <Actions answered={cover !== null} optional={optional} />
-      </Question>
-    </form>
-  );
-}
-
-function RecapValue({ step, answers, cover }: { step: Exclude<StepId, "recap">; answers: Answers; cover: File | null }) {
+function RecapValue({ step, answers }: { step: Exclude<StepId, "recap">; answers: Answers }) {
   const empty = <span className="text-[#A59DA8]">Non renseigné</span>;
   switch (step) {
     case "benefits":
@@ -804,39 +917,18 @@ function RecapValue({ step, answers, cover }: { step: Exclude<StepId, "recap">; 
     }
     case "language":
       return <>{LANGUAGE_LABELS[answers.language]}</>;
-    case "cover":
-      return cover ? <>{cover.name}</> : empty;
     default:
       return isAnswered(step, answers) ? <>{answers[step].trim()}</> : empty;
   }
 }
 
-function Recap({ answers, cover, edit, create, pending, failed, coverFailedFor, openProject }: {
+function Recap({ answers, edit, create, pending, failed }: {
   answers: Answers;
-  cover: File | null;
   edit(step: StepId): void;
   create(): void;
   pending: boolean;
   failed: boolean;
-  coverFailedFor: string | null;
-  openProject(id: string): void;
 }) {
-  if (coverFailedFor) {
-    return (
-      <div className="flex flex-col gap-6">
-        <h1 data-autofocus="" tabIndex={-1} className="text-[28px] leading-[1.12] font-semibold tracking-[-0.05em] outline-none sm:text-[44px]">
-          Votre projet est créé.
-        </h1>
-        <p role="alert" className="rounded-2xl bg-[#FEF3C7] px-4 py-3 text-[16px] leading-[1.45] text-[#7A4B00]">
-          La couverture n'a pas pu être envoyée. Vous pourrez l'ajouter depuis « Modifier le projet ».
-        </p>
-        <button type="button" onClick={() => openProject(coverFailedFor)} className={cn(PRIMARY, INK, "w-full sm:w-auto sm:self-start")}>
-          Ouvrir mon projet <ArrowRight className="size-4" aria-hidden />
-        </button>
-      </div>
-    );
-  }
-
   const steps = STEP_IDS.filter((step): step is Exclude<StepId, "recap"> => step !== "recap");
   return (
     <div className="flex flex-col gap-7">
@@ -845,7 +937,8 @@ function Recap({ answers, cover, edit, create, pending, failed, coverFailedFor, 
           Tout est prêt ?
         </h1>
         <p className="text-[16px] leading-[1.5] text-[#6E6573] sm:text-[18px]">
-          Vérifiez vos réponses. Tout reste modifiable après la création.
+          Vérifiez vos réponses. Tout reste modifiable après la création, et vous pourrez compléter votre offre
+          (couverture, garantie, appel à l'action) depuis la page du projet.
         </p>
       </div>
       <dl className="divide-y divide-[rgba(37,23,42,0.07)] rounded-2xl bg-white px-4 shadow-[0_0_0_1px_rgba(37,23,42,0.08),0_6px_22px_rgba(37,23,42,0.06)] sm:px-5">
@@ -854,7 +947,7 @@ function Recap({ answers, cover, edit, create, pending, failed, coverFailedFor, 
             <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:gap-4">
               <dt className="shrink-0 text-[14px] text-[#6E6573] sm:w-36 sm:pt-px">{STEP_LABELS[step]}</dt>
               <dd className="min-w-0 text-[16px] leading-[1.45] break-words">
-                <RecapValue step={step} answers={answers} cover={cover} />
+                <RecapValue step={step} answers={answers} />
               </dd>
             </div>
             <button

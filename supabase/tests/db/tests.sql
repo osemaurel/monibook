@@ -922,4 +922,31 @@ select private.monitoring_check();
 select test.check((select count(*) >= 1 from public.email_outbox where template = 'monitoring_alert' and to_email = 'admin@example.test'), 'the admins are e-mailed about it');
 select test.check((select count(*) = 2 from cron.job where jobname in ('email-dispatch', 'monitoring-check')), 'e-mails and monitoring are scheduled');
 
+-- Dictation: access checked, quota per account, service role only
+insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000d1'), ('00000000-0000-0000-0000-0000000000d2');
+update public.profiles set has_access = true where id = '00000000-0000-0000-0000-0000000000d1';
+set role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-0000000000d1')::text, false);
+select test.expect_error($$select public.claim_dictation('00000000-0000-0000-0000-0000000000d1')$$, 'permission denied');
+reset role;
+set role service_role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', false);
+select test.check(public.claim_dictation('00000000-0000-0000-0000-0000000000d2') = 'access_denied', 'no dictation without access');
+select test.check(public.claim_dictation('00000000-0000-0000-0000-0000000000d1') = 'ok', 'a member can dictate');
+select public.claim_dictation('00000000-0000-0000-0000-0000000000d1') from generate_series(1, 28);
+select test.check(public.claim_dictation('00000000-0000-0000-0000-0000000000d1') = 'ok', '30 dictations in an hour');
+select test.check(public.claim_dictation('00000000-0000-0000-0000-0000000000d1') = 'quota_exceeded', 'the 31st waits');
+reset role;
+select test.check((select count(*) = 30 from private.dictations where user_id = '00000000-0000-0000-0000-0000000000d1'), 'only accepted dictations are counted');
+update private.dictations set created_at = now() - interval '3 days' where user_id = '00000000-0000-0000-0000-0000000000d1';
+update public.profiles set blocked_at = now(), blocked_reason = 'test' where id = '00000000-0000-0000-0000-0000000000d1';
+set role service_role;
+select test.check(public.claim_dictation('00000000-0000-0000-0000-0000000000d1') = 'access_denied', 'a blocked account cannot dictate');
+reset role;
+update public.profiles set blocked_at = null, blocked_reason = null where id = '00000000-0000-0000-0000-0000000000d1';
+set role service_role;
+select test.check(public.claim_dictation('00000000-0000-0000-0000-0000000000d1') = 'ok', 'the quota frees up with time');
+reset role;
+select test.check((select count(*) = 1 from private.dictations where user_id = '00000000-0000-0000-0000-0000000000d1'), 'old dictations are forgotten');
+
 \echo ALL TESTS PASSED

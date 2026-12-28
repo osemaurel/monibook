@@ -29,7 +29,7 @@ function spyServices(reportOverride?: Record<string, unknown>) {
   const services: Services = {
     ...base,
     text: {
-      generate: base.text.generate,
+      ...base.text,
       async generateJson(request, schema) {
         requests.push(request as never);
         const result = await base.text.generateJson(request, schema);

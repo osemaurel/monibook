@@ -28,8 +28,32 @@ export interface TextResult {
   usage?: { inputTokens: number; outputTokens: number };
 }
 
+/** Audio formats a dictation may arrive in, as recorded by the browsers. */
+export const DICTATION_AUDIO_TYPES = [
+  "audio/webm",
+  "audio/mp4",
+  "audio/ogg",
+  "audio/mpeg",
+  "audio/wav",
+] as const;
+export type DictationAudioType = (typeof DICTATION_AUDIO_TYPES)[number];
+export const MAX_DICTATION_BYTES = 4 * 1024 * 1024;
+
+export const TranscribeRequest = z.object({
+  audio: z
+    .custom<Uint8Array>((value) => value instanceof Uint8Array, "bytes expected")
+    .refine((bytes) => bytes.length > 0 && bytes.length <= MAX_DICTATION_BYTES, "audio size"),
+  mimeType: z.enum(DICTATION_AUDIO_TYPES),
+  /** The language spoken, when known: it makes the transcription more accurate. */
+  language: z.enum(["fr", "en"]).optional(),
+});
+export type TranscribeRequest = z.input<typeof TranscribeRequest>;
+export type ValidTranscribeRequest = z.output<typeof TranscribeRequest>;
+
 export interface TextAdapter {
   generate(request: ValidTextRequest): Promise<TextResult>;
+  /** Speech to text. Absent when the provider cannot do it: the microphone is then not offered. */
+  transcribe?(request: ValidTranscribeRequest): Promise<{ text: string }>;
 }
 
 export type StructuredTextRequest = Omit<TextRequest, "format" | "jsonSchema">;
@@ -38,6 +62,10 @@ export interface TextService {
   generate(request: TextRequest): Promise<TextResult>;
   /** Asks for a JSON answer following `schema`, then validates it. */
   generateJson<T>(request: StructuredTextRequest, schema: z.ZodType<T>): Promise<T>;
+  /** Whether the configured provider turns speech into text. */
+  canTranscribe(): boolean;
+  /** The words of a short dictation, as written text. */
+  transcribe(request: TranscribeRequest): Promise<{ text: string }>;
 }
 
 const adapters: Record<string, () => TextAdapter> = {
@@ -77,8 +105,24 @@ export function createTextService(
     return await selectAdapter("text", available, providerName).generate(valid);
   }
 
+  function transcriber(): Required<Pick<TextAdapter, "transcribe">> | null {
+    try {
+      const adapter = selectAdapter("text", available, providerName);
+      return adapter.transcribe ? { transcribe: adapter.transcribe.bind(adapter) } : null;
+    } catch {
+      return null;
+    }
+  }
+
   return {
     generate,
+    canTranscribe: () => transcriber() !== null,
+    async transcribe(request) {
+      const valid = parseRequest(TranscribeRequest, request);
+      const adapter = transcriber();
+      if (!adapter) throw new ServiceError("service_unavailable", false, "text provider cannot transcribe");
+      return await adapter.transcribe(valid);
+    },
     async generateJson(request, schema) {
       const jsonSchema = z.toJSONSchema(schema) as Record<string, unknown>;
       const instructions = [request.instructions, JSON_RULES].filter(Boolean).join("\n");
