@@ -3,11 +3,20 @@ import { cn } from "@/lib/utils";
 import type { Niche, ScoreReason } from "./api";
 
 export const SOURCE_LABELS: Record<ScoreReason["source"], string> = {
+  advertisers: "Annonceurs actifs",
+  durable: "Publicités qui durent",
+  momentum: "Nouvelles publicités",
+  trends: "Recherches",
   ads: "Publicités du marché",
-  trends: "Tendances de recherche",
 };
 
 export type ScoreTone = "success" | "warning" | "destructive";
+
+export const TONE_DOT: Record<ScoreTone, string> = {
+  success: "bg-success",
+  warning: "bg-warning",
+  destructive: "bg-destructive",
+};
 
 /** How a score reads at a glance; the reasons below it say why. */
 export function scoreLevel(score: number): { label: string; tone: ScoreTone } {
@@ -28,6 +37,11 @@ export function ScoreBadge({ niche, className }: { niche: Pick<Niche, "score" | 
   );
 }
 
+/** Each reason brings an equal share of the 100 points. */
+export function pointsMax(reasons: ScoreReason[]): number {
+  return reasons.length > 0 ? Math.round(100 / reasons.length) : 100;
+}
+
 /** Every score comes with what each source measured. */
 export function ScoreReasons({ niche, compact = false }: { niche: Pick<Niche, "reasons">; compact?: boolean }) {
   if (niche.reasons.length === 0) {
@@ -45,7 +59,7 @@ export function ScoreReasons({ niche, compact = false }: { niche: Pick<Niche, "r
           <span className="flex items-baseline justify-between gap-2">
             <span className="font-medium">{SOURCE_LABELS[reason.source]}</span>
             <span className={cn("shrink-0 text-xs tabular-nums", reason.points === null && "text-muted-foreground")}>
-              {reason.points === null ? "à analyser" : `${reason.points}/50`}
+              {reason.points === null ? "à analyser" : `${reason.points}/${pointsMax(niche.reasons)}`}
             </span>
           </span>
           <span className={cn("text-muted-foreground", compact && "line-clamp-2")}>{reason.text}</span>

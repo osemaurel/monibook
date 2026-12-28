@@ -13,6 +13,8 @@ export interface WatchConfig {
   video_max_mb: number;
   trends_every_hours: number;
   run_requested_at: string | null;
+  /** Set when the source refused more requests: no run before then, unless an admin asks for one. */
+  source_paused_until?: string | null;
 }
 
 export interface WatchKeyword {
@@ -133,6 +135,8 @@ export interface MarketStore {
   release(allDone: boolean): Promise<void>;
   /** Asks the scheduler to start another worker now (the work was not finished). */
   kick(): Promise<void>;
+  /** No run before this time (the source refused more requests). */
+  pauseSource(until: string): Promise<void>;
   /** Also records the source in use, so the screens only list its ads. */
   startRun(trigger: "schedule" | "admin", source: string): Promise<string>;
   finishRun(

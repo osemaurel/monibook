@@ -5,6 +5,8 @@ export type ServiceName = (typeof SERVICE_NAMES)[number];
 
 export type ServiceErrorCode =
   | "service_unavailable"
+  /** The provider refuses more requests for now (quota spent or too many requests). */
+  | "rate_limited"
   | "service_failed"
   | "content_rejected"
   | "invalid_request";

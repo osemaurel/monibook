@@ -168,10 +168,12 @@ export type Database = {
           created_at: string
           id: string
           keyword: string
+          kind: string
           last_collected_at: string | null
           last_error: string | null
           last_result_count: number | null
           last_source: string | null
+          market: string | null
           niche_id: string | null
         }
         Insert: {
@@ -180,10 +182,12 @@ export type Database = {
           created_at?: string
           id?: string
           keyword: string
+          kind?: string
           last_collected_at?: string | null
           last_error?: string | null
           last_result_count?: number | null
           last_source?: string | null
+          market?: string | null
           niche_id?: string | null
         }
         Update: {
@@ -192,10 +196,12 @@ export type Database = {
           created_at?: string
           id?: string
           keyword?: string
+          kind?: string
           last_collected_at?: string | null
           last_error?: string | null
           last_result_count?: number | null
           last_source?: string | null
+          market?: string | null
           niche_id?: string | null
         }
         Relationships: [
@@ -243,6 +249,7 @@ export type Database = {
           advertiser_name: string
           advertiser_ref: string | null
           body: string | null
+          classified_at: string | null
           country: string | null
           creatives: Json
           creatives_status: string
@@ -250,12 +257,18 @@ export type Database = {
           first_collected_at: string
           id: string
           keywords: string[]
+          kind: string | null
           landing_url: string | null
           last_checked_at: string
           last_seen_active_at: string | null
           last_shown_on: string | null
+          market: string | null
           media: Database["public"]["Enums"]["ad_media"]
+          niche_id: string | null
           platforms: string[]
+          price_fcfa: number | null
+          product_type: string | null
+          relevant: boolean | null
           source: string
           source_ref: string
           source_url: string | null
@@ -268,6 +281,7 @@ export type Database = {
           advertiser_name: string
           advertiser_ref?: string | null
           body?: string | null
+          classified_at?: string | null
           country?: string | null
           creatives?: Json
           creatives_status?: string
@@ -275,12 +289,18 @@ export type Database = {
           first_collected_at?: string
           id?: string
           keywords?: string[]
+          kind?: string | null
           landing_url?: string | null
           last_checked_at?: string
           last_seen_active_at?: string | null
           last_shown_on?: string | null
+          market?: string | null
           media?: Database["public"]["Enums"]["ad_media"]
+          niche_id?: string | null
           platforms?: string[]
+          price_fcfa?: number | null
+          product_type?: string | null
+          relevant?: boolean | null
           source: string
           source_ref: string
           source_url?: string | null
@@ -293,6 +313,7 @@ export type Database = {
           advertiser_name?: string
           advertiser_ref?: string | null
           body?: string | null
+          classified_at?: string | null
           country?: string | null
           creatives?: Json
           creatives_status?: string
@@ -300,12 +321,18 @@ export type Database = {
           first_collected_at?: string
           id?: string
           keywords?: string[]
+          kind?: string | null
           landing_url?: string | null
           last_checked_at?: string
           last_seen_active_at?: string | null
           last_shown_on?: string | null
+          market?: string | null
           media?: Database["public"]["Enums"]["ad_media"]
+          niche_id?: string | null
           platforms?: string[]
+          price_fcfa?: number | null
+          product_type?: string | null
+          relevant?: boolean | null
           source?: string
           source_ref?: string
           source_url?: string | null
@@ -839,6 +866,7 @@ export type Database = {
           recheck_after_hours: number
           recheck_batch: number
           run_requested_at: string | null
+          source_paused_until: string | null
           trends_every_hours: number
           updated_at: string
           video_max_mb: number
@@ -855,6 +883,7 @@ export type Database = {
           recheck_after_hours?: number
           recheck_batch?: number
           run_requested_at?: string | null
+          source_paused_until?: string | null
           trends_every_hours?: number
           updated_at?: string
           video_max_mb?: number
@@ -871,6 +900,7 @@ export type Database = {
           recheck_after_hours?: number
           recheck_batch?: number
           run_requested_at?: string | null
+          source_paused_until?: string | null
           trends_every_hours?: number
           updated_at?: string
           video_max_mb?: number
@@ -884,10 +914,12 @@ export type Database = {
           audience: string | null
           created_at: string
           description: string | null
+          dismissed_at: string | null
           id: string
           keywords: string[]
           language: string
           market: string
+          market_group: string | null
           missing_sources: string[]
           name: string
           price_max_fcfa: number | null
@@ -900,6 +932,7 @@ export type Database = {
           trends_checked_at: string | null
           trends_signal: Json | null
           updated_at: string
+          watch_signal: Json | null
         }
         Insert: {
           ads_signal?: Json | null
@@ -907,10 +940,12 @@ export type Database = {
           audience?: string | null
           created_at?: string
           description?: string | null
+          dismissed_at?: string | null
           id?: string
           keywords: string[]
           language?: string
           market: string
+          market_group?: string | null
           missing_sources?: string[]
           name: string
           price_max_fcfa?: number | null
@@ -923,6 +958,7 @@ export type Database = {
           trends_checked_at?: string | null
           trends_signal?: Json | null
           updated_at?: string
+          watch_signal?: Json | null
         }
         Update: {
           ads_signal?: Json | null
@@ -930,10 +966,12 @@ export type Database = {
           audience?: string | null
           created_at?: string
           description?: string | null
+          dismissed_at?: string | null
           id?: string
           keywords?: string[]
           language?: string
           market?: string
+          market_group?: string | null
           missing_sources?: string[]
           name?: string
           price_max_fcfa?: number | null
@@ -946,6 +984,7 @@ export type Database = {
           trends_checked_at?: string | null
           trends_signal?: Json | null
           updated_at?: string
+          watch_signal?: Json | null
         }
         Relationships: []
       }
@@ -1498,6 +1537,7 @@ export type Database = {
           advertiser_name: string | null
           advertiser_ref: string | null
           body: string | null
+          classified_at: string | null
           country: string | null
           creatives: Json | null
           creatives_status: string | null
@@ -1506,12 +1546,18 @@ export type Database = {
           first_collected_at: string | null
           id: string | null
           keywords: string[] | null
+          kind: string | null
           landing_url: string | null
           last_checked_at: string | null
           last_seen_active_at: string | null
           last_shown_on: string | null
+          market: string | null
           media: Database["public"]["Enums"]["ad_media"] | null
+          niche_id: string | null
           platforms: string[] | null
+          price_fcfa: number | null
+          product_type: string | null
+          relevant: boolean | null
           source: string | null
           source_ref: string | null
           source_url: string | null
@@ -1524,6 +1570,7 @@ export type Database = {
           advertiser_name?: string | null
           advertiser_ref?: string | null
           body?: string | null
+          classified_at?: string | null
           country?: string | null
           creatives?: Json | null
           creatives_status?: string | null
@@ -1532,12 +1579,18 @@ export type Database = {
           first_collected_at?: string | null
           id?: string | null
           keywords?: string[] | null
+          kind?: string | null
           landing_url?: string | null
           last_checked_at?: string | null
           last_seen_active_at?: string | null
           last_shown_on?: string | null
+          market?: string | null
           media?: Database["public"]["Enums"]["ad_media"] | null
+          niche_id?: string | null
           platforms?: string[] | null
+          price_fcfa?: number | null
+          product_type?: string | null
+          relevant?: boolean | null
           source?: string | null
           source_ref?: string | null
           source_url?: string | null
@@ -1550,6 +1603,7 @@ export type Database = {
           advertiser_name?: string | null
           advertiser_ref?: string | null
           body?: string | null
+          classified_at?: string | null
           country?: string | null
           creatives?: Json | null
           creatives_status?: string | null
@@ -1558,12 +1612,18 @@ export type Database = {
           first_collected_at?: string | null
           id?: string | null
           keywords?: string[] | null
+          kind?: string | null
           landing_url?: string | null
           last_checked_at?: string | null
           last_seen_active_at?: string | null
           last_shown_on?: string | null
+          market?: string | null
           media?: Database["public"]["Enums"]["ad_media"] | null
+          niche_id?: string | null
           platforms?: string[] | null
+          price_fcfa?: number | null
+          product_type?: string | null
+          relevant?: boolean | null
           source?: string | null
           source_ref?: string | null
           source_url?: string | null

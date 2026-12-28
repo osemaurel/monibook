@@ -2,10 +2,11 @@ import { assert, assertEquals, assertExists, assertMatch, assertStringIncludes }
 import { mergeAd } from "../_shared/market/ads.ts";
 import { scoreNiche, trendsSignal } from "../_shared/market/scoring.ts";
 import type { StoredAd } from "../_shared/market/types.ts";
-import { runMarketWatch, WATCH_BUDGET_MS } from "../_shared/market/watch.ts";
+import { runMarketWatch, SOURCE_PAUSE_HOURS, WATCH_BUDGET_MS } from "../_shared/market/watch.ts";
 import { createAdsService } from "../_shared/services/ads/index.ts";
 import type { AdRecord, AdsService, TrendsRequest } from "../_shared/services/ads/index.ts";
 import { createMarketWatchHandler } from "../market-watch/handler.ts";
+import { ServiceError } from "../_shared/services/types.ts";
 import { memoryMarket, recordingFetcher, trendsSignalFixture } from "./market-fakes.ts";
 
 const simulation = createAdsService("simulation");
@@ -297,6 +298,39 @@ Deno.test("market watch: a missing key stops the run with a clear message", asyn
   assertStringIncludes(store.runs[0].error!, "clé absente ou refusée");
   assert(result.allDone);
   assertEquals(store.ads.length, 0);
+});
+
+Deno.test("market watch: a source that refuses more requests pauses the collection instead of retrying", async () => {
+  const store = watchStore();
+  let calls = 0;
+  const refusing: AdsService = {
+    sourceKey: "ad_library",
+    search: () => {
+      calls++;
+      return Promise.reject(new ServiceError("rate_limited", true, "429"));
+    },
+    findByRef: () => Promise.reject(new ServiceError("rate_limited", true, "429")),
+    refFromUrl: () => null,
+    searchTrends: () => Promise.reject(new ServiceError("rate_limited", true, "429")),
+  };
+  const now = Date.parse("2026-12-28T15:45:00Z");
+  const deps = { store, ads: refusing, fetchCreative: recordingFetcher(), now: () => now, log: () => {} };
+
+  const first = await runMarketWatch(deps);
+  assertEquals(store.runs[0].status, "failed");
+  assertStringIncludes(store.runs[0].error!, "quota");
+  assertEquals(store.keywords[0].last_error, null, "the keyword itself is not blamed");
+  assertEquals(store.config.source_paused_until, new Date(now + SOURCE_PAUSE_HOURS * 3_600_000).toISOString());
+  assert(first.allDone, "no other worker is asked for");
+
+  // During the pause, a run does not even start.
+  const second = await runMarketWatch(deps);
+  assertEquals([second.runId, store.runs.length, calls], [null, 1, 1]);
+
+  // An admin's « run now » goes through.
+  store.config.run_requested_at = new Date(now).toISOString();
+  await runMarketWatch(deps);
+  assertEquals([store.runs.length, calls], [2, 2]);
 });
 
 Deno.test("market watch: hands over when the time budget is spent", async () => {

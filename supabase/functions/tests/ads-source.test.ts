@@ -230,7 +230,18 @@ Deno.test("ad source: missing key, refused key and overload map to stable errors
       }),
     ServiceError,
   );
-  assertEquals([busy.code, busy.retryable], ["service_unavailable", true]);
+  assertEquals([busy.code, busy.retryable], ["rate_limited", true]);
+
+  const down = await assertRejects(
+    () =>
+      createSearchApiAdapter({ apiKey: "k", fetch: recordingFetch({}, 503).fetch }).search({
+        query: "x",
+        country: "CI",
+        status: "all",
+      }),
+    ServiceError,
+  );
+  assertEquals([down.code, down.retryable], ["service_unavailable", true]);
 });
 
 Deno.test("duration counts the days between the first and the last day of delivery", () => {

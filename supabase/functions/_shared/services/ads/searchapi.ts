@@ -160,7 +160,10 @@ export function createSearchApiAdapter(options: { apiKey?: string; fetch?: Fetch
     if (response.status === 401 || response.status === 403) {
       throw new ServiceError("service_unavailable", false, `ads source refused the key (${response.status})`);
     }
-    if (response.status === 429 || response.status >= 500) {
+    if (response.status === 429) {
+      throw new ServiceError("rate_limited", true, "ads source refuses more requests (429)");
+    }
+    if (response.status >= 500) {
       throw new ServiceError("service_unavailable", true, `ads source error ${response.status}`);
     }
     if (!response.ok || !body) {

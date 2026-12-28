@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Tables } from "@/lib/database.types";
 import { formatDate } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
+import { isMarketGroup, type MarketGroup } from "./markets";
 
 /** A creative of a collected ad, copied into our storage (the source's links expire). */
 export interface StoredCreative {
@@ -11,11 +12,27 @@ export interface StoredCreative {
   mime: string;
 }
 
+/** What the watch looks for: digital products, or software sold as a subscription. */
+export const AD_KINDS = { digital: "Produits digitaux", saas: "SaaS" } as const;
+export type AdKind = keyof typeof AD_KINDS;
+
+export const PRODUCT_TYPES = {
+  ebook: "Ebook",
+  formation: "Formation",
+  coaching: "Coaching",
+  template: "Modèle",
+  logiciel: "Logiciel",
+  abonnement: "Abonnement",
+  autre: "Autre",
+} as const;
+export type ProductType = keyof typeof PRODUCT_TYPES;
+
 /** A collected ad, in Monibook's own words. */
 export interface Ad {
   id: string;
   source: string;
   advertiser: string;
+  advertiserRef: string | null;
   text: string | null;
   title: string | null;
   ctaText: string | null;
@@ -31,16 +48,29 @@ export interface Ad {
   durationDays: number | null;
   country: string | null;
   creatives: StoredCreative[];
+  /** Market of the keyword that found it. */
+  market: MarketGroup | null;
+  kind: AdKind | null;
+  nicheId: string | null;
+  productType: ProductType | null;
+  /** Only a price the ad states in FCFA. */
+  priceFcfa: number | null;
 }
 
 export const AD_COLUMNS =
-  "id, source, advertiser_name, body, title, cta_text, landing_url, source_url, platforms, media, variants, started_on, last_shown_on, last_seen_active_at, stopped, duration_days, country, creatives";
+  "id, source, advertiser_name, advertiser_ref, market, kind, niche_id, product_type, price_fcfa, body, title, cta_text, landing_url, source_url, platforms, media, variants, started_on, last_shown_on, last_seen_active_at, stopped, duration_days, country, creatives";
 
 type AdRow = Pick<
   Tables<"ad_overview">,
   | "id"
   | "source"
   | "advertiser_name"
+  | "advertiser_ref"
+  | "market"
+  | "kind"
+  | "niche_id"
+  | "product_type"
+  | "price_fcfa"
   | "body"
   | "title"
   | "cta_text"
@@ -63,6 +93,7 @@ export function toAd(row: AdRow): Ad {
     id: row.id ?? "",
     source: row.source ?? "",
     advertiser: row.advertiser_name ?? "Annonceur",
+    advertiserRef: row.advertiser_ref,
     text: row.body,
     title: row.title,
     ctaText: row.cta_text,
@@ -78,6 +109,11 @@ export function toAd(row: AdRow): Ad {
     durationDays: row.duration_days,
     country: row.country,
     creatives: Array.isArray(row.creatives) ? (row.creatives as unknown as StoredCreative[]) : [],
+    market: isMarketGroup(row.market) ? row.market : null,
+    kind: row.kind === "digital" || row.kind === "saas" ? row.kind : null,
+    nicheId: row.niche_id,
+    productType: row.product_type && row.product_type in PRODUCT_TYPES ? (row.product_type as ProductType) : null,
+    priceFcfa: row.price_fcfa,
   };
 }
 

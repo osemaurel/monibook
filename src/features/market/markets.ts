@@ -1,3 +1,20 @@
+/**
+ * Markets of the watch and of the niches: groups of countries. The ads of a market are those its target
+ * keywords find (the shops of the sales platforms used there).
+ */
+export const MARKET_GROUPS = {
+  fr_africa: "Afrique francophone",
+  en_africa: "Afrique anglophone",
+  international: "International",
+} as const;
+
+export type MarketGroup = keyof typeof MARKET_GROUPS;
+export const MARKET_GROUP_KEYS = Object.keys(MARKET_GROUPS) as MarketGroup[];
+
+export function isMarketGroup(value: unknown): value is MarketGroup {
+  return typeof value === "string" && value in MARKET_GROUPS;
+}
+
 /** Markets Monibook targets, by ISO code. Same list as the server (_shared/market/countries.ts). */
 export const MARKETS: Record<string, string> = {
   CI: "Côte d'Ivoire",

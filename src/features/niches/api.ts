@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type Ad, AD_COLUMNS, isDemoSource, toAd } from "@/features/market/ads";
+import { isDemoSource, PRODUCT_TYPES, type ProductType } from "@/features/market/ads";
+import { isMarketGroup, type MarketGroup } from "@/features/market/markets";
 import type { Json, Tables, TablesInsert } from "@/lib/database.types";
 import { queryKeys } from "@/lib/query-client";
 import { supabase } from "@/lib/supabase";
 
 /** One reason of a score: what a source measured and the points it brings, or null when still to analyse. */
 export interface ScoreReason {
-  source: "ads" | "trends";
+  /** « ads »: score of the hand-made catalogue, before niches came from the watch. */
+  source: "advertisers" | "durable" | "momentum" | "trends" | "ads";
   points: number | null;
   text: string;
 }
@@ -22,11 +24,33 @@ export interface NicheSignals {
     | null;
 }
 
+/** Measured on the ads of the niche in the watch. */
+export interface WatchSignal {
+  /** Advertisers with at least one ad still running. */
+  advertisers: number;
+  /** Ads of the niche still running. */
+  ads: number;
+  /** Of which running for `days` days or more. */
+  durableAds: number;
+  days: number;
+  /** First shown in the last 30 days. */
+  newAds: number;
+  /** Share of each kind of product, most sold first. */
+  productTypes: { type: ProductType; share: number }[];
+  priceMin: number | null;
+  priceMax: number | null;
+  measuredAt: string | null;
+}
+
 export interface Niche {
   id: string;
   name: string;
   description: string | null;
+  /** Country its search trends are measured in. */
   market: string;
+  /** Market the niche was found in. */
+  marketGroup: MarketGroup | null;
+  watch: WatchSignal | null;
   language: "fr" | "en";
   keywords: string[];
   audience: string | null;
@@ -47,10 +71,10 @@ export interface Niche {
 }
 
 export const NICHE_COLUMNS =
-  "id, name, description, market, language, keywords, audience, angle, promise, price_min_fcfa, price_max_fcfa, published, score, score_reasons, missing_sources, scored_at, measured_source:trends_signal->>source";
+  "id, name, description, market, market_group, watch_signal, trends_signal, language, keywords, audience, angle, promise, price_min_fcfa, price_max_fcfa, published, score, score_reasons, missing_sources, scored_at, measured_source:trends_signal->>source";
 
 /** The niche screen also shows the measured figures behind the score. */
-export const NICHE_DETAIL_COLUMNS = `${NICHE_COLUMNS}, ads_signal, trends_signal`;
+export const NICHE_DETAIL_COLUMNS = `${NICHE_COLUMNS}, ads_signal`;
 
 type NicheRow = Pick<
   Tables<"niches">,
@@ -70,7 +94,36 @@ type NicheRow = Pick<
   | "score_reasons"
   | "missing_sources"
   | "scored_at"
-> & { measured_source?: string | null; ads_signal?: Json | null; trends_signal?: Json | null };
+> & {
+  measured_source?: string | null;
+  ads_signal?: Json | null;
+  trends_signal?: Json | null;
+  market_group?: string | null;
+  watch_signal?: Json | null;
+};
+
+function toWatchSignal(value: Json | null | undefined): WatchSignal | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const num = (v: Json | undefined) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  const types = value.product_types && typeof value.product_types === "object" && !Array.isArray(value.product_types)
+    ? Object.entries(value.product_types)
+      .filter((entry): entry is [ProductType, number] => entry[0] in PRODUCT_TYPES && typeof entry[1] === "number")
+    : [];
+  const typed = types.reduce((sum, [, n]) => sum + n, 0);
+  return {
+    advertisers: num(value.advertisers) ?? 0,
+    ads: num(value.ads) ?? 0,
+    durableAds: num(value.long_running_ads) ?? 0,
+    days: num(value.long_running_days) ?? 30,
+    newAds: num(value.new_ads_30d) ?? 0,
+    productTypes: types
+      .map(([type, n]) => ({ type, share: typed ? Math.round((n / typed) * 100) : 0 }))
+      .sort((a, b) => b.share - a.share),
+    priceMin: num(value.price_min_fcfa),
+    priceMax: num(value.price_max_fcfa),
+    measuredAt: typeof value.measured_at === "string" ? value.measured_at : null,
+  };
+}
 
 function toSignals(ads: Json | null | undefined, trends: Json | null | undefined): NicheSignals {
   const record = (value: Json | null | undefined) =>
@@ -102,6 +155,8 @@ export function toNiche(row: NicheRow): Niche {
     name: row.name,
     description: row.description,
     market: row.market,
+    marketGroup: isMarketGroup(row.market_group) ? row.market_group : null,
+    watch: toWatchSignal(row.watch_signal),
     language: row.language === "en" ? "en" : "fr",
     keywords: row.keywords,
     audience: row.audience,
@@ -124,7 +179,6 @@ export const nicheKeys = {
   all: ["niches"] as const,
   published: ["niches", "published"] as const,
   one: (id: string) => ["niches", "one", id] as const,
-  ads: (id: string, source: string | null) => ["niches", "ads", id, source ?? ""] as const,
 };
 
 /** The published catalogue, best measured niches first; the ones still to analyse come last. */
@@ -152,30 +206,6 @@ export function useNiche(nicheId: string | null | undefined) {
       const { data, error } = await supabase.from("niches").select(NICHE_DETAIL_COLUMNS).eq("id", nicheId!).maybeSingle();
       if (error) throw error;
       return data ? toNiche(data) : null;
-    },
-  });
-}
-
-/**
- * Ads of the niche's keywords in its market, longest delivery first, from the source in use only:
- * demonstration ads never mix with real ones.
- */
-export function useNicheAds(niche: Niche | null | undefined, source: string | null | undefined, limit = 12) {
-  return useQuery({
-    queryKey: nicheKeys.ads(niche?.id ?? "", source ?? null),
-    enabled: !!niche && source !== undefined,
-    queryFn: async (): Promise<Ad[]> => {
-      let query = supabase
-        .from("ad_overview")
-        .select(AD_COLUMNS)
-        .eq("country", niche!.market)
-        .overlaps("keywords", niche!.keywords.map((k) => k.trim().toLowerCase()))
-        .order("duration_days", { ascending: false, nullsFirst: false })
-        .limit(limit);
-      if (source) query = query.eq("source", source);
-      const { data, error } = await query;
-      if (error) throw error;
-      return data.map(toAd);
     },
   });
 }

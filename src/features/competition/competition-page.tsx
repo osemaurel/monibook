@@ -1,5 +1,6 @@
-import { FileText, ImagePlus, Link2, Megaphone, ScanSearch, X } from "lucide-react";
+import { FileText, ImagePlus, Link2, ScanSearch, X } from "lucide-react";
 import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
+import { Link } from "react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -13,16 +14,14 @@ import { JobProgress } from "@/features/jobs/job-progress";
 import { isActive } from "@/features/jobs/jobs-cache";
 import { LiveJobProgress } from "@/features/jobs/live-job";
 import { useCreateJob, useProjectJobs } from "@/features/jobs/use-jobs";
-import { AdCard } from "@/features/market/ad-card";
-import { isDemoSource, useCurrentAdSource } from "@/features/market/ads";
-import { useNiche, useNicheAds } from "@/features/niches/api";
 import { ACCEPTED_COVER_TYPES, MAX_COVER_INPUT_BYTES } from "@/features/projects/cover";
 import type { Project } from "@/features/projects/project";
 import { useCurrentProject } from "@/features/projects/project-context";
+import { useModuleSwitches } from "@/features/settings/public-settings";
 import { formatCredits } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { AnalysisCard } from "./analysis-card";
-import { uploadScreenshot, useAnalyses, useProjectNicheId } from "./api";
+import { uploadScreenshot, useAnalyses } from "./api";
 import { adRefFromInput, ANALYSIS_JOB_KIND, NOTE_MAX_LENGTH } from "./config";
 
 type Mode = "link" | "upload";
@@ -184,73 +183,11 @@ function AnalysisForm({ project }: { project: Project }) {
   );
 }
 
-/** Long-running ads of the niche the project comes from, each one ready to analyse. */
-function NicheAdsToAnalyse({ project, nicheId }: { project: Project; nicheId: string }) {
-  const niche = useNiche(nicheId);
-  const source = useCurrentAdSource();
-  const ads = useNicheAds(niche.data, source.isPending ? undefined : source.data ?? null, 6);
-  const check = useCreditCheck(ANALYSIS_JOB_KIND);
-  const createJob = useCreateJob();
-  const [launching, setLaunching] = useState<string | null>(null);
-
-  if (niche.isPending || source.isPending || ads.isPending) return <Skeleton className="h-24 w-full" />;
-  if (!niche.data || !ads.data || ads.data.length === 0) return null;
-
-  async function analyse(adId: string) {
-    setLaunching(adId);
-    try {
-      await createJob.mutateAsync({ kind: ANALYSIS_JOB_KIND, projectId: project.id, input: { source: "stored", ad_id: adId } });
-      toast.success("Analyse lancée. Le rapport sera enregistré dans ce projet.");
-    } catch (launchError) {
-      toast.error(launchError instanceof Error ? launchError.message : "Le lancement n'a pas abouti.");
-    } finally {
-      setLaunching(null);
-    }
-  }
-
-  return (
-    <section className="flex flex-col gap-3">
-      <div>
-        <h2 className="flex items-center gap-2 text-body text-muted-foreground">
-          <Megaphone className="size-4" aria-hidden /> Les publicités qui durent dans votre niche
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          {niche.data.name} · durée comptée de la première à la dernière diffusion connue.
-        </p>
-      </div>
-      {isDemoSource(source.data) && (
-        <p className="rounded-lg border bg-muted/50 px-4 py-2.5 text-body text-muted-foreground">
-          Démonstration : ces publicités servent d'exemple et ne proviennent pas d'un vrai marché.
-        </p>
-      )}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-      {ads.data.map((ad) => (
-        <AdCard
-          key={ad.id}
-          ad={ad}
-          action={
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={launching !== null || !check.affordable}
-              onClick={() => analyse(ad.id)}
-            >
-              {launching === ad.id ? "Lancement…" : launchLabel(check, "Analyser")}
-            </Button>
-          }
-        />
-      ))}
-      </div>
-    </section>
-  );
-}
-
 export function CompetitionPage() {
   const project = useCurrentProject();
+  const switches = useModuleSwitches();
   const analyses = useAnalyses(project.id);
   const jobs = useProjectJobs(project.id);
-  const nicheId = useProjectNicheId(project.id);
 
   const analysisJobs = (jobs.data ?? []).filter((job) => job.kind === ANALYSIS_JOB_KIND);
   const active = analysisJobs.filter(isActive);
@@ -266,6 +203,11 @@ export function CompetitionPage() {
           Collez le lien d'une publicité ou déposez sa capture : la créative et son texte sont analysés face à votre
           projet. Aucune dépense ni aucun résultat de l'annonceur n'est inventé.
         </p>
+        {switches.competition && (
+          <Link to="/veille" className="mt-1 inline-flex text-body font-medium underline underline-offset-4">
+            Trouver une publicité dans la Veille
+          </Link>
+        )}
       </div>
 
       <section className="flex flex-col gap-4 rounded-card border bg-card shadow-card p-3">
@@ -288,8 +230,6 @@ export function CompetitionPage() {
           {analyses.data!.map((analysis, index) => <AnalysisCard key={analysis.id} analysis={analysis} open={index === 0} />)}
         </section>
       )}
-
-      {nicheId.data && <NicheAdsToAnalyse project={project} nicheId={nicheId.data} />}
     </div>
   );
 }

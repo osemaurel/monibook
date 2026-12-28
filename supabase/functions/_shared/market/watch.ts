@@ -33,9 +33,17 @@ const emptyStats = (): RunStats => ({
   niches_refreshed: 0,
 });
 
+/** How long the collection waits when the source refuses more requests (quota spent, too many calls). */
+export const SOURCE_PAUSE_HOURS = 3;
+
 /** Without a usable source, every keyword would fail the same way: the run stops at once. */
 function isSourceDown(error: unknown): boolean {
-  return error instanceof ServiceError && error.code === "service_unavailable" && !error.retryable;
+  return error instanceof ServiceError &&
+    ((error.code === "service_unavailable" && !error.retryable) || error.code === "rate_limited");
+}
+
+function isRateLimited(error: unknown): boolean {
+  return error instanceof ServiceError && error.code === "rate_limited";
 }
 
 /**
@@ -50,6 +58,10 @@ export async function runMarketWatch(deps: WatchDeps): Promise<WatchOutcome> {
   const stats = emptyStats();
   const config = await store.getConfig();
   if (!config.enabled) return { runId: null, allDone: true, stats };
+  // The source said « no more for now »: asking again every quarter of an hour changes nothing.
+  // An admin's « run now » still goes through.
+  const paused = config.source_paused_until && Date.parse(config.source_paused_until) > deps.now();
+  if (paused && !config.run_requested_at) return { runId: null, allDone: true, stats };
 
   const source = ads.sourceKey;
   const runId = await store.startRun(config.run_requested_at ? "admin" : "schedule", source);
@@ -139,7 +151,12 @@ export async function runMarketWatch(deps: WatchDeps): Promise<WatchOutcome> {
     };
   } catch (error) {
     deps.log("market watch failed", { detail: String(error) });
-    const message = isSourceDown(error)
+    if (isRateLimited(error)) {
+      await store.pauseSource(new Date(deps.now() + SOURCE_PAUSE_HOURS * 3_600_000).toISOString());
+    }
+    const message = isRateLimited(error)
+      ? `La source des publicités refuse de nouvelles demandes (quota du compte atteint ou trop de demandes). Nouvel essai dans ${SOURCE_PAUSE_HOURS} h.`
+      : isSourceDown(error)
       ? "La source des publicités est indisponible (clé absente ou refusée). La collecte reprendra au prochain passage."
       : "La collecte s'est interrompue sur une erreur. Elle reprendra au prochain passage.";
     await store.finishRun(runId, stats, "failed", message);

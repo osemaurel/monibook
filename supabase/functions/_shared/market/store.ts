@@ -29,6 +29,10 @@ export function createSupabaseMarketStore(admin: SupabaseClient): MarketStore {
       const { error } = await admin.rpc("release_market_watch", { p_all_done: allDone });
       check(error, "release market watch");
     },
+    async pauseSource(until) {
+      const { error } = await admin.from("market_watch_config").update({ source_paused_until: until }).eq("id", true);
+      check(error, "pause market watch");
+    },
     async kick() {
       const { error } = await admin.rpc("kick_market_watch");
       check(error, "kick market watch");

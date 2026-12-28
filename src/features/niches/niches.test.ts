@@ -12,6 +12,8 @@ const niche: Niche = {
   name: "Cuisine rapide et économique",
   description: null,
   market: "CI",
+  marketGroup: "fr_africa",
+  watch: null,
   language: "fr",
   keywords: ["recettes rapides"],
   audience: "Mères actives",

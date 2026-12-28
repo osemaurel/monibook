@@ -220,13 +220,28 @@ export const router = createBrowserRouter([
             children: [
               {
                 path: "niches",
-                handle: BARE,
+                handle: WIDE,
                 lazy: async () => ({ Component: (await import("@/features/niches/niches-page")).NichesPage }),
               },
               {
                 path: "niches/:nicheId",
-                handle: BARE,
+                handle: WIDE,
                 lazy: async () => ({ Component: (await import("@/features/niches/niche-page")).NichePage }),
+              },
+            ],
+          },
+          {
+            element: <RequireModule module="competition" />,
+            children: [
+              {
+                path: "veille",
+                handle: WIDE,
+                lazy: async () => ({ Component: (await import("@/features/watch/watch-page")).WatchPage }),
+              },
+              {
+                path: "veille/:adId",
+                handle: WIDE,
+                lazy: async () => ({ Component: (await import("@/features/watch/ad-page")).AdPage }),
               },
             ],
           },

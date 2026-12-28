@@ -83,6 +83,10 @@ export function memoryMarket(
       return Promise.resolve();
     },
     kick: () => Promise.resolve(),
+    pauseSource(until) {
+      store.config.source_paused_until = until;
+      return Promise.resolve();
+    },
     startRun(trigger, source) {
       const id = crypto.randomUUID();
       store.runs.push({ id, trigger, source });

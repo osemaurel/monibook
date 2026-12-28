@@ -1,4 +1,4 @@
-import { Bell, CircleHelp, Coins, Compass, Folder, House, LifeBuoy, type LucideIcon } from "lucide-react";
+import { Bell, CircleHelp, Coins, Compass, Folder, House, LifeBuoy, type LucideIcon, Radar } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useMatches } from "react-router";
 import { AccountMenu, initials } from "@/components/account-menu";
@@ -21,14 +21,17 @@ interface NavItem {
   label: string;
   icon: LucideIcon;
   end: boolean;
-  module?: "niches";
+  module?: "niches" | "competition";
+  /** Left out of the phone's bottom bar (five places): reachable from the account menu there. */
+  desktopOnly?: boolean;
 }
 
 const NAV: NavItem[] = [
   { to: "/", label: "Accueil", icon: House, end: true },
   { to: "/niches", label: "Niches", icon: Compass, end: false, module: "niches" },
+  { to: "/veille", label: "Veille", icon: Radar, end: false, module: "competition" },
   { to: "/projets", label: "Projets", icon: Folder, end: false },
-  { to: "/credits", label: "Crédits", icon: Coins, end: false },
+  { to: "/credits", label: "Crédits", icon: Coins, end: false, desktopOnly: true },
   { to: "/support", label: "Aide", icon: LifeBuoy, end: false },
 ];
 
@@ -160,7 +163,7 @@ function MobileBottomBar({ nav }: { nav: NavItem[] }) {
       aria-label="Navigation principale"
       className="fixed inset-x-0 bottom-0 z-40 flex border-t border-frame-line bg-frame bg-[linear-gradient(180deg,var(--frame)_20%,#0e2a73)] pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      {nav.map(({ to, label, icon, end }) => (
+      {nav.filter((item) => !item.desktopOnly).map(({ to, label, icon, end }) => (
         <NavLink
           key={to}
           to={to}

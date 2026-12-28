@@ -49,6 +49,8 @@ export function toJobError(error: unknown): JobError {
         return new JobError("content_rejected", false, error.message);
       case "service_unavailable":
         return new JobError("service_unavailable", error.retryable, error.message);
+      case "rate_limited":
+        return new JobError("service_unavailable", true, error.message);
       case "service_failed":
         return new JobError("generation_failed", error.retryable, error.message);
     }
