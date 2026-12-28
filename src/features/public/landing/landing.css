@@ -2,7 +2,7 @@
 @font-face{font-family:"Monibook Serif Display";src:url("./fonts/monibook-serif-display.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"Monibook Serif Text";src:url("./fonts/monibook-serif-text.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
 .lp *{box-sizing:border-box}
-.lp{margin:0;background:#FCFAF9;color:#25172A;font-family:"Inter Variable",Inter,system-ui,sans-serif;font-size:16px;line-height:24px;letter-spacing:-.48px;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;min-height:100dvh}
+.lp{margin:0;background:#FFFFFF;color:#25172A;font-family:"Inter Variable",Inter,system-ui,sans-serif;font-size:16px;line-height:24px;letter-spacing:-.48px;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip;min-height:100dvh}
 .lp p,.lp h1,.lp h2,.lp h3,.lp ul{margin:0;font-weight:inherit;font-size:inherit;line-height:inherit}
 .lp a{color:inherit;text-decoration:none}
 .lp button{font:inherit;letter-spacing:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -10,7 +10,7 @@
 .lp section,.lp footer{position:relative}
 .lp .abs{position:absolute}
 .lp .ic{display:inline-block;flex:none}
-.lp .cream{background:#FFFBF4}
+.lp .cream{background:#FFFFFF}
 
 .lp [data-a]{opacity:.001;transform:translateY(30px)}
 .lp [data-a].in{opacity:1;transform:none}
@@ -104,8 +104,8 @@
 .lp .tn{font-weight:500;color:#25172A}
 .lp .tr{margin-top:4px;color:rgba(37,23,42,.6)}
 .lp .t-fade{position:absolute;top:0;bottom:0;width:101px;z-index:2;pointer-events:none}
-.lp .t-fade.l{left:0;background:linear-gradient(90deg,#FFFBF4 0%,rgba(255,251,244,0) 100%)}
-.lp .t-fade.r{right:0;background:linear-gradient(270deg,#FFFBF4 0%,rgba(255,251,244,0) 100%)}
+.lp .t-fade.l{left:0;background:linear-gradient(90deg,#FFFFFF 0%,rgba(255,255,255,0) 100%)}
+.lp .t-fade.r{right:0;background:linear-gradient(270deg,#FFFFFF 0%,rgba(255,255,255,0) 100%)}
 .lp .t-arrow{position:absolute;top:115px;width:40px;height:40px;border-radius:50px;background:#fff;box-shadow:0 0 0 1px rgba(37,23,42,.1),0 4px 12px rgba(37,23,42,.08);z-index:3;overflow:hidden}
 .lp .t-arrow svg{display:block;margin:auto}
 .lp .t-arrow.l{left:25px}
@@ -127,7 +127,7 @@
 .lp .step.img-l .st-txt{grid-column:2;grid-row:1;padding-left:70px}
 .lp .st-img{position:relative;width:550px;max-width:100%;height:auto;aspect-ratio:550/457.2;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(37,23,42,.06)}
 .lp .num{position:relative;width:40px;height:40px;border-radius:50px;background:linear-gradient(90deg,rgb(210,231,255) 0%,rgb(170,171,250) 45%,rgb(159,150,88) 100%);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
-.lp .num::before{content:"";position:absolute;left:2.5px;top:2.5px;width:35px;height:35px;border-radius:50px;background:#FFFBF4}
+.lp .num::before{content:"";position:absolute;left:2.5px;top:2.5px;width:35px;height:35px;border-radius:50px;background:#FFFFFF}
 .lp .num span{position:relative;font-size:18.4px;line-height:25.76px;font-weight:600;letter-spacing:-.644px;color:#181229}
 .lp .st-p{margin-top:16px;max-width:360px;font-size:18.4px;line-height:25.76px;letter-spacing:-.644px;color:rgba(37,23,42,.8)}
 .lp .st-btn{margin-top:19.5px}
@@ -165,7 +165,7 @@
 
 .lp .about{height:678px;overflow:hidden}
 .lp .about-bg{position:absolute;left:0;top:0;width:100%;height:100%}
-.lp .about-fade{position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(0deg,#FFFBF4 0%,rgba(255,251,245,0) 100%)}
+.lp .about-fade{position:absolute;left:0;right:0;bottom:0;height:100px;background:linear-gradient(0deg,#FFFFFF 0%,rgba(255,255,255,0) 100%)}
 .lp .about-copy{position:relative;padding-top:150px;text-align:center}
 .lp .about-p{max-width:600px;margin:29.6px auto 0;color:#25172A}
 .lp .about-p.p2{margin-top:24px}
@@ -486,7 +486,7 @@
   radial-gradient(24% 62% at 92% 10%,rgba(255,128,70,.92),rgba(255,128,70,0)),
   radial-gradient(28% 52% at 78% 38%,rgba(255,190,160,.7),rgba(255,190,160,0)),
   radial-gradient(36% 46% at 18% 62%,rgba(200,220,245,.65),rgba(200,220,245,0)),
-  #FFFBF4}
+  #FFFFFF}
 
 /* cta */
 .lp .cta-bg{position:absolute;inset:0;--cta-m:
