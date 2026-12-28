@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useLegal, useModuleSwitches, useOffers } from "@/features/settings/public-settings";
 import { useEntranceAnimations } from "./landing/motion";
 import { Compare, EbookShowcase, Faq, FinalCta, Footer, Mission, Steps } from "./landing/sections-bottom";
-import { Features, Hero, Hooks, Nav, Promises, Topics } from "./landing/sections-top";
+import { Features, Hero, Hooks, Nav, Promises } from "./landing/sections-top";
 import { usePageMeta } from "./public-layout";
 import "./landing/landing.css";
 
@@ -40,7 +40,6 @@ export function LandingPage() {
       <Nav />
       <main>
         <Hero />
-        <Topics />
         <Features switches={switches} />
         <Hooks switches={switches} />
         <Promises />
