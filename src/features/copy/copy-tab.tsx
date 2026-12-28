@@ -22,10 +22,7 @@ export function CopyTab({ module }: { module: ProjectModule }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-lg bg-muted p-3 text-body">
-        <p className="font-medium">{saved.length > 0 ? "Ce module produit :" : "Ce module produira :"}</p>
-        <p className="text-muted-foreground">{module.produces}</p>
-      </div>
+      <p className="text-body text-muted-foreground">{module.produces}</p>
       {(active.data ?? []).map((job) => {
         const type = ALL_COPY_TYPES.find((t) => t.kind === job.kind);
         return <LiveJobProgress key={job.id} job={job} href={`textes?type=${type?.id ?? ""}`} />;

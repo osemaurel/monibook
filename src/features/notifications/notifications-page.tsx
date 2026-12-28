@@ -12,6 +12,8 @@ import {
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/illustration";
+import { ILLUSTRATIONS } from "@/components/illustrations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -84,13 +86,10 @@ export function NotificationsPage() {
       {notifications.isPending && <Skeleton className="h-40 w-full rounded-card" />}
       {notifications.isError && <p className="text-body text-destructive">Les notifications n'ont pas pu être chargées.</p>}
       {notifications.data?.length === 0 && (
-        <div className="flex min-h-[168px] flex-col items-center justify-center gap-2 rounded-card bg-muted p-4 text-center">
-          <Bell className="size-5 text-muted-foreground" aria-hidden />
-          <p className="max-w-md text-caption text-muted-foreground">
-            Aucune notification. Vous serez prévenu ici de la fin de vos longues générations, de vos paiements et des
-            réponses du support.
-          </p>
-        </div>
+        <EmptyState image={ILLUSTRATIONS.notifications}>
+          Aucune notification. Vous serez prévenu ici de la fin de vos longues générations, de vos paiements et des
+          réponses du support.
+        </EmptyState>
       )}
       {[...days.entries()].map(([day, items]) => (
         <section key={day} className="flex flex-col gap-3">

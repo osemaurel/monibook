@@ -4,6 +4,8 @@ import { Link } from "react-router";
 import { DropdownMenu } from "radix-ui";
 import { PageHeaderBar } from "@/components/app-shell";
 import { SecondaryPanel } from "@/components/secondary-panel";
+import { Illustration } from "@/components/illustration";
+import { ILLUSTRATIONS } from "@/components/illustrations";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -266,15 +268,9 @@ export function ProjectsPage() {
         {projects.isError && <p className="text-body text-destructive">Vos projets n'ont pas pu être chargés.</p>}
         {projects.isSuccess && shown.length === 0 && (
           <div className="flex min-h-[318px] flex-col items-center justify-center gap-3 p-6 text-center">
-            <span className="relative mb-2 block h-24 w-40" aria-hidden>
-              <span className="absolute top-4 left-0 h-20 w-32 rounded-xl border bg-muted/60" />
-              <span className="absolute top-0 left-4 grid h-20 w-34 grid-cols-2 gap-1.5 rounded-xl border bg-background shadow-card p-2.5 shadow-affordance-bordered">
-                <span className="rounded-md bg-muted" />
-                <span className="rounded-md bg-muted" />
-                <span className="col-span-2 h-1.5 w-2/3 rounded bg-muted" />
-              </span>
-              <Folder className="absolute top-1 right-1 size-5 fill-brand text-brand" />
-            </span>
+            {all.length === 0 && (
+              <Illustration image={ILLUSTRATIONS.projects} sizes="320px" className="mb-2 aspect-video w-full max-w-80 rounded-xl" />
+            )}
             <p className="text-title font-semibold">
               {all.length === 0 ? "Aucun projet pour l'instant" : "Aucun projet ne correspond"}
             </p>

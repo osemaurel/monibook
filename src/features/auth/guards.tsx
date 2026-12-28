@@ -1,6 +1,8 @@
 import { Loader2 } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { Link, Navigate, Outlet, useLocation } from "react-router";
+import { Illustration } from "@/components/illustration";
+import { ILLUSTRATIONS } from "@/components/illustrations";
 import { Button } from "@/components/ui/button";
 import { usePaymentAvailability } from "@/features/payments/api";
 import { AccessOfferCard } from "@/features/payments/offers";
@@ -74,6 +76,7 @@ function AccessGate({ email }: { email: string | undefined }) {
 
   return (
     <GateLayout>
+      <Illustration image={ILLUSTRATIONS.access} sizes="320px" className="aspect-video w-full max-w-80 rounded-xl" />
       <p className="max-w-sm">
         Votre compte <strong className="[overflow-wrap:anywhere]">{email}</strong> est bien créé
         {sellable ? ". Activez votre accès pour commencer." : ", mais votre accès à Monibook n'est pas encore actif."}

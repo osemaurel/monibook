@@ -22,10 +22,7 @@ export function CompetitionTab({ module }: { module: ProjectModule }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-lg bg-muted p-3 text-body">
-        <p className="font-medium">{list.length > 0 ? "Ce module produit :" : "Ce module produira :"}</p>
-        <p className="text-muted-foreground">{module.produces}</p>
-      </div>
+      <p className="text-body text-muted-foreground">{module.produces}</p>
       {active.map((job) => <LiveJobProgress key={job.id} job={job} href="concurrence" />)}
       {list.length > 0 && (
         <section className="flex flex-col gap-2">

@@ -2,6 +2,7 @@ import { ArrowLeft, PauseCircle, RotateCw, SearchX, WifiOff } from "lucide-react
 import { createBrowserRouter, isRouteErrorResponse, Link, Outlet, useRouteError } from "react-router";
 import { AppShell, type RouteHandle } from "@/components/app-shell";
 import { StatusScreen } from "@/components/creation-kit";
+import { ILLUSTRATIONS } from "@/components/illustrations";
 import { MemberShell } from "@/components/member-shell";
 import { Button } from "@/components/ui/button";
 import { RequireAccess, RequireAuth } from "@/features/auth/guards";
@@ -26,7 +27,7 @@ function BackHome() {
 
 function NotFound() {
   return (
-    <StatusScreen icon={SearchX} title="Cette page n'existe pas." action={<BackHome />}>
+    <StatusScreen image={ILLUSTRATIONS.niches} title="Cette page n'existe pas." action={<BackHome />}>
       Le lien est peut-être incomplet, ou la page a été déplacée.
     </StatusScreen>
   );

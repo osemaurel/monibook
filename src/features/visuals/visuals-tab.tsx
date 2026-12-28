@@ -32,10 +32,7 @@ export function VisualsTab({ module }: { module: ProjectModule }) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="rounded-lg bg-muted p-3 text-body">
-        <p className="font-medium">{total > 0 ? "Ce module produit :" : "Ce module produira :"}</p>
-        <p className="text-muted-foreground">{module.produces}</p>
-      </div>
+      <p className="text-body text-muted-foreground">{module.produces}</p>
       {active.map((batch) => <LiveJobProgress key={batch.job.id} job={batch.job} href="visuels" />)}
       {latestDone && (
         <section className="flex flex-col gap-2">

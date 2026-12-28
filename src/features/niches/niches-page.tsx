@@ -4,6 +4,8 @@ import { Link, useNavigate } from "react-router";
 import { DropdownMenu } from "radix-ui";
 import { CreditsButton } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/illustration";
+import { ILLUSTRATIONS } from "@/components/illustrations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { marketName } from "@/features/market/markets";
 import { formatFcfaRange } from "@/lib/format";
@@ -188,7 +190,7 @@ export function NichesPage() {
         {niches.isPending && <Skeleton className="h-64 w-full rounded-xl" />}
         {niches.isError && <p className="text-body text-destructive">Les niches n'ont pas pu être chargées. Vérifiez votre connexion.</p>}
         {niches.data?.length === 0 && (
-          <p className="rounded-card bg-muted p-6 text-center text-caption text-muted-foreground">Aucune niche n'est publiée pour le moment.</p>
+          <EmptyState image={ILLUSTRATIONS.niches}>Aucune niche n'est publiée pour le moment.</EmptyState>
         )}
 
         {shown.length > 0 && (

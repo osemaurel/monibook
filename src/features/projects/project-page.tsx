@@ -2,8 +2,11 @@ import { CircleCheck, FlaskConical, Info } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
+import { Illustration } from "@/components/illustration";
+import { type IllustrationImage, ILLUSTRATIONS } from "@/components/illustrations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatFcfa } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { ModuleTab } from "./module-tab";
 import { type ProjectModule, useAvailableModules, useLaunchRequirements } from "./modules";
 import { LANGUAGE_LABELS, PROJECT_STATUS_LABELS } from "./project";
@@ -20,22 +23,40 @@ function MetaItem({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** One module of the overview, as a panel: title row, then its summary and launch button. */
+const MODULE_ILLUSTRATIONS: Record<string, IllustrationImage> = {
+  ebook: ILLUSTRATIONS.ebook,
+  visuals: ILLUSTRATIONS.visuals,
+  videos: ILLUSTRATIONS.videos,
+  texts: ILLUSTRATIONS.copy,
+  competition: ILLUSTRATIONS.competition,
+};
+
+/** One module of the overview, as a card: its picture, title row, then its summary and launch button. */
 function ModulePanel({ module }: { module: ProjectModule }) {
   const Icon = moduleIcon(module.id) ?? FlaskConical;
   const path = modulePath(module.id);
+  const image = MODULE_ILLUSTRATIONS[module.id];
   return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-card border bg-card shadow-card p-3">
-      <header className="flex h-7 items-center gap-2">
-        <Icon className="size-4 text-muted-foreground" aria-hidden />
-        <h2 className="text-lead font-medium">{module.tabLabel}</h2>
-        {path && (
-          <Button size="sm" className="ml-1" asChild>
-            <Link to={path}>Ouvrir</Link>
-          </Button>
-        )}
-      </header>
-      <ModuleTab module={module} />
+    <section className={cn("flex min-w-0 flex-col rounded-card border bg-card shadow-card", image ? "p-2" : "p-3")}>
+      {image && (
+        <Illustration
+          image={image}
+          sizes="(min-width: 1280px) 45vw, (min-width: 768px) 70vw, 100vw"
+          className="aspect-[21/9] w-full rounded-xl"
+        />
+      )}
+      <div className={cn("flex flex-col gap-3", image && "px-2.5 pt-3.5 pb-2.5")}>
+        <header className="flex h-7 items-center gap-2">
+          {!image && <Icon className="size-4 text-muted-foreground" aria-hidden />}
+          <h2 className="text-lead font-semibold">{module.tabLabel}</h2>
+          {path && (
+            <Button size="sm" className="ml-1" asChild>
+              <Link to={path}>Ouvrir</Link>
+            </Button>
+          )}
+        </header>
+        <ModuleTab module={module} />
+      </div>
     </section>
   );
 }

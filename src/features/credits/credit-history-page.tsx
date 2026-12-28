@@ -2,6 +2,8 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { Coins, History } from "lucide-react";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/illustration";
+import { ILLUSTRATIONS } from "@/components/illustrations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { jobKindLabel } from "@/features/jobs/job-kinds";
 import { usePaymentAvailability } from "@/features/payments/api";
@@ -114,9 +116,7 @@ export function CreditHistoryPage() {
         {history.isPending && <Skeleton className="h-40 w-full rounded-xl" />}
         {history.isError && <p className="text-body text-destructive">L'historique n'a pas pu être chargé.</p>}
         {history.isSuccess && rows.length === 0 && (
-          <p className="flex min-h-[120px] items-center justify-center rounded-card bg-muted p-4 text-caption text-muted-foreground">
-            Aucune opération pour le moment.
-          </p>
+          <EmptyState image={ILLUSTRATIONS.credits}>Aucune opération pour le moment.</EmptyState>
         )}
 
         {rows.length > 0 && (

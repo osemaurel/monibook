@@ -2,7 +2,9 @@ import { ArrowLeft, MessageSquare, MessageSquarePlus, MessagesSquare, Send } fro
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
-import { EmptyArea, PageIntro, Panel } from "@/components/creation-kit";
+import { PageIntro, Panel } from "@/components/creation-kit";
+import { EmptyState } from "@/components/illustration";
+import { ILLUSTRATIONS } from "@/components/illustrations";
 import { Badge } from "@/components/ui/badge";
 import { LEGAL_LINKS } from "@/features/public/public-layout";
 import { Button } from "@/components/ui/button";
@@ -93,7 +95,7 @@ export function SupportPage() {
         </h2>
         {tickets.isPending && <Skeleton className="h-24 w-full" />}
         {tickets.isError && <p className="text-sm text-destructive">Vos demandes n'ont pas pu être chargées.</p>}
-        {tickets.data?.length === 0 && <EmptyArea>Aucune demande pour le moment.</EmptyArea>}
+        {tickets.data?.length === 0 && <EmptyState image={ILLUSTRATIONS.support}>Aucune demande pour le moment.</EmptyState>}
         {tickets.data && tickets.data.length > 0 && (
           <ul className="divide-y overflow-hidden rounded-card border bg-card shadow-card">
             {tickets.data.map((ticket) => {

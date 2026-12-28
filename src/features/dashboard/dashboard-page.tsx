@@ -14,12 +14,13 @@ import { ProjectCover } from "@/features/projects/project-cover";
 import { useProjects } from "@/features/projects/use-projects";
 import { useModuleSwitches } from "@/features/settings/public-settings";
 import { formatInteger } from "@/lib/format";
-import { type Illustration, ILLUSTRATIONS } from "./illustrations";
+import { Illustration } from "@/components/illustration";
+import { type IllustrationImage, ILLUSTRATIONS } from "@/components/illustrations";
 
 /** A home card: an illustration, a title, a short line of live information and one action. */
 function HomeCard({ to, image, title, label, children, action }: {
   to: string;
-  image: Illustration;
+  image: IllustrationImage;
   title: ReactNode;
   label: string;
   children: ReactNode;
@@ -28,17 +29,7 @@ function HomeCard({ to, image, title, label, children, action }: {
   return (
     <section className="group/card relative flex w-[304px] shrink-0 flex-col overflow-hidden rounded-card border bg-card p-2 shadow-card transition-[border-color] duration-150 hover:border-foreground/35">
       <Link to={to} className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={label} />
-      <img
-        src={image.src}
-        srcSet={image.srcSet}
-        sizes="288px"
-        width={288}
-        height={162}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className="pointer-events-none aspect-video w-full rounded-xl bg-muted object-cover"
-      />
+      <Illustration image={image} sizes="288px" className="aspect-video w-full rounded-xl" />
       <div className="pointer-events-none flex min-h-[150px] flex-1 flex-col gap-1 px-2.5 pt-3.5 pb-2">
         <h2 className="text-lead font-semibold">{title}</h2>
         <div className="text-body text-muted-foreground">{children}</div>

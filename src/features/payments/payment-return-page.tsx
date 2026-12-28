@@ -1,7 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
+import { Clock, Loader2, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
+import { Illustration } from "@/components/illustration";
+import { ILLUSTRATIONS } from "@/components/illustrations";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -66,7 +68,16 @@ export function PaymentReturnPage() {
 
   if (p.status === "paid") {
     return (
-      <Outcome icon={<CheckCircle2 className="size-8 text-success" />} title="Paiement confirmé">
+      <Outcome
+        icon={(
+          <Illustration
+            image={p.grants_access ? ILLUSTRATIONS.access : ILLUSTRATIONS.credits}
+            sizes="384px"
+            className="mb-2 aspect-video w-full rounded-xl"
+          />
+        )}
+        title="Paiement confirmé"
+      >
         {summary}
         <p>
           {p.grants_access ? "Votre accès à Monibook est actif." : "Votre solde est rechargé."}

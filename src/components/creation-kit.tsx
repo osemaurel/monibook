@@ -1,6 +1,8 @@
 import { Check, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Illustration } from "./illustration";
+import type { IllustrationImage } from "./illustrations";
 
 /**
  * Building blocks of the creation screens (ebook, visuals, videos, texts), drawn from the reference:
@@ -143,23 +145,11 @@ export function StickyActions({ children, className }: { children: ReactNode; cl
   );
 }
 
-/** An empty area that says what will appear there. */
-export function EmptyArea({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <p
-      className={cn(
-        "flex min-h-[140px] items-center justify-center rounded-card bg-muted p-4 text-center text-caption text-muted-foreground",
-        className,
-      )}
-    >
-      {children}
-    </p>
-  );
-}
-
 /** A whole screen that cannot be shown (missing, closed, failed): icon, message and the way back. */
-export function StatusScreen({ icon: Icon, title, children, action, className }: {
-  icon: LucideIcon;
+export function StatusScreen({ icon: Icon, image, title, children, action, className }: {
+  icon?: LucideIcon;
+  /** A picture in place of the icon. */
+  image?: IllustrationImage;
   title: string;
   children?: ReactNode;
   action?: ReactNode;
@@ -167,9 +157,12 @@ export function StatusScreen({ icon: Icon, title, children, action, className }:
 }) {
   return (
     <div className={cn("flex min-h-[320px] flex-col items-center justify-center gap-3 px-4 text-center", className)}>
-      <span className="grid size-10 place-items-center rounded-full border bg-card text-muted-foreground shadow-control">
-        <Icon className="size-4" aria-hidden />
-      </span>
+      {image && <Illustration image={image} sizes="320px" className="mb-1 aspect-video w-full max-w-80 rounded-xl" />}
+      {!image && Icon && (
+        <span className="grid size-10 place-items-center rounded-full border bg-card text-muted-foreground shadow-control">
+          <Icon className="size-4" aria-hidden />
+        </span>
+      )}
       <div className="flex max-w-sm flex-col gap-1">
         <p className="text-lead font-semibold">{title}</p>
         {children && <p className="text-body text-muted-foreground">{children}</p>}

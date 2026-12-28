@@ -1,7 +1,9 @@
 import { Film } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { EmptyArea, PageIntro } from "@/components/creation-kit";
+import { PageIntro } from "@/components/creation-kit";
+import { EmptyState } from "@/components/illustration";
+import { ILLUSTRATIONS } from "@/components/illustrations";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCreditCosts } from "@/features/credits/use-credits";
@@ -153,7 +155,7 @@ export function VideosPage() {
         {videos.isPending && <Skeleton className="h-24 w-full" />}
         {videos.isError && <p className="text-sm text-destructive">Vos vidéos n'ont pas pu être chargées.</p>}
         {videos.isSuccess && items.length === 0 && (
-          <EmptyArea>Aucune vidéo pour l'instant. Elles s'afficheront ici.</EmptyArea>
+          <EmptyState image={ILLUSTRATIONS.videos}>Aucune vidéo pour l'instant. Elles s'afficheront ici.</EmptyState>
         )}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => <VideoCard key={item.job.id} item={item} />)}
