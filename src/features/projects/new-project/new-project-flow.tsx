@@ -1,8 +1,8 @@
-import { ArrowLeft, ArrowRight, Compass, CornerDownLeft, LoaderCircle, Mic, Pencil, Plus, Square, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Compass, CornerDownLeft, LoaderCircle, Mic, Pencil, Plus, Square, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { BrandLogo } from "@/components/brand-mark";
-import { HOME_PALETTE } from "@/components/home-look";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useUserId } from "@/features/auth/auth-provider";
 import { type DictationState, useDictation, useDictationAvailable } from "@/features/dictation/use-dictation";
@@ -39,22 +39,11 @@ import {
   toProjectFields,
 } from "./steps";
 
-/** The glow of the home page hero, rising from the bottom of the screen. */
-const FLOW_GLOW = [
-  "radial-gradient(40% 60% at 12% 100%, rgba(216,203,134,.5), rgba(216,203,134,0))",
-  "radial-gradient(38% 58% at 38% 100%, rgba(255,136,30,.32), rgba(255,136,30,0))",
-  "radial-gradient(40% 62% at 66% 100%, rgba(158,150,255,.48), rgba(158,150,255,0))",
-  "radial-gradient(36% 56% at 92% 100%, rgba(191,217,245,.7), rgba(191,217,245,0))",
-].join(", ");
-
+/** A field of the flow: the interface's field, a size up for a question that has the screen to itself. */
 const FIELD =
-  "w-full rounded-2xl bg-white px-5 text-[18px] text-[#181229] shadow-[0_0_0_1px_rgba(37,23,42,0.1),0_6px_22px_rgba(37,23,42,0.06)] outline-none transition-shadow placeholder:text-[#A59DA8] focus:shadow-[0_0_0_2px_#8E88F0,0_6px_22px_rgba(37,23,42,0.08)] sm:text-[20px]";
-const PRIMARY =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-[16px] font-medium transition-[background-color,transform] outline-none focus-visible:ring-2 focus-visible:ring-[#8E88F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFFBF4] motion-safe:active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50";
-const INK = "bg-[#181229] text-white hover:bg-[#2E2650]";
-const PLAIN = "bg-white text-[#181229] shadow-[inset_0_0_0_1px_rgba(37,23,42,0.15)] hover:bg-[#F7F1F0]";
-const LINK =
-  "inline-flex items-center gap-1.5 rounded-lg text-[15px] text-[#6E6573] transition-colors outline-none hover:text-[#181229] focus-visible:ring-2 focus-visible:ring-[#8E88F0]";
+  "w-full rounded-xl border border-input bg-background px-3.5 text-base text-foreground shadow-affordance-bordered transition-[border-color,box-shadow] outline-none placeholder:text-muted-foreground hover:shadow-affordance-bordered-hover focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 sm:text-lead";
+const TITLE = "text-stat font-semibold text-balance outline-none sm:text-[28px] sm:leading-9";
+const HINT = "text-lead text-muted-foreground";
 
 const STEP_LABELS: Record<Exclude<StepId, "recap">, string> = {
   niche: "Niche",
@@ -68,8 +57,7 @@ const STEP_LABELS: Record<Exclude<StepId, "recap">, string> = {
 
 /** A short pause so the choice is seen before moving on. */
 const ADVANCE_DELAY_MS = 320;
-const OPTION =
-  "min-h-11 rounded-xl py-2.5 pr-9 pl-3 text-[16px] focus:bg-[#F4F1FF] focus:text-[#181229] data-[state=checked]:font-medium [&_svg]:size-4";
+const OPTION = "min-h-9 rounded-lg py-2 pr-8 pl-2.5 text-lead data-[state=checked]:font-medium [&_svg]:size-4";
 
 function readDraft(key: string): string | null {
   try {
@@ -89,7 +77,7 @@ function writeDraft(key: string, value: string | null) {
 }
 
 /**
- * Creating a project, one question per screen in the look of the home page, answered by typing, by voice
+ * Creating a project, one question per screen in the look of the interface, answered by typing, by voice
  * or from a list. Only the name is required; the answers are kept as a draft in this browser and the
  * project is created on the server at the end.
  */
@@ -200,11 +188,7 @@ export function NewProjectFlow() {
   const props = { answers, update, error, next, optional: !REQUIRED_STEPS.has(step), number: question ?? QUESTION_COUNT };
 
   return (
-    <main
-      style={HOME_PALETTE}
-      className="relative isolate flex min-h-dvh flex-col overflow-x-clip bg-[#FFFBF4] text-[#181229] tracking-[-0.03em]"
-    >
-      <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 h-[45vh] opacity-80 blur-2xl" style={{ background: FLOW_GLOW }} />
+    <main className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
 
       <div
         role="progressbar"
@@ -212,24 +196,24 @@ export function NewProjectFlow() {
         aria-valuemin={0}
         aria-valuemax={QUESTION_COUNT}
         aria-valuenow={Math.min(index, QUESTION_COUNT)}
-        className="h-1 w-full bg-[rgba(37,23,42,0.06)]"
+        className="h-1 w-full bg-muted"
       >
-        <div className="h-full rounded-r-full bg-[#8E88F0] transition-[width] duration-500 ease-out" style={{ width: `${(Math.min(index, QUESTION_COUNT) / QUESTION_COUNT) * 100}%` }} />
+        <div className="h-full rounded-r-full bg-brand transition-[width] duration-500 ease-out" style={{ width: `${(Math.min(index, QUESTION_COUNT) / QUESTION_COUNT) * 100}%` }} />
       </div>
 
-      <header className="flex h-16 shrink-0 items-center justify-between px-4 sm:px-6">
-        <BrandLogo className="text-[18px]" />
-        <button type="button" onClick={() => navigate("/projets")} className={cn(LINK, "h-10 px-2")}>
-          <X className="size-4" aria-hidden /> Quitter
-        </button>
+      <header className="flex h-14 shrink-0 items-center justify-between px-4 sm:px-6">
+        <BrandLogo className="text-lg" />
+        <Button type="button" variant="ghost" size="sm" onClick={() => navigate("/projets")} className="text-muted-foreground">
+          <X data-icon="inline-start" aria-hidden /> Quitter
+        </Button>
       </header>
 
-      <div className="flex flex-1 flex-col px-5 pb-10 sm:px-8">
-        <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col justify-start pt-[5vh] sm:justify-center sm:pt-0 sm:pb-[8vh]">
+      <div className="flex flex-1 flex-col px-4 pb-10 sm:px-8">
+        <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-start pt-[4vh] sm:justify-center sm:pt-0 sm:pb-[8vh]">
           {resumed && (
-            <p className="mb-8 flex flex-wrap items-center gap-x-3 gap-y-1 self-start rounded-full bg-white/80 px-4 py-2 text-[14px] text-[#6E6573] shadow-[0_0_0_1px_rgba(37,23,42,0.08)]">
+            <p className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 self-start rounded-xl border bg-muted px-3 py-2 text-body text-muted-foreground">
               Nous avons repris votre brouillon.
-              <button type="button" onClick={restart} className="font-medium text-[#181229] underline-offset-4 hover:underline">
+              <button type="button" onClick={restart} className="font-medium text-foreground underline-offset-4 hover:underline">
                 Recommencer
               </button>
             </p>
@@ -280,9 +264,9 @@ export function NewProjectFlow() {
           </div>
 
           {index > 0 && (
-            <button type="button" onClick={back} className={cn(LINK, "mt-10 self-start")}>
-              <ArrowLeft className="size-4" aria-hidden /> {fromRecap ? "Revenir au récapitulatif" : "Question précédente"}
-            </button>
+            <Button type="button" variant="ghost" size="sm" onClick={back} className="mt-8 -ml-2 self-start text-muted-foreground">
+              <ArrowLeft data-icon="inline-start" aria-hidden /> {fromRecap ? "Revenir au récapitulatif" : "Question précédente"}
+            </Button>
           )}
         </div>
       </div>
@@ -308,20 +292,16 @@ function Question({ number, optional, title, hint, htmlFor, children }: {
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-7">
-      <div className="flex flex-col gap-3">
-        <p className="flex items-center gap-2 text-[14px] font-medium text-[#5B54D6]">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <p className="flex items-center gap-2 text-caption font-medium text-muted-foreground">
           Question {number} sur {QUESTION_COUNT}
-          {optional && <span className="rounded-full bg-[#F0EFFF] px-2 py-0.5 text-[12px]">Facultatif</span>}
+          {optional && <span className="inline-flex h-5 items-center rounded-md border bg-muted px-1.5 text-micro font-medium">Facultatif</span>}
         </p>
-        <h1
-          tabIndex={htmlFor ? undefined : -1}
-          data-autofocus={htmlFor ? undefined : ""}
-          className="text-[28px] leading-[1.12] font-semibold tracking-[-0.05em] text-balance outline-none sm:text-[44px] sm:leading-[1.08]"
-        >
+        <h1 tabIndex={htmlFor ? undefined : -1} data-autofocus={htmlFor ? undefined : ""} className={TITLE}>
           {htmlFor ? <label htmlFor={htmlFor}>{title}</label> : title}
         </h1>
-        <p className="text-[16px] leading-[1.5] text-[#6E6573] sm:text-[18px]">{hint}</p>
+        <p className={HINT}>{hint}</p>
       </div>
       {children}
     </div>
@@ -330,20 +310,20 @@ function Question({ number, optional, title, hint, htmlFor, children }: {
 
 function ErrorLine({ error, id }: { error: string | null; id?: string }) {
   if (!error) return null;
-  return <p id={id} role="alert" className="text-[15px] text-[#D93036]">{error}</p>;
+  return <p id={id} role="alert" className="text-body text-destructive">{error}</p>;
 }
 
 /** « Suivant » once answered; « Passer » while an optional question is empty. */
 function Actions({ answered, optional, busy }: { answered: boolean; optional: boolean; busy?: boolean }) {
   const skip = optional && !answered;
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-      <button type="submit" disabled={busy} className={cn(PRIMARY, skip ? PLAIN : INK, "w-full sm:w-auto")}>
-        {skip ? "Passer" : "Suivant"} <ArrowRight className="size-4" aria-hidden />
-      </button>
-      <span className="hidden items-center gap-1.5 text-[14px] text-[#6E6573] sm:inline-flex">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
+      <Button type="submit" size="lg" variant={skip ? "secondary" : "default"} disabled={busy} className="h-11 w-full sm:h-10 sm:w-auto">
+        {skip ? "Passer" : "Suivant"} <ArrowRight data-icon="inline-end" aria-hidden />
+      </Button>
+      <span className="hidden items-center gap-1.5 text-caption text-muted-foreground sm:inline-flex">
         ou appuyez sur
-        <kbd className="inline-flex items-center gap-1 rounded-md bg-white px-1.5 py-0.5 font-sans text-[13px] text-[#181229] shadow-[0_0_0_1px_rgba(37,23,42,0.12)]">
+        <kbd className="inline-flex h-5 items-center gap-1 rounded-md border bg-muted px-1.5 font-sans text-caption text-foreground">
           Entrée <CornerDownLeft className="size-3" aria-hidden />
         </kbd>
       </span>
@@ -385,19 +365,19 @@ function MicButton({ state, start, stop, className }: {
       aria-label={recording ? "Terminer la dictée" : sending ? "Transcription en cours" : "Dicter votre réponse"}
       title={recording ? "Terminer" : "Dicter"}
       className={cn(
-        "grid size-11 shrink-0 place-items-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#8E88F0] focus-visible:ring-offset-2",
+        "grid size-9 shrink-0 place-items-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
         recording
-          ? "bg-[#D93036] text-white shadow-[0_0_0_6px_rgba(217,48,54,0.15)] hover:bg-[#B9262B] motion-safe:animate-pulse"
-          : "bg-[#F0EFFF] text-[#5B54D6] hover:bg-[#E4E2FF]",
+          ? "bg-destructive text-white shadow-[0_0_0_4px] shadow-destructive/15 hover:bg-destructive/90 motion-safe:animate-pulse"
+          : "text-muted-foreground hover:bg-ghost-hover hover:text-foreground",
         className,
       )}
     >
       {recording ? (
-        <Square className="size-4 fill-current" aria-hidden />
+        <Square className="size-3.5 fill-current" aria-hidden />
       ) : sending ? (
-        <LoaderCircle className="size-5 animate-spin" aria-hidden />
+        <LoaderCircle className="size-4 animate-spin" aria-hidden />
       ) : (
-        <Mic className="size-5" aria-hidden />
+        <Mic className="size-4" aria-hidden />
       )}
     </button>
   );
@@ -406,19 +386,19 @@ function MicButton({ state, start, stop, className }: {
 function DictationLine({ state }: { state: DictationState }) {
   if (state.status === "recording") {
     return (
-      <p role="status" className="flex items-start gap-2 text-[15px] leading-[1.45]">
-        <span aria-hidden className="mt-[7px] size-2.5 shrink-0 rounded-full bg-[#D93036] motion-safe:animate-pulse" />
+      <p role="status" className="flex items-start gap-2 text-body">
+        <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-destructive motion-safe:animate-pulse" />
         <span>
-          <span className="whitespace-nowrap text-[#B9262B]">Je vous écoute… <span className="tabular-nums">{clock(state.seconds)}</span></span>{" "}
-          <span className="text-[#6E6573]">Touchez le carré pour terminer.</span>
+          <span className="whitespace-nowrap text-destructive">Je vous écoute… <span className="tabular-nums">{clock(state.seconds)}</span></span>{" "}
+          <span className="text-muted-foreground">Touchez le carré pour terminer.</span>
         </span>
       </p>
     );
   }
   if (state.status === "sending") {
-    return <p role="status" className="text-[15px] text-[#5B54D6]">Nous écrivons ce que vous avez dit…</p>;
+    return <p role="status" className="text-body text-brand-ink">Nous écrivons ce que vous avez dit…</p>;
   }
-  if (state.status === "error") return <p role="alert" className="text-[15px] text-[#D93036]">{state.message}</p>;
+  if (state.status === "error") return <p role="alert" className="text-body text-destructive">{state.message}</p>;
   return null;
 }
 
@@ -479,21 +459,21 @@ function TextQuestion({ answers, update, error, next, optional, number, field, l
                     e.currentTarget.form?.requestSubmit();
                   }
                 }}
-                className={cn(FIELD, "field-sizing-content max-h-[40vh] min-h-[120px] resize-none py-4 leading-[1.45]", voice.available && "pb-16")}
+                className={cn(FIELD, "field-sizing-content max-h-[40vh] min-h-[104px] resize-none py-3", voice.available && "pb-12")}
               />
             ) : (
-              <input {...common} type="text" onChange={(e) => update({ [field]: e.target.value })} className={cn(FIELD, "h-14 sm:h-16", voice.available && "pr-16")} />
+              <input {...common} type="text" onChange={(e) => update({ [field]: e.target.value })} className={cn(FIELD, "h-11", voice.available && "pr-12")} />
             )}
             {voice.available && (
               <MicButton
                 {...voice.dictation}
-                className={long ? "absolute right-3 bottom-3" : "absolute top-1/2 right-2.5 -translate-y-1/2"}
+                className={long ? "absolute right-1.5 bottom-1.5" : "absolute top-1/2 right-1 -translate-y-1/2"}
               />
             )}
           </div>
           {voice.available && <DictationLine state={voice.dictation.state} />}
           {length > limit * 0.8 && (
-            <p className={cn("text-[14px]", length > limit ? "text-[#D93036]" : "text-[#6E6573]")}>
+            <p className={cn("text-caption", length > limit ? "text-destructive" : "text-muted-foreground")}>
               {length} / {limit} caractères
             </p>
           )}
@@ -547,10 +527,7 @@ function NicheQuestion({ answers, update, error, next, optional, number }: Quest
             id="question-niche-list"
             data-autofocus
             aria-label="Niche"
-            className={cn(
-              FIELD,
-              "w-full gap-3 border-0 pr-4 text-left hover:shadow-[0_0_0_1px_rgba(37,23,42,0.18),0_6px_22px_rgba(37,23,42,0.08)] focus-visible:ring-0 data-[size=default]:h-14 data-placeholder:text-[#A59DA8] sm:data-[size=default]:h-16 [&_svg]:pointer-events-none [&>svg]:size-5 [&>svg]:text-[#6E6573]",
-            )}
+            className={cn(FIELD, "w-full gap-3 pr-3 text-left data-[size=default]:h-11 data-placeholder:text-muted-foreground")}
           >
             <SelectValue placeholder="Choisir une niche" />
           </SelectTrigger>
@@ -565,19 +542,19 @@ function NicheQuestion({ answers, update, error, next, optional, number }: Quest
               if (target === "other") otherInput.current?.focus();
               else form.current?.querySelector<HTMLElement>("button[type=submit]")?.focus({ preventScroll: true });
             }}
-            className="max-h-[min(22rem,var(--radix-select-content-available-height))] rounded-2xl bg-white p-0 text-[#181229] ring-[rgba(37,23,42,0.1)]"
+            className="max-h-[min(22rem,var(--radix-select-content-available-height))] rounded-xl shadow-raised"
           >
             {catalogue.length > 0 && (
               <>
                 <SelectGroup>
-                  <SelectLabel className="px-3 pt-2 pb-1 text-[13px] text-[#6E6573]">Niches analysées</SelectLabel>
+                  <SelectLabel className="px-2.5 pt-2 pb-1 text-caption">Niches analysées</SelectLabel>
                   {catalogue.map((niche) => (
                     <SelectItem key={niche.id} value={niche.id} className={OPTION}>
-                      <Compass className="size-4 text-[#5B54D6]" aria-hidden /> {niche.name}
+                      <Compass className="size-4 text-brand" aria-hidden /> {niche.name}
                     </SelectItem>
                   ))}
                 </SelectGroup>
-                <SelectSeparator className="mx-1.5 my-1.5 bg-[rgba(37,23,42,0.08)]" />
+                <SelectSeparator className="mx-1.5 my-1" />
               </>
             )}
             <SelectGroup>
@@ -587,10 +564,10 @@ function NicheQuestion({ answers, update, error, next, optional, number }: Quest
                 </SelectItem>
               ))}
             </SelectGroup>
-            <SelectSeparator className="mx-1.5 my-1.5 bg-[rgba(37,23,42,0.08)]" />
+            <SelectSeparator className="mx-1.5 my-1" />
             <SelectGroup>
               <SelectItem value={OTHER_NICHE} className={OPTION}>
-                <Pencil className="size-4 text-[#5B54D6]" aria-hidden /> Autre
+                <Pencil className="size-4 text-muted-foreground" aria-hidden /> Autre
               </SelectItem>
             </SelectGroup>
           </SelectContent>
@@ -610,9 +587,9 @@ function NicheQuestion({ answers, update, error, next, optional, number }: Quest
                 aria-label="Votre niche"
                 aria-invalid={!!error}
                 onChange={(e) => update(chooseNiche(answers, e.target.value))}
-                className={cn(FIELD, "h-14 sm:h-16", voice.available && "pr-16")}
+                className={cn(FIELD, "h-11", voice.available && "pr-12")}
               />
-              {voice.available && <MicButton {...voice.dictation} className="absolute top-1/2 right-2.5 -translate-y-1/2" />}
+              {voice.available && <MicButton {...voice.dictation} className="absolute top-1/2 right-1 -translate-y-1/2" />}
             </div>
             {voice.available && <DictationLine state={voice.dictation.state} />}
           </div>
@@ -671,17 +648,19 @@ function BenefitsQuestion({ answers, update, error, next, optional, number }: Qu
         {answers.benefits.length > 0 && (
           <ol className="flex flex-col gap-2">
             {answers.benefits.map((benefit, i) => (
-              <li key={`${i}-${benefit}`} className="flex items-center gap-3 rounded-2xl bg-white py-2 pr-2 pl-4 text-[17px] shadow-[0_0_0_1px_rgba(37,23,42,0.08)]">
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#F0EFFF] text-[13px] font-semibold text-[#5B54D6]">{i + 1}</span>
+              <li key={`${i}-${benefit}`} className="flex items-center gap-3 rounded-xl border bg-card py-1 pr-1 pl-2.5 text-lead shadow-card">
+                <span className="grid size-6 shrink-0 place-items-center rounded-md bg-muted text-caption font-semibold text-muted-foreground">{i + 1}</span>
                 <span className="min-w-0 flex-1 break-words">{benefit}</span>
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-sm"
                   aria-label={`Retirer « ${benefit} »`}
                   onClick={() => update({ benefits: answers.benefits.filter((_, j) => j !== i) })}
-                  className="grid size-9 shrink-0 place-items-center rounded-xl text-[#6E6573] transition-colors hover:bg-[#F7F1F0] hover:text-[#181229]"
+                  className="text-muted-foreground"
                 >
-                  <X className="size-4" aria-hidden />
-                </button>
+                  <X aria-hidden />
+                </Button>
               </li>
             ))}
           </ol>
@@ -708,19 +687,19 @@ function BenefitsQuestion({ answers, update, error, next, optional, number }: Qu
                       add();
                     }
                   }}
-                  className={cn(FIELD, "h-14 sm:h-16", voice.available && "pr-16")}
+                  className={cn(FIELD, "h-11", voice.available && "pr-12")}
                 />
-                {voice.available && <MicButton {...voice.dictation} className="absolute top-1/2 right-2.5 -translate-y-1/2" />}
+                {voice.available && <MicButton {...voice.dictation} className="absolute top-1/2 right-1 -translate-y-1/2" />}
               </div>
-              <button type="button" onClick={add} disabled={draft.trim() === ""} className={cn(PRIMARY, PLAIN, "h-14 shrink-0 px-4 sm:h-16 sm:px-5")}>
-                <Plus className="size-4" aria-hidden /> <span className="hidden sm:inline">Ajouter</span>
+              <Button type="button" variant="secondary" size="lg" onClick={add} disabled={draft.trim() === ""} className="h-11 shrink-0 px-3.5 has-data-[icon=inline-start]:pl-3">
+                <Plus data-icon="inline-start" aria-hidden /> <span className="hidden sm:inline">Ajouter</span>
                 <span className="sr-only sm:hidden">Ajouter</span>
-              </button>
+              </Button>
             </div>
             {voice.available && <DictationLine state={voice.dictation.state} />}
           </div>
         )}
-        {full && <p className="text-[15px] text-[#6E6573]">Vous avez ajouté {MAX_BENEFITS} bénéfices, le maximum.</p>}
+        {full && <p className="text-body text-muted-foreground">Vous avez ajouté {MAX_BENEFITS} bénéfices, le maximum.</p>}
         <ErrorLine error={problem ?? error} />
         <Actions answered={answers.benefits.length > 0 || draft.trim() !== ""} optional={optional} busy={voice.busy} />
       </Question>
@@ -750,11 +729,11 @@ function PriceQuestion({ answers, update, error, next, optional, number }: Quest
             placeholder="Ex. : 5 000"
             aria-invalid={!!error}
             onChange={(e) => update({ price: e.target.value })}
-            className={cn(FIELD, "h-14 pr-20 sm:h-16")}
+            className={cn(FIELD, "h-11 pr-16")}
           />
-          <span className="pointer-events-none absolute top-1/2 right-5 -translate-y-1/2 text-[16px] font-medium text-[#6E6573]">FCFA</span>
+          <span className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-lead font-medium text-muted-foreground">FCFA</span>
         </div>
-        {!error && price !== null && price > 0 && <p className="text-[15px] text-[#6E6573]">Soit {formatFcfa(price)}</p>}
+        {!error && price !== null && price > 0 && <p className="text-body text-muted-foreground">Soit {formatFcfa(price)}</p>}
         <ErrorLine error={error} />
         <Actions answered={answers.price.trim() !== ""} optional={optional} />
       </Question>
@@ -796,7 +775,7 @@ function LanguageQuestion({ answers, update, next, number }: QuestionProps) {
   return (
     <form onSubmit={submitWith(() => next())} noValidate>
       <Question number={number} optional={false} title="Dans quelle langue sera-t-il écrit ?" hint="La langue de votre ebook et de vos textes de vente.">
-        <div role="radiogroup" aria-label="Langue" className="flex flex-col gap-3 sm:max-w-[420px]">
+        <div role="radiogroup" aria-label="Langue" className="flex flex-col gap-2 sm:max-w-[360px]">
           {LANGUAGE_KEYS.map(({ key, language }) => {
             const selected = answers.language === language;
             return (
@@ -807,21 +786,28 @@ function LanguageQuestion({ answers, update, next, number }: QuestionProps) {
                 aria-checked={selected}
                 onClick={() => choose(language)}
                 className={cn(
-                  "flex h-14 items-center gap-3 rounded-2xl px-3 text-left text-[18px] transition-[background-color,box-shadow] outline-none focus-visible:ring-2 focus-visible:ring-[#8E88F0]",
-                  selected
-                    ? "bg-[#F0EFFF] shadow-[0_0_0_2px_#8E88F0]"
-                    : "bg-white shadow-[0_0_0_1px_rgba(37,23,42,0.1),0_6px_22px_rgba(37,23,42,0.05)] hover:bg-[#FBFAFF]",
+                  "flex h-12 items-center gap-3 rounded-xl border bg-card px-2.5 text-left text-lead font-medium shadow-card transition-[border-color,box-shadow] outline-none hover:border-foreground/35 focus-visible:ring-2 focus-visible:ring-ring/50",
+                  selected && "border-brand ring-1 ring-brand hover:border-brand",
                 )}
               >
                 <kbd
                   className={cn(
-                    "grid size-8 shrink-0 place-items-center rounded-lg font-sans text-[14px] font-semibold",
-                    selected ? "bg-[#8E88F0] text-white" : "bg-[#F7F1F0] text-[#6E6573]",
+                    "grid size-7 shrink-0 place-items-center rounded-md border font-sans text-caption font-semibold transition-colors",
+                    selected ? "border-brand bg-brand text-white" : "bg-muted text-muted-foreground",
                   )}
                 >
                   {key}
                 </kbd>
-                {LANGUAGE_LABELS[language]}
+                <span className="flex-1">{LANGUAGE_LABELS[language]}</span>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "grid size-4 shrink-0 place-items-center rounded-full border bg-background text-white transition-colors",
+                    selected && "border-brand bg-brand",
+                  )}
+                >
+                  <Check className={cn("size-2.5", !selected && "opacity-0")} strokeWidth={3} />
+                </span>
               </button>
             );
           })}
@@ -833,7 +819,7 @@ function LanguageQuestion({ answers, update, next, number }: QuestionProps) {
 }
 
 function RecapValue({ step, answers }: { step: Exclude<StepId, "recap">; answers: Answers }) {
-  const empty = <span className="text-[#A59DA8]">Non renseigné</span>;
+  const empty = <span className="text-muted-foreground">Non renseigné</span>;
   switch (step) {
     case "benefits":
       return answers.benefits.length === 0 ? empty : (
@@ -859,43 +845,36 @@ function Recap({ answers, edit, create, pending, failed }: {
 }) {
   const steps = STEP_IDS.filter((step): step is Exclude<StepId, "recap"> => step !== "recap");
   return (
-    <div className="flex flex-col gap-7">
-      <div className="flex flex-col gap-3">
-        <h1 data-autofocus="" tabIndex={-1} className="text-[28px] leading-[1.12] font-semibold tracking-[-0.05em] text-balance outline-none sm:text-[44px] sm:leading-[1.08]">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h1 data-autofocus="" tabIndex={-1} className={TITLE}>
           Tout est prêt ?
         </h1>
-        <p className="text-[16px] leading-[1.5] text-[#6E6573] sm:text-[18px]">
-          Tout reste modifiable après la création.
-        </p>
+        <p className={HINT}>Tout reste modifiable après la création.</p>
       </div>
-      <dl className="divide-y divide-[rgba(37,23,42,0.07)] rounded-2xl bg-white px-4 shadow-[0_0_0_1px_rgba(37,23,42,0.08),0_6px_22px_rgba(37,23,42,0.06)] sm:px-5">
+      <dl className="divide-y rounded-card border bg-card px-4 shadow-card">
         {steps.map((step) => (
-          <div key={step} className="flex items-start gap-3 py-3">
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:gap-4">
-              <dt className="shrink-0 text-[14px] text-[#6E6573] sm:w-36 sm:pt-px">{STEP_LABELS[step]}</dt>
-              <dd className="min-w-0 text-[16px] leading-[1.45] break-words">
+          <div key={step} className="flex items-start gap-3 py-2.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-1.5 sm:flex-row sm:gap-4">
+              <dt className="shrink-0 text-body text-muted-foreground sm:w-32">{STEP_LABELS[step]}</dt>
+              <dd className="min-w-0 text-lead break-words">
                 <RecapValue step={step} answers={answers} />
               </dd>
             </div>
-            <button
-              type="button"
-              onClick={() => edit(step)}
-              aria-label={`Modifier : ${STEP_LABELS[step]}`}
-              className="grid size-9 shrink-0 place-items-center rounded-xl text-[#6E6573] transition-colors hover:bg-[#F7F1F0] hover:text-[#181229]"
-            >
-              <Pencil className="size-4" aria-hidden />
-            </button>
+            <Button type="button" variant="ghost" size="icon-sm" onClick={() => edit(step)} aria-label={`Modifier : ${STEP_LABELS[step]}`} className="text-muted-foreground">
+              <Pencil aria-hidden />
+            </Button>
           </div>
         ))}
       </dl>
       {failed && (
-        <p role="alert" className="text-[15px] text-[#D93036]">
+        <p role="alert" className="text-body text-destructive">
           Le projet n'a pas pu être créé. Vérifiez votre connexion et réessayez.
         </p>
       )}
-      <button type="button" onClick={create} disabled={pending} className={cn(PRIMARY, INK, "h-14 w-full px-8 text-[17px] sm:w-auto sm:self-start")}>
-        {pending ? "Création…" : "Créer le projet"} {!pending && <ArrowRight className="size-4" aria-hidden />}
-      </button>
+      <Button type="button" size="lg" onClick={create} disabled={pending} className="h-11 w-full sm:h-10 sm:w-auto sm:self-start">
+        {pending ? "Création…" : "Créer le projet"} {!pending && <ArrowRight data-icon="inline-end" aria-hidden />}
+      </Button>
     </div>
   );
 }

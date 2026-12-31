@@ -5,7 +5,8 @@ disposition, menus adaptés à nos écrans, composants, tailles, police. Depuis 
 boutons, les cadres, les champs et la couleur du cadre de navigation suivent l'administration de
 Shopify (relevée sur un compte d'essai), en bleu là où elle est verte. Couleurs : notre palette de
 base (blanc, gris neutres, bleu électrique pour les accents, boutons noirs). Nom, logo et illustrations
-restent les nôtres. Page publique, connexion, inscription et création d'un projet gardent leur style.
+restent les nôtres. Page publique, connexion et inscription gardent leur style ; la création d'un projet
+suit l'interface.
 
 ## Réglages (src/index.css)
 
@@ -23,7 +24,7 @@ restent les nôtres. Page publique, connexion, inscription et création d'un pro
   `#0a5ce0` pour le texte bleu (`text-brand-ink`), gris neutres, texte `#0f121e`. Cadre de navigation
   (rail, barres du téléphone, marge autour des pages) noir avec un dégradé bleu qui monte du bas à
   gauche (`frame-surface`, jetons `--frame-*`). Thème sombre : panneaux sombres, boutons clairs.
-- La connexion, l'inscription et la création d'un projet posent leur palette et leurs boutons plats par
+- La connexion et l'inscription posent leur palette et leurs boutons plats par
   `HOME_PALETTE` (`src/components/home-look.ts`) : un nouveau jeton de relief s'y neutralise aussi.
 - `cn` (src/lib/utils.ts) connaît cette échelle : sans lui, `text-caption` et une couleur de texte
   s'annuleraient.
@@ -62,8 +63,9 @@ restent les nôtres. Page publique, connexion, inscription et création d'un pro
   « Modifier » ouvre les champs (ouverts d'office s'il en manque un) ; l'option facultative en une
   ligne ; en bas, le coût et le bouton. Les résultats dessous, sans cadre : une ligne de repères, la
   progression en cours (barre, étape, emplacements gris), puis les créations.
-- Création d'un projet (`/projets/nouveau`) : plein écran hors du cadre, au style de la page publique
-  (`src/components/home-look.ts`, thème clair imposé), une question par écran façon formulaire
+- Création d'un projet (`/projets/nouveau`) : plein écran hors du cadre, fond blanc (thème clair
+  imposé), avec la police, l'échelle, les champs, les boutons, les cadres et les icônes de l'interface
+  (accent bleu pour la progression et la langue choisie), une question par écran façon formulaire
   conversationnel : barre de progression, « Question n sur 7 » (niche, nom, public, promesse,
   bénéfices, prix, langue), Entrée pour avancer, « Passer » sur les questions facultatives (seul le
   nom est obligatoire). Écran dépouillé : une phrase d'aide courte, aucune proposition toute faite.

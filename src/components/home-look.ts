@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 /*
- * The look of the public home page, for the full-screen pages that take it on (sign-in, new project):
+ * The look of the public home page, for the full-screen pages that take it on (sign-in, sign-up):
  * its palette given to the shared components through their tokens, and its pastel glow.
  */
 
