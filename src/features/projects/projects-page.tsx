@@ -191,6 +191,10 @@ export function ProjectsPage() {
                 {shown.length} {shown.length > 1 ? "projets" : "projet"}
               </p>
             </div>
+            {/* On phones the side panel, and its button, is hidden. */}
+            <Button size="sm" className="ml-auto md:hidden" asChild>
+              <Link to="/projets/nouveau"><Plus data-icon="inline-start" /> Nouveau projet</Link>
+            </Button>
           </div>
           <label className="relative flex w-full items-center sm:w-64">
             <Search className="pointer-events-none absolute left-3 size-3.5 text-muted-foreground" aria-hidden />

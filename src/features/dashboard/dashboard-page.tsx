@@ -33,7 +33,8 @@ function HomeCard({ to, image, title, label, children, action }: {
       <div className="pointer-events-none flex min-h-[150px] flex-1 flex-col gap-1 px-2.5 pt-3.5 pb-2">
         <h2 className="text-lead font-semibold">{title}</h2>
         <div className="text-body text-muted-foreground">{children}</div>
-        <div className="pointer-events-auto mt-auto flex pt-3">{action}</div>
+        {/* Positioned so it sits above the link that covers the card: its own target wins. */}
+        <div className="pointer-events-auto relative z-10 mt-auto flex pt-3">{action}</div>
       </div>
     </section>
   );
